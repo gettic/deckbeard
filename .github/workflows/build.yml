@@ -83,6 +83,7 @@ jobs:
           cat > old.json <<'J'
           {"version":"0.0.0","plugins":{"updater":{"dangerousInsecureTransportProtocol":true,"endpoints":["http://127.0.0.1:8787/latest.json","https://github.com/gettic/deckbeard/releases/latest/download/latest.json"]}}}
           J
+          rm -rf src-tauri/target/release/bundle   # The saved files can hold an older installer
           npx --yes $TAURI build --config old.json
           mkdir -p old new
           mv src-tauri/target/release/bundle/nsis/*-setup.exe old/old-setup.exe
