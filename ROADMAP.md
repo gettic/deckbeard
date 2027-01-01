@@ -64,7 +64,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 - 📝 Set quantity, foil, condition and language
 - 📝 See pictures, and Cardmarket prices with a link to buy the card
 - 📝 Prices in Danish kroner to start with, or pick another currency such as euros or dollars
-- 💡 The PC program asks which server to use, remembers it, and tells you if it can't reach it
+- 📝 The PC program asks which server to use, remembers it, and tells you if it can't reach it
 - 📝 A simple automatic backup on the server every day, and a way to put it back
 - 📝 Find Deckbeard in Unraid's Apps tab, when Unraid has approved it
 
