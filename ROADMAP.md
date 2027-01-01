@@ -13,7 +13,8 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Mark a deck as still in its packaging, with its own place on the shelf
 - 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
 - 📝 Set quantity, foil, condition and language
-- 📝 See pictures, and Cardmarket prices in euros with a link to buy the card
+- 📝 See pictures, and Cardmarket prices with a link to buy the card
+- 📝 Prices in Danish kroner to start with, or pick another currency such as euros or dollars
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
 - 📝 Load and save card files for ManaBox and Moxfield
 - 💡 The same for Archidekt, Deckbox and Dragon Shield
@@ -129,4 +130,4 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Let Claude look at your collection and help you build decks
 - 💡 Claude shows a preview before big changes, and you can undo them
 - 💡 Claude knows which copies are free and which are already in a deck
-- 💡 Pick your own shop and currency, also for people in the US
+- 💡 Pick your own shop, also for people in the US

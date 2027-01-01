@@ -49,6 +49,7 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - Show a check before anything changes: what is new, what is gone, what might be counted twice.
 - Colours and pictures from Scryfall.
 - **Cardmarket (Gettic, 1 January), the standard shop in the app:** a euro price on every card, and a link that opens it on Cardmarket. Both come with Scryfall's card data. The prices are refreshed once a day, and are an average or trend, not a real offer.
+- **Currencies (Gettic, 1 January):** Danish kroner is the start setting, and each person can pick another, such as euros or dollars. Cardmarket's prices are in euros, so the app converts them with the European Central Bank's free [daily rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html). The euro price stays visible next to it, because that is what you pay on Cardmarket. Price limits, such as "above this goes in the binder", use your own currency.
 - Every card has a place.
 - **"This card is in that deck" (Gettic, 1 January):** every card shows how many you own, how many are free and where, and the name of each deck that uses the others. Tap a deck to open it. It also works the other way: in a deck, each card shows if your copy is free, in another deck, or missing.
 
