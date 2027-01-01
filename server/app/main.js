@@ -1,0 +1,149 @@
+// Starts Deckbeard, and does the daily work: the backup and the card list.
+import { spawn } from "node:child_process";
+import { chownSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { newestList, Names } from "./cards.js";
+import { makeLogins } from "./logins.js";
+import { makeSpace } from "./space.js";
+import { newestBackup, openStore, putBack, startFresh } from "./store.js";
+import { makeWeb } from "./web.js";
+
+const env = process.env;
+const data = env.DATA || "/data", config = env.CONFIG || "/config";
+const version = env.VERSION || "dev", api = env.SCRYFALL || "https://api.scryfall.com";
+const headers = { "User-Agent": `Deckbeard/${version}`, Accept: "*/*" };
+const say = (text) => console.log(`${new Date().toISOString().slice(0, 16).replace("T", " ")}  ${text}`);
+
+// Unraid needs the container to start as the administrator. We only use that to make our two
+// folders ours, and then go on as Unraid's ordinary user.
+if (process.getuid?.() === 0) {
+  const [uid, gid] = [Number(env.PUID || 99), Number(env.PGID || 100)];
+  for (const folder of [data, config]) if (existsSync(folder)) try { chownSync(folder, uid, gid); } catch {}
+  process.setgroups([gid]); process.setgid(gid); process.setuid(uid);
+}
+process.umask(0o002);
+
+const TROUBLE = {
+  missing: "The folder for your collection is empty or gone, but there was a collection before. Maybe the disk isn't ready. Nothing was changed.",
+  damaged: "The file with your collection is damaged. Nothing was changed.",
+  busy: "Another Deckbeard is already using this collection. Stop that one first.",
+  newer: "This collection was used by a newer Deckbeard. Update this one.",
+  closed: "Deckbeard can't write in its folders. Check that they exist, and that it may write in them.",
+};
+const app = { trouble: null, cards: { state: "none" }, names: new Names([]), rate: () => rate, changed: () => { dirty = true; } };
+let rate = { dkk: 7.46, day: null }, dirty = false, updating = false;
+
+async function begin() {
+  app.trouble = null;
+  try {
+    mkdirSync(config, { recursive: true });
+    app.space = makeSpace(config, { headers, ...(env.LIMIT_MB && { limit: env.LIMIT_MB * 1048576 }) });
+    app.store = openStore(data, config);
+    app.logins = makeLogins(app.store, { log: console.log });
+    await useCards();
+    await app.logins.start();
+  } catch (error) {
+    const kind = TROUBLE[error.kind] ? error.kind : "closed";
+    const good = kind === "damaged" || kind === "missing" ? newestBackup(data, config) : null;
+    app.trouble = { kind, text: TROUBLE[kind], backup: good?.day ?? null };
+    say(`${TROUBLE[kind]}${good ? ` There is a good backup from ${good.day}. To use it, type this in the console: deckbeard use-backup` : ""} (${error.message})`);
+  }
+}
+async function useCards(fresh) {
+  const ready = await app.store.useCards(fresh);
+  app.names = new Names(ready ? await app.store.all("SELECT card, name, find, extra, versions FROM names") : []);
+  const facts = Object.fromEntries((await app.store.all("SELECT key, value FROM facts")).map((f) => [f.key, f.value]));
+  app.cards = { state: ready ? "ready" : "none", count: Number(facts.count ?? 0), updated: facts.updated ?? null };
+}
+
+/** Downloads and builds a new list in its own program. The old one stays in use until the new one is good. */
+async function updateCards() {
+  if (updating || app.trouble) return;
+  updating = true;
+  const fresh = join(config, "cards-new.db");
+  const first = app.cards.state !== "ready";
+  try {
+    const found = await newestList(api);
+    if (found.updated === app.cards.updated) return;
+    rmSync(fresh, { force: true });
+    if (!(await app.space.makeRoom(env.LIST_MB ? env.LIST_MB * 1048576 : 300 * 1048576))) throw new Error("there isn't enough room on the settings drive");
+    if (first) app.cards = { state: "loading" };
+    say("Getting the newest list of all Magic cards.");
+    await new Promise((done, fail) => {
+      const child = spawn(process.execPath, [fileURLToPath(new URL("./cards.js", import.meta.url)), "build", found.url, fresh, found.updated, env.LEAST_CARDS || "50000"], { env: { ...env, NODE_NO_WARNINGS: "1" }, stdio: ["ignore", "ignore", "pipe"] });
+      let why = ""; child.stderr.on("data", (d) => { why = (why + d).slice(-2000); });
+      const late = setTimeout(() => child.kill(), 30 * 60000);
+      child.on("error", fail).on("exit", (code) => { clearTimeout(late); code === 0 ? done() : fail(new Error(why.match(/Error: (.*)/)?.[1] ?? "it stopped halfway")); });
+    });
+    await useCards(fresh);
+    say(`The card list is ready: ${app.cards.count} cards.`);
+  } catch (error) {
+    if (first) app.cards = { state: "failed" };
+    say(`The card list couldn't be updated: ${error.message}. ${first ? "I'll try again in ten minutes." : "The one from before still works."}`);
+  } finally { rmSync(fresh, { force: true }); updating = false; }
+}
+async function updateRate() {
+  const text = await (await fetch(env.RATES || "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", { headers, signal: AbortSignal.timeout(20000) })).text();
+  const dkk = Number(text.match(/currency=['"]DKK['"] rate=['"]([\d.]+)/)?.[1]);
+  if (dkk > 5 && dkk < 10) rate = { dkk, day: text.match(/time=['"]([\d-]+)/)?.[1] ?? null };
+}
+
+let lastList = 0, lastRate = 0;
+async function daily() {
+  if (app.trouble) return;
+  const now = Date.now(), DAY = 864e5;
+  // Only when something changed, so a sleeping disk isn't woken for nothing.
+  if (dirty) {
+    const day = new Date().toISOString().slice(0, 10);
+    if (daily.backup !== day) try { dirty = false; await app.store.backup(day); daily.backup = day; say("Made today's backup of the collection."); }
+    catch (error) { dirty = true; say(`The backup didn't work: ${error.message}`); }
+  }
+  if (now - lastRate > DAY) try { await updateRate(); lastRate = now; } catch { lastRate = now - DAY + 36e5; }
+  if (now - lastList > (app.cards.state === "ready" ? DAY : 6e5)) { lastList = now; await updateCards(); }
+  app.space.tidy();
+}
+
+const web = makeWeb(app, { site: env.SITE || fileURLToPath(new URL("../site/", import.meta.url)), version });
+await begin();
+// A list from less than a day ago is fresh enough, so a restart doesn't ask Scryfall again.
+if (app.cards.updated && Date.now() - Date.parse(app.cards.updated) < 864e5) lastList = Date.parse(app.cards.updated);
+web.listen(Number(env.PORT || 21993), () => say(`Deckbeard ${version} is open on port ${web.address().port}.`));
+const often = setInterval(() => daily().catch((e) => say(e.message)), Number(env.OFTEN_MS || 60000));
+daily().catch((e) => say(e.message));
+
+// The console on the server itself: type "deckbeard". Nobody can reach this from the web.
+const door = env.DOOR || "/tmp/deckbeard.sock";
+if (process.platform !== "win32") rmSync(door, { force: true });
+const WORDS = {
+  async "new-password"([name]) {
+    if (app.trouble) return "Deckbeard can't open your collection right now.";
+    const made = await app.logins.forgot(name);
+    return made ? `\n  Open Deckbeard, click "I forgot my password", and type this code:\n\n      ${made.code}\n\n  It is for ${made.name}, works once, and for 15 minutes.\n` : "There is no login with that name.";
+  },
+  async "use-backup"() {
+    if (!["damaged", "missing"].includes(app.trouble?.kind)) return "Your collection is fine, so there is nothing to put back.";
+    const day = putBack(data, config); await begin();
+    return app.trouble ? app.trouble.text : `The collection from ${day} is back. The damaged file is kept next to it.`;
+  },
+  async "start-fresh"() {
+    if (app.trouble?.kind !== "missing") return "This only works when the collection folder is empty.";
+    startFresh(config); await begin();
+    return app.trouble ? app.trouble.text : "Deckbeard has a new, empty collection. The log shows the code for the first login.";
+  },
+};
+const inner = createServer((c) => {
+  c.setEncoding("utf8"); c.on("error", () => {});
+  c.once("data", async (line) => {
+    const [word, ...rest] = line.trim().split(" ");
+    try { c.end(`${Object.hasOwn(WORDS, word) ? await WORDS[word]([rest.join(" ")].filter(Boolean)) : "You can type:\n  deckbeard new-password [name]   when someone forgot theirs (no name: the owner)\n  deckbeard use-backup            when the collection is damaged or gone\n  deckbeard start-fresh           to begin again with an empty collection"}\n`); }
+    catch (error) { c.end(`That didn't work: ${error.message}\n`); }
+  });
+}).listen(door);
+
+for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, async () => {
+  clearInterval(often); web.close(); web.closeAllConnections(); inner.close();
+  await app.store?.close?.().catch(() => {});
+  process.exit(0);
+});
