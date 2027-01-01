@@ -22,6 +22,7 @@ One app that:
 | Where the collection lives | Each person chooses: our app, ManaBox, Moxfield or others | Gettic, 1 January |
 | Who uses it | Gettic and friends on Gettic's server, and others who run their own copy | Gettic, 1 January |
 | Sharing | Everything goes on GitHub | Gettic, 1 January |
+| Starting point for the code | Build on Deck Lotus, since its license allows it (checked 1 January) | Gettic, 1 January |
 | Playing far apart | Both: real cards over webcam, and digital cards. Cards on the webcam are recognized on the PC, without a phone | Gettic, 1 January |
 | Look | Dark mode with a black and red theme as the default, nice and modern. Each person can pick another theme, so colors must be easy to swap from the start. Warnings need more than red alone, such as an icon or a word, because red is also the theme color | Gettic, 1 January |
 
@@ -256,7 +257,7 @@ One person's folders for building MTG Arena decks with Claude. Last changed Augu
 | SortR (https://github.com/OutMyFocus/SortR) | Sorting rules by price, color, type or deck, and "sort in passes": how to sort a big pile with few piles on the table. Also runs a 3D-printed sorting machine | MIT |
 
 - Correction: Deck Lotus does have a connection for Claude and test matches between decks. ManaVault comes closest on sorting: you write rules, and it moves cards to the matching place after showing a preview. None of the descriptions mention working out the whole setup for you (how many boxes, what goes where, and what to do when one is full), or files for boxes that fit.
-- Choice to make before building: start from an existing app, or make everything ourselves and borrow ideas. Suggestion since finding Deck Lotus: compare it with Bindarr in a test copy first, and lean towards building on Deck Lotus (MIT lets us change and share it if we keep its license text). Our time then goes into storage planning, boxes, playing with friends and the look.
+- Chosen: build on Deck Lotus (Gettic, 1 January). Our time then goes into storage planning, boxes, playing with friends, the webcam and the look.
 - PakTrak and OpenMTG are AGPL, the same as ours, so their code may be used with credit.
 - Ideas to borrow: pick list per box when building a deck, sorting a pile in passes, the same card wanted by two decks, working offline, undo a whole scan, lent cards.
 
@@ -357,6 +358,15 @@ Read any skill fully before installing it, as was done with mtg-master.
 
 - Deck Lotus fits best. What we would add: planning the whole storage, ManaVault's sorting by rules, Oracle's webcam recognition, The Gathering's table for friends, the box maker, and our own look.
 - Deck Lotus and ManaVault both read data from EDHREC, whose terms forbid automatic requests. That part has to be switched off or taken out.
+
+**License check of Deck Lotus** (1 January 2027; code read, not run; version 6611057)
+- MIT license, in the `LICENSE` file and in `package.json`. We may use, change and share it, also inside our AGPL app. Condition: keep their copyright line and license text with it, and give credit.
+- The building blocks of the server and website parts are all under licenses that fit (mostly MIT). The separate Android app was not checked fully. It uses Google's ML Kit, which is not open source, so we leave that app out. We planned a web app anyway.
+- To take out or change:
+  - its name and logo, so nobody thinks our app is theirs
+  - the mana symbols: the font may be shared, but the symbols belong to Wizards, and we draw our own color marks
+  - everything that reads EDHREC automatically
+- Before building: try it in a test copy, since so far we only read about it. Decide then how we take over their later updates.
 
 ### Scanning with the camera (looked up 1 January 2027, from project descriptions, nothing tried)
 Two ways to recognise a card:
@@ -465,7 +475,6 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 7. Playing with friends: the life counter with scores can come early, then webcam and digital tables
 
 ## Still to decide
-- Build on Deck Lotus or Bindarr, or make everything ourselves?
 - What should the app do for me first?
 - Which Unraid server?
 - Which boxes and binders do I have now, and roughly how many cards?
