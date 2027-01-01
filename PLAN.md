@@ -48,7 +48,7 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - Files from ManaBox and Moxfield also work.
 - Show a check before anything changes: what is new, what is gone, what might be counted twice.
 - Colours and pictures from Scryfall.
-- **Cardmarket (Gettic, 1 January):** a euro price on every card, and a link that opens it on Cardmarket. Both come with Scryfall's card data. The prices are refreshed once a day, and are an average or trend, not a real offer.
+- **Cardmarket (Gettic, 1 January), the standard shop in the app:** a euro price on every card, and a link that opens it on Cardmarket. Both come with Scryfall's card data. The prices are refreshed once a day, and are an average or trend, not a real offer.
 - Every card has a place.
 
 ### 2. Storage
