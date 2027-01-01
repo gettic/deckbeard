@@ -701,6 +701,9 @@ The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which fe
 
 The PC program doesn't have to talk to the server yet.
 
+**Your own place for the collection (Gettic, 1 January):** the Unraid version has two folders from the first version. `/data` holds the cards, decks and everything people add, and can be put on any drive. `/config` holds Deckbeard's own settings and stays in appdata. In 0.0.1 both are empty.
+- For 0.0.2: nothing people add may ever be saved outside `/data`, and a test checks that. The app needs permission to write in both folders on Unraid (user 99, group 100). If the folder is missing or can't be written to, the app says so clearly and doesn't quietly start with an empty collection, for example when a drive isn't ready.
+
 **One installer, nothing else (Gettic, 1 January):** people who use the PC program never have to install anything besides it. It needs Microsoft's WebView2, which is already in Windows 11 and most Windows 10 PCs. If it is missing, our installer gets it by itself.
 - Idea, not decided: let the program also work on its own, without a server, for people who don't have one. The collection would then be on that PC only.
 

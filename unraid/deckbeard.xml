@@ -13,4 +13,6 @@
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
   <Icon>https://raw.githubusercontent.com/gettic/deckbeard/main/desktop/src-tauri/icons/icon.png</Icon>
   <Config Name="Web page" Target="8080" Default="8095" Mode="tcp" Description="The port you open in the browser" Type="Port" Display="always" Required="true" Mask="false">8095</Config>
+  <Config Name="Your collection" Target="/data" Default="/mnt/user/appdata/deckbeard/data" Mode="rw" Description="Where your cards, decks and everything you add are kept. Pick a folder on another drive if you like." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/deckbeard/data</Config>
+  <Config Name="Settings" Target="/config" Default="/mnt/user/appdata/deckbeard/config" Mode="rw" Description="Where Deckbeard keeps its own settings" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/deckbeard/config</Config>
 </Container>
