@@ -230,6 +230,17 @@ Sent by Gettic on 1 January. Lets Claude load a deck, draw hands and look up rul
 - A rules quiz: Claude asks about a rule and then shows the official text. Could go with the lessons for beginners.
 - Claude can draw and play cards from your deck during a talk about it. Our connection for Claude could use the practice table for that.
 
+### Tomebound (https://tomebound.app/blog/best-mtg-collection-app-for-ai)
+Sent by Gettic on 1 January. A free web app for a card collection that Claude can connect to. The article compares it with others and is written by its own maker. No open source code found, so ideas only. Worth borrowing:
+- **Every copy has a named place** (binder, box or deck), so Claude can say where a card is and make a list of what to fetch.
+- **Free copies are counted apart from copies in a deck**, with the name of that deck. Otherwise Claude uses your only copy twice.
+- **The app checks a deck's rules itself** and doesn't trust Claude to count to 100.
+- **Claude can only read at first.** Changing things is a separate yes.
+- **Big changes show a preview first** (there: removing cards, or more than 25 rows), and the last change can be undone.
+- **You can always leave**: the whole collection as a file, also for Moxfield and ManaBox.
+
+The article found no official Claude connection for Moxfield, ManaBox, Archidekt, Collectr or Dragon Shield in December 2026.
+
 ### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
 | Project | What it does | License | Good for |
 |---|---|---|---|
@@ -361,7 +372,7 @@ Read any skill fully before installing it, as was done with mtg-master.
 **Skills for Claude**
 - Best fit: mtg-commander-deck-claude-skills (https://github.com/philiptyler/mtg-commander-deck-claude-skills, MIT). Review a deck, find the weakest cards, find combos, suggest upgrades and lands, and show what a swap changed. Small, uses only Scryfall and Commander Spellbook, and leaves EDHREC alone on purpose. All code was checked for risky commands and nothing worrying was found. Downloaded on 1 January with Gettic's yes, for planning and deck work on the PC. The scripts ran on a small sample deck. Not part of the app.
 - For a nice and modern look: frontend-design (https://github.com/anthropics/skills/tree/main/skills/frontend-design, Apache-2.0), made by Anthropic. Only written guidance, no programs. Downloaded on 1 January with Gettic's yes. It calls near-black with one bright red accent a common standard look, so our black and red needs its own touch. A second opinion later could be oil-ui (https://github.com/oil-oil/oil-ui, MIT), which compares different looks side by side.
-- mtg-skills is larger: it needs an extra program (uv) and about 700 MB of card data. Good for rules questions later.
+- In use for planning, as our own trimmed copy: four skills from mtg-skills (0BSD, added on 1 January with Gettic's yes). A rules lawyer that quotes the official rules, a strategy guide for playing a deck, a proxy printer for cards and tokens, and a deck wizard that lets two Claudes debate every swap. It can also play 1,000 solo practice games in under a second to check the lands and mana. EDHREC, Arena and the shopping parts are left out. It uses about 32 MB of downloads instead of 700.
 - Not suitable: claude-skills by mattshoe (fetches new code every time it is used, and includes a part that turns off permission questions).
 - In use for planning, as our own trimmed copy: claude-mtg-skills by guuse (MIT, Gettic's idea on 1 January to take out what we don't want). It finds cards, and builds, upgrades, rates and explains Commander decks.
   - Taken out: the part that reads the memory of MTG Arena (never downloaded), reading EDHREC and Moxfield automatically, and uploading decks to GitHub by itself.
@@ -576,3 +587,4 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - "This card fits in your Atraxa deck" when a new card comes in.
 - Print labels and dividers that match the boxes.
 - Lending list: who has which card.
+- Shops and price sites for people in the US too (Gettic, 1 January: look into this later).

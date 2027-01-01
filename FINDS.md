@@ -145,7 +145,12 @@ No app was found that works out the whole storage setup for you. That part we ma
 |---|---|---|---|
 | ⭐ | [mtg-master](https://github.com/M-Sahin/mtg-master) | Deck building and rules. In use for planning | MIT |
 | ⭐ | [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | A nice, modern look. In use for planning | Apache-2.0 |
-| 🔁 | [mtg-skills](https://github.com/dan-blanchard/mtg-skills) | Decks, exact rules answers, how to play a deck. Needs about 700 MB | 0BSD |
+| ⭐ | [mtg-skills](https://github.com/dan-blanchard/mtg-skills) by dan-blanchard, also shown as [deck-wizard](https://www.skillsdirectory.com/skills/dan-blanchard-deck-wizard) | Exact rules answers, a guide for playing a deck, printing proxies, and a debate about every swap. We use our own trimmed copy for planning. The original needs about 700 MB, ours 32 MB | 0BSD |
+| 🔁 | [I Want My MTG connection](https://github.com/matthewdtowles/iwantmymtg-mcp) | Claude manages a collection and decks, and sees what shops pay for cards. Example for our own connection | MIT |
+| 💡 | [Tomebound](https://tomebound.app/blog/best-mtg-collection-app-for-ai) | Claude knows where each card is and if a deck uses it. Preview and undo for changes | closed |
+| 💡 | [CascadeMTG](https://cascademtg.com) | Collection app for phone and PC that Claude can connect to. Only read about | not checked |
+| 💡 | [Deckbox](https://deckbox.org) | Collection and trading, Claude connection for paying members since December 2026. Only read about | not checked |
+| 💡 | [The Vault](https://mtgvault.cards) | Collection app where you mostly talk to the assistant. Only read about | not checked |
 | 🔁 | [oil-ui](https://github.com/oil-oil/oil-ui) | Compare different looks side by side | MIT |
 | 🔁 | [mtg-mcp](https://github.com/nathanmartins/mtg-mcp) | Card data, rules and combos for Claude. Also reads EDHREC and Moxfield: leave that out | MIT |
 | 💡 | [Scryfall MCP Server](https://github.com/JoeMoCode/Scryfall-MCP) by JoeMoCode, from [MCP Market](https://mcpmarket.com/server/scryfall-2) | Lets Claude look up cards, prices, pictures and sets on Scryfall, and remembers cards it already looked up. Last changed October 2025. Our deck skills already do the look-ups | MIT |
@@ -182,6 +187,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 1 January 2027 | mtg-master | Read in full, its three scripts ran fine |
 | 1 January 2027 | Commander deck skills | Code read, nothing risky. Scripts ran on a small sample deck |
 | 1 January 2027 | Trimmed copy of claude-mtg-skills | Without the Arena part, EDHREC, Moxfield and automatic uploads. Popular Archidekt decks are used instead. All its scripts ran, on a goblin deck and a four-color deck. No whole deck built with it yet |
+| 1 January 2027 | Trimmed copy of four skills from mtg-skills | Rules lawyer, strategy guide, proxy printer, deck wizard. Without EDHREC, Arena and shopping. All their programs ran: rules and rulings, proxies and tokens as PDF, practice games, owned cards, old against new deck. No whole guide or debate done with it yet |
 | 1 January 2027 | frontend-design | Read, only written guidance |
 | 1 January 2027 | Deck Lotus | License and code files checked, we may use it. Not run yet |
 | 1 January 2027 | Thoughtseize and magic_decks | Searched for permission to copy, none found |
