@@ -27,9 +27,13 @@ One app that:
 ### Added on 1 January, with Gettic's yes
 Backups, safe access from outside, Scryfall's rules, automatic tests and a setup guide are worked out further down. Also: one web app that fits the phone screen and can be put on the home screen like a normal app, instead of a separate Android app. The camera works in the browser when the address is secure (https). A separate Android app is only worth it if scanning in the browser turns out too slow.
 
-Desktop app, for people who prefer that (Gettic, 1 January). It shows the same app and the same collection from the server, in its own window:
-- Step 1: the web app can be installed from Chrome or Edge, with its own icon and window. Nearly no extra work, and nothing to download.
-- Step 2, if people want more: a real program to download, built around the same web app, for example with Tauri (https://tauri.app). New programs without a paid signature can set off Windows or antivirus warnings, so that has to be solved before sharing one.
+Desktop app, for people who prefer that (Gettic, 1 January): a real program to download, from the first version on.
+- It shows the same app and the same collection from the server, in its own window. Built around the web app, for example with Tauri (https://tauri.app), so there is only one app to make.
+- No paid signature, so Windows or an antivirus program may warn about it. Gettic is fine with that.
+- The download page says so up front. Draft text: "This program isn't signed, so Windows or your antivirus may warn you about it. Don't trust it? No problem, just keep using the web version. It does the same."
+- The page never tells people to turn off their antivirus.
+- The program is built on GitHub from the public code, not on Gettic's PC, so everyone can see how it was made and Gettic's own antivirus isn't bothered by the building.
+- The web app can also be installed from Chrome or Edge, for people who want a window without a download.
 
 The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. Its sorting rules still count as the starting point.
 

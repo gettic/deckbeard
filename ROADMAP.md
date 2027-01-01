@@ -64,7 +64,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 A modern dark look in black and red
 - 📝 Other themes to choose from, for each person
 - 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
-- 📝 A desktop app with its own window, for people who prefer that
+- 📝 A real desktop program to download, from the first version, for people who prefer that
 - 📝 Automatic backups, and an easy way to put one back
 - 📝 Download your own collection whenever you want
 - 📝 A safe way for friends to get in from outside
