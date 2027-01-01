@@ -156,6 +156,7 @@ Not promised, and not in a version yet. Tell us which ones you want most.
 - 💡 Practice your opening hand: keep it or draw again, and hear what Claude would do
 - 💡 Learn Magic in short practice matches, one new thing at a time
 - 💡 A solo path: win matches against the computer to open the next one
+- 💡 Play your deck against Claude, who plays the other three players at a Commander table
 - 💡 Practice puzzles: start in the middle of a game and find the way to win
 - 💡 Save a practice game, watch it again and share it with a link
 - 💡 Suggestions for cards you already own, with the box they are in

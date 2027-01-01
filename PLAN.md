@@ -111,6 +111,13 @@ Rough Claude usage (guesses, to be measured):
 | Claude reads the results and about ten whole matches, and writes the report | about 50,000 to 150,000 |
 | Claude plays every turn itself (about 100 choices of 5,000 tokens each) | about 500,000 per match, so about 1.6 billion for 3,200 matches |
 
+**Idea for later (Gettic, 1 January): play against Claude.** You sit at a Commander table with your deck, and Claude plays the other three players, each with its own deck and its own way of playing.
+- Three ways to fill each seat: Claude, the free computer player, or a friend. They can be mixed, for example one Claude and two computer players, which costs less.
+- Cost, a rough guess: up to about 500,000 tokens for a whole match when Claude makes every choice. Claude only making the big choices, and the computer doing the simple ones, should cost a lot less.
+- Each Claude player may only see what that player would see, so never your hand or the other hands.
+- The rules program decides what is allowed, so Claude cannot make up a move. Claude can take a while to think, so a fast mode is needed.
+- mage-bench (see the list of programs further down) already lets Claude play whole Commander games, so look there first. Needs the test matches (0.0.10) and a table to play at (0.0.11).
+
 Comparing two versions with 1,600 matches each is 3,200 matches. Forge plays them all, and our app adds up the results, so the report costs about the same for 200 matches as for 3,200. What grows is the time the server needs.
 
 What the report has to be honest about:
