@@ -332,7 +332,8 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - Friends are not on the home network, so the app needs a safe way in from outside: a secure (https) address. The phone camera needs that too.
   - Option 1, Tailscale: a private network. Nothing is open to the internet, but every friend has to install an app and join.
   - Option 2, a reverse proxy: a normal web address that friends just open. Easier for them, but the login page is on the internet, so logins and updates have to be strong.
-  - The app should work with both, so people who run their own copy can choose too.
+  - Chosen for friends: a normal web address (Gettic, 1 January). So the app needs strong logins: a limit on wrong passwords, a second login step such as a code from the phone, and quick security updates.
+  - The app should work with both, so people who run their own copy can choose.
 - Backups matter more, since it holds other people's collections:
   - An automatic backup every day, keeping several older ones, in a folder the owner picks. Best on another disk or machine.
   - An extra backup before every update of the app.
@@ -364,7 +365,6 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - Build on Bindarr, or make everything ourselves?
 - What should the app do for me first?
 - Which Unraid server?
-- How friends reach the server safely from outside: Tailscale or a normal web address.
 - Which boxes and binders do I have now, and roughly how many cards?
 
 ## Ideas to spitball
