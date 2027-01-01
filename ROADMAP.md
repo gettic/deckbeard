@@ -37,6 +37,9 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Let your deck play hundreds of test matches against other decks
 - 📝 Choose the opponents: your friends' decks, ready-made Commander decks, or other decks you search for
 - 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
+- 💡 Keep older versions of a deck, so you can compare them or go back
+- 💡 See the known card combos in your deck
+- 💡 Copy a deck to MTG Arena
 - 💡 Save a practice game, watch it again and share it with a link
 - 💡 Suggestions for cards you already own, with the box they are in
 - 💡 "This new card fits in one of your decks"

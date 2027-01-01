@@ -144,16 +144,48 @@ Read: the home, membership, about, Claude connection, terms and privacy pages. I
 It mentions a collection tracker, but I found nothing about scanning or where cards are stored.
 Suggestion: a simple flat practice table first. A 3D table is a lot of work and can come later, if at all.
 
-### Rules engines that can play whole matches (looked up 1 January 2027, not tried)
-| Project | What it does | License |
-|---|---|---|
-| Forge (https://github.com/Card-Forge/forge) | Plays by the full rules. Has a computer player, online play, and a test mode without a screen for any number of matches, also Commander and whole tournaments. Actively worked on. Strongest candidate | GPL-3.0 |
-| XMage (https://github.com/magefree/mage) | Another full rules engine, also actively worked on | MIT |
-| forge-mtg-mcp (https://github.com/dreadpiratepattinson/forge-mtg-mcp) | Hobby project that lets Claude play in Forge | Not checked |
+### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
+| Project | What it does | License | Good for |
+|---|---|---|---|
+| Forge (https://github.com/Card-Forge/forge) | The oldest and most used. Computer player, online play, and a test mode without a screen for any number of matches, also Commander | GPL-3.0 | Test matches. Safest choice |
+| phase (https://github.com/phase-rs/phase) | New (March 2026), still an early version. Runs in the browser, has a computer player, play against others, a ready Docker server, and tools for computer-against-computer matches. Says it covers 84% of cards, 89% for Commander | Apache-2.0 | Playing alone or with friends in the browser. Maybe test matches later |
+| XMage (https://github.com/magefree/mage) | Full rules, 28,000+ cards, computer player, online play | MIT | Backup for Forge |
+| mage-bench (https://github.com/GregorStocks/mage-bench) | Built on XMage. Lets Claude and other AIs play whole games, also Commander, and keeps replays and costs | Based on XMage, to be checked | The few matches Claude plays itself |
+| Argentum (https://github.com/wingedsheep/argentum-engine) | Plays in the browser, with a computer player. Still missing cards | MIT | Keep an eye on |
+| SA-engine (https://github.com/smallchao/SA-engine) | Rules only, no computer player. Very fast. Brand new, December 2026 | MIT | Keep an eye on |
+| NeoForge (https://github.com/AdrianLopez98/NeoForge) | A nicer look on top of Forge | GPL-3.0 | Ideas for the table |
+| Cockatrice (https://github.com/Cockatrice/Cockatrice) | A table for playing online where players follow the rules themselves | GPL-2.0 | Ideas only |
 
+- Suggestion: Forge for the test matches, and try phase first for playing in the browser. Both can run next to our app.
+- Before choosing: run the same decks in both and see which cards are missing, how long a match takes and how sensible the computer plays.
 - Forge's notes on its computer player and test mode: https://github.com/Card-Forge/forge/blob/master/docs/AI.md
 - Forge warns that matches can get very slow when the computer has a lot to think about. How long 200 Commander matches take on an Unraid server has to be measured.
-- Suggestion: run Forge next to our app as its own part, instead of writing a rules engine ourselves.
+
+### Sites for decks and combos (looked up 1 January 2027)
+| Site | What it gives | May we use it? |
+|---|---|---|
+| MTGJSON (https://mtgjson.com) | Ready-made decks from the shops, as files | Yes, free |
+| TopDeck.gg (https://topdeck.gg/api/docs) | Tournament decks and results, also Commander | Yes, free with a key, if we show a link to them |
+| Commander Spellbook (https://spacecowmedia.github.io/commander-spellbook-backend/api.html) | Card combos, and a guess of a deck's bracket | Yes, if we credit them. About 80 requests a minute |
+| Archidekt (https://archidekt.com/forum/thread/40353) | Decks made by players | Their team says reading is open and asks for a link back. No written guide, and they may close it if it gets too busy |
+| EDHTop16 (https://edhtop16.com/about) | Top tournament Commander decks | Says it has a connection for other apps, terms not found |
+| Moxfield | Decks made by players | Only with permission |
+| EDHREC (https://edhrec.com/terms) | Which cards people play with a commander | Its terms forbid automatic requests. Link to it only, or ask |
+| MTGGoldfish, TappedOut | Decks made by players | Could not read their rules, so not for now |
+
+Tournament decks are much stronger than most home decks, so the app should show how strong an opponent is.
+
+### Thoughtseize (https://github.com/resumex/thoughtseize)
+A ready-made Claude setup that builds and improves Commander decks. No license found, so ideas only.
+- Improve a deck in a fixed order: cards that aren't allowed, missing roles, cards that don't fit the plan, lands, then stronger cards.
+- Cards you own count as free in the budget.
+- Say how many cards may be swapped at most.
+- Note: it reads EDHREC automatically, which EDHREC's terms forbid. Ours should not copy that.
+
+### magic_decks (https://github.com/anchapin/magic_decks)
+One person's folders for building MTG Arena decks with Claude. Last changed August 2025, ideas only.
+- Keep numbered versions of a deck, so you can go back and compare. This fits the test matches well.
+- Copy a deck in the form MTG Arena accepts.
 
 ### Scanning with the camera (looked up 1 January 2027, from project descriptions, nothing tried)
 Two ways to recognise a card:
