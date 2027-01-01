@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="307" height="30" viewBox="0 0 307 30" role="img" aria-label="made by: a player, not a programmer">
+  <clipPath id="r"><rect width="307" height="30" rx="5"/></clipPath>
+  <g clip-path="url(#r)"><rect width="84" height="30" fill="#3a3a40"/><rect x="84" width="223" height="30" fill="#f2b632"/></g>
+  <g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+    <text x="42.0" y="20" fill="#fff" textLength="62">made by</text>
+    <text x="195.5" y="20" fill="#1a1206" textLength="201">a player, not a programmer</text>
+  </g>
+</svg>

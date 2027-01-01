@@ -1,11 +1,10 @@
 <div align="center">
 
-# $\color{#D29A00}{\text{𝗠𝗮𝗱𝗲 𝘄𝗶𝘁𝗵 𝗔𝗜}}$
+# Made with AI
 
-### $\color{#F0383B}{\text{𝗯𝘆 𝗮 𝗽𝗹𝗮𝘆𝗲𝗿,}}$ $\color{#F0383B}{\text{𝗻𝗼𝘁 𝗮 𝗽𝗿𝗼𝗴𝗿𝗮𝗺𝗺𝗲𝗿}}$
+<img src="art/tag-made-with.svg" alt="made with AI (Claude)"> <img src="art/tag-made-by.svg" alt="made by a player, not a programmer"> <img src="art/tag-artwork.svg" alt="artwork: free AI image tools">
 
-**Everything here, the code, the plans and the artwork, is** $\color{#D29A00}{\text{𝗺𝗮𝗱𝗲 𝘄𝗶𝘁𝗵 𝗔𝗜}}$ **(Claude and free image tools).**<br>
-$\color{#F0383B}{\text{𝗜'𝗺 𝗻𝗼 𝗽𝗿𝗼𝗴𝗿𝗮𝗺𝗺𝗲𝗿.}}$ **I'm just an** $\color{#D29A00}{\text{𝗼𝗹𝗱-𝘀𝗰𝗵𝗼𝗼𝗹 𝗻𝗲𝗿𝗱}}$ **who loves playing** $\color{#F0383B}{\text{𝗠𝗮𝗴𝗶𝗰}}$**, so I wanted to make this.**
+Everything here, the code, the plans and the artwork, is made with AI. I come up with the ideas and make the choices. I'm no programmer, just an old-school nerd who loves playing Magic, so I wanted to make this.
 
 </div>
 
