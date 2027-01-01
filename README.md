@@ -1,5 +1,7 @@
 # MTG Wizzard
 
+> **Made with AI, by a player, not a programmer.** Everything here, the code, the plans and the artwork, is made with AI (Claude and free image tools). I'm no programmer. I'm just an old-school nerd who loves playing Magic, so I wanted to make this.
+
 An all-in-one app for your Magic: The Gathering cards, running on your own server:
 
 - keep track of your cards, added with your phone camera or by typing
