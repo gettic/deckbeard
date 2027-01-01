@@ -218,6 +218,47 @@ Read any skill fully before installing it, as was done with mtg-master.
 - 3D boxes: adjustable designs on Printables (https://www.printables.com/model/204052-parametric-expandable-card-storage-system) and MakerWorld (https://makerworld.com/en/models/2369919-customizable-deck-box-scad). Their licenses could not be read, so check before using.
 - Closed apps that remember where a card is: ManaArchive (https://www.manaarchive.com), Mythic Tools (https://mythic.tools), Spellstash (https://spellstash.com). Ideas only.
 
+### Deep search, round two (1 January 2027, read about only, none tried)
+
+**Test matches: others already do this with Forge**
+| Project | What to learn from it | License |
+|---|---|---|
+| Magic Gauntlet, a write-up (https://hamy.xyz/blog/2026-12_mtg-commander-magic-gauntlet) | 20,000 four-player Forge games in about 41.5 hours, 8 at a time, about 30 seconds a game | Code not released |
+| commander-builder (https://github.com/LlamaAdam/commander-builder) | Almost our idea: Claude suggests a swap, Forge tests it, only real improvements stay, and it remembers what worked | MIT |
+| Commander Bench (https://github.com/Doomslair/commander-bench) | Shows which cards the computer really managed to use, and games can be repeated exactly | GPL-3.0 |
+| MTG Commander Lab (https://github.com/ZopeDaPope/MTG-Commander-Test) | Uses your own cards, marks decks as built, shows the range around a win rate | MIT |
+| Proliferate (https://github.com/ZBelohlavek/Proliferate) | You answer example situations, and the computer then plays your deck more like you | None found in the code, ideas only |
+
+- Rough time at the write-up's speed: 200 games take about 25 minutes with 8 at a time. Their computer isn't described, so our server has to be measured.
+- Fairer comparison with fewer games: same opponents, same seats and same starting shuffle for the old and the new version, every deck in every seat, and a short first round that drops clearly worse versions.
+- Limits they all mention: the computer plays some cards badly, games can get stuck, and a win against the computer is not a win at a real table. commander-builder says about a quarter of its long-run games hit the turn limit. The report must say this, and must count unfinished games.
+- A swapped card may never be drawn. The report should show how often it was drawn and played.
+
+**Storage**
+- No app was found that works out where new cards should go. They only remember what you tell them. This stays our own special part.
+- New idea, "no sorting" mode: put new cards wherever there is room, and the app remembers the exact spot (box, section, position). Finding a card is easy, and nothing has to be sorted. The downside is that it only works with the app. From a card shop software blog (https://blog.cardcastle.co/if-amazon-ran-a-tcg-singles-business-part-2/).
+- A divider about every 100 cards makes a card quick to find, and limits what has to be renumbered when one is taken out.
+- Sorting by hand takes roughly 2 hours per 1,000 cards, says one player in an old forum thread.
+- Dividers: the TCG Foundry tool (https://tools.tcgfoundry.com/divider) makes a print file from a ManaBox list. All rights reserved, so ideas only.
+- Boxes: Filamora (https://designer.filamora.com/designer/card-drawer) starts with a small fit test before the big print. Worth copying as an idea. Its files may not be shared.
+- j0nas/deck-box (https://github.com/j0nas/deck-box, MIT): adjustable deck box for about 200 sleeved cards. We may build on it.
+
+**Card data**
+- Scryfall has a free daily file that says what each card does, such as removal, ramp or card draw (https://scryfall.com/docs/api/tags). Useful for sorting by what a card does and for deck checks. Seen in search results, the page itself could not be opened.
+- Cardmarket publishes a daily price file for Europe. Its own terms could not be read, so Scryfall's euro prices come first.
+- Keyrune (https://github.com/andrewgioia/keyrune): set symbols as a font. The symbols belong to Wizards, so check before using.
+
+**Building decks from your own cards**
+- Commander Forge (https://github.com/Egecan33/mtg-commander-deck-builder, MIT): gives every card a score for your commander and explains it, and suggests one swap at a time.
+- Myth Forge (https://github.com/onemorethan0/mythforgemtg, MIT): checks if the decks in your group are a good match for each other.
+- DeckPuller (https://github.com/tahuffman1s/Deckpuller, MIT): tick off cards while you collect a deck from your boxes.
+- Svey (https://github.com/Holytrashbag/svey, MIT): one phone keeps score for the whole table, and real games count in the deck's statistics. Real results next to the test matches would be a good check.
+
+**Skills for Claude**
+- Best fit: mtg-commander-deck-claude-skills (https://github.com/philiptyler/mtg-commander-deck-claude-skills, MIT). Review a deck, find the weakest cards, find combos, suggest upgrades and lands, and show what a swap changed. Small, uses only Scryfall and Commander Spellbook, and leaves EDHREC alone on purpose. The code was looked through for network use and risky commands and nothing worrying was found. Not installed.
+- mtg-skills is larger: it needs an extra program (uv) and about 700 MB of card data. Good for rules questions later.
+- Not suitable: claude-mtg-skills by guuse (one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC automatically), and claude-skills by mattshoe (fetches new code every time it is used, and includes a part that turns off permission questions).
+
 ### Scanning with the camera (looked up 1 January 2027, from project descriptions, nothing tried)
 Two ways to recognise a card:
 - **By its picture:** works without readable text. Reprints with the same art can look the same.

@@ -28,6 +28,8 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Files for 3D printing boxes that fit your cards
 - 💡 Printed labels and dividers that match your boxes
 - 💡 Help with sorting a big pile in a few easy rounds
+- 💡 "No sorting" mode: put cards where there is room, and the app remembers the exact spot
+- 💡 Print a small test piece first to check that your cards fit
 
 ## 3. Decks
 - 📝 Made for Commander first
@@ -42,6 +44,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Let your deck play hundreds of test matches against other decks
 - 📝 Choose the opponents: your friends' decks, ready-made Commander decks, or other decks you search for
 - 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
+- 💡 See how often each card was drawn and played in the test matches
 - 💡 Keep older versions of a deck, so you can compare them or go back
 - 💡 See the known card combos in your deck
 - 💡 Copy a deck to MTG Arena (later, with the other formats)
@@ -54,6 +57,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 See what your friends own, if they allow it
 - 💡 A list of lent cards: who has what
 - 💡 Trade lists
+- 💡 Keep score of real games with one phone on the table, and see how your decks do
 
 ## 5. Running it
 - 📝 Install it on your own Unraid server
