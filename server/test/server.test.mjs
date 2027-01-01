@@ -145,6 +145,8 @@ test("the backup, and an emptied or damaged collection", async () => {
   assert.equal(trouble.kind, "damaged"); assert.ok(trouble.backup);
   assert.equal((await owner.go("cards")).status, 503);
   assert.match(await consoleSays("use-backup"), /is back/);
+  assert.equal((await owner.go("cards")).status, 401, "an old login still works after a backup was put back");
+  await owner.go("login", { name: "Merlin", password: "another long password" });
   assert.equal((await owner.go("cards")).body.rows.length, before);
   await add(owner, { condition: "PO" });
   assert.equal((await owner.go("cards")).body.rows.length, before + 1);
@@ -156,12 +158,29 @@ test("the backup, and an emptied or damaged collection", async () => {
   assert.match(await consoleSays("use-backup"), /is fine/);
   assert.match(await consoleSays("use-backup 2020-01-01"), /no good backup/);
   assert.match(await consoleSays(`use-backup ${day}`), /is back/);
+  await owner.go("login", { name: "Merlin", password: "another long password" });
   assert.equal((await owner.go("cards")).body.rows.length, before);
   await stop(); rmSync(data, { recursive: true, force: true }); await start();
   assert.match((await owner.go("state")).body.trouble.text, /isn't there/);
   await stop(); mkdirSync(data); await start();
   assert.match((await owner.go("state")).body.trouble.text, /there was a collection before/);
   assert.ok(!existsSync(join(data, file)), "an empty collection was made by itself");
+});
+
+test("starting over makes old logins worthless", async () => {
+  assert.match(await consoleSays("start-fresh"), /new, empty collection/);
+  const next = browser();
+  assert.equal((await next.go("first", { code: codeIn(log), name: "Nimue", password: secret })).status, 200);
+  assert.equal((await owner.go("cards")).status, 401, "an old login opens somebody else's cards");
+});
+
+test("a flood of made-up names doesn't reset the brake", async () => {
+  const thief = browser(), guess = (name) => thief.go("login", { name, password: "wrong wrong wrong" });
+  let last; for (let i = 0; i < 7; i++) last = (await guess("Nimue")).status;
+  assert.equal(last, 429);
+  for (let i = 0; i < 5; i++) await guess("Nimue").then((r) => r.status === 429 && new Promise((go) => setTimeout(go, r.headers.get("retry-after") * 1000)));
+  for (let n = 0; n < 5200; n += 100) await Promise.all(Array.from({ length: 100 }, (_, i) => guess(`zz${n + i}`)));
+  assert.equal((await guess("Nimue")).status, 429);
 });
 
 test("nothing but Deckbeard's own things in the folders", async () => {

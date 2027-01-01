@@ -71,6 +71,7 @@ function goodPassword(password) {
 
 export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
   const brake = makeBrake(now);
+  const strangers = makeBrake(now); // made-up names have their own, so a flood of them can't push a real one out
   let ownerCode = null;
   let forgotten = null; // { code, person, until }
 
@@ -119,10 +120,11 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       // A device you logged in with before has its own count, so a stranger guessing can't keep you out.
       const friend = person && known && known === this.knownMark(person);
       const key = `${friend ? "known" : "login"}:${name.toLowerCase()}`;
-      brake.check(key);
-      brake.wrong(key); // counted before the slow part, so many tries at once don't slip through
+      const mine = person ? brake : strangers;
+      mine.check(key);
+      mine.wrong(key); // counted before the slow part, so many tries at once don't slip through
       if (!(await matches(String(password ?? "").slice(0, 200), person?.password ?? nobody)) || !person) throw new Refused(401, "Wrong name or password.");
-      brake.right(key);
+      mine.right(key);
       return begin(person);
     },
     /** Changes when the password does. Useless for logging in by itself. */

@@ -67,11 +67,12 @@ export function openStore(data, config) {
   for (let i = at; i < STEPS.length; i++) db.exec(`BEGIN; ${STEPS[i]} PRAGMA user_version = ${i + 1}; COMMIT;`);
   db.prepare("INSERT OR IGNORE INTO about VALUES ('id', ?)").run(randomUUID());
   const id = db.prepare("SELECT value FROM about WHERE key = 'id'").get().value;
-  if (before?.id !== id) writeFileSync(seen, JSON.stringify({ id }));
 
   // Logged-in devices. Kept on the fast drive, so a visit doesn't wake the big disk.
   db.exec(`ATTACH ${literal(join(config, "devices.db"))} AS devices;
     CREATE TABLE IF NOT EXISTS devices.logins (token TEXT PRIMARY KEY, person INTEGER NOT NULL, used INTEGER NOT NULL);`);
+  // Logins belong to one collection. In another one, the same number can be somebody else.
+  if (before?.id !== id) { db.exec("DELETE FROM devices.logins"); writeFileSync(seen, JSON.stringify({ id })); }
 
   // One thing at a time. Inside all(...) nobody else gets in between.
   let last = Promise.resolve();
@@ -147,6 +148,8 @@ export function putBack(data, config, day) {
   if (!good) throw new Error("There is no good backup.");
   const file = join(data, "deckbeard.db");
   copyFileSync(good.path, `${file}.new`);
+  // Everyone logs in again: a person added after the backup isn't in it, and the number can go to somebody else.
+  for (const end of ["-journal", ""]) rmSync(join(config, `devices.db${end}`), { force: true });
   const now = Date.now();
   for (const end of ["", "-journal"]) if (existsSync(file + end)) renameSync(file + end, join(data, `before-backup-${now}.db${end}`));
   renameSync(`${file}.new`, file);
