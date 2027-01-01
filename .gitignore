@@ -13,3 +13,14 @@ backups/
 # Card database and decks of the deck skills
 .mtg/
 *.sqlite
+
+# Secret key for signing updates. Never upload
+.private/
+
+# Building
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+node_modules/
+pictures/
+desktop/old*
+desktop/new/

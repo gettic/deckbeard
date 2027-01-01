@@ -1,0 +1,100 @@
+// Installs an older version, opens it, clicks "Update now" and checks that the new version opens.
+// node update.mjs <old setup.exe> <new version> [folder with latest.json and the new setup.exe]
+// With a folder, updates come from this computer. Without it, they come from GitHub.
+import { execFileSync, spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+
+const [oldSetup, newVersion, feed] = process.argv.slice(2);
+const exe = join(process.env.LOCALAPPDATA, "MTG Wizzard", "mtg-wizzard.exe");
+mkdirSync("pictures", { recursive: true });
+
+let damaged = false;
+let downloads = 0;
+if (feed) {
+  const setup = readdirSync(feed).find((f) => f.endsWith("-setup.exe"));
+  const latest = JSON.parse(readFileSync(join(feed, "latest.json"), "utf8"));
+  latest.platforms["windows-x86_64"].url = "http://127.0.0.1:8787/setup.exe";
+  createServer((req, res) => {
+    if (req.url === "/latest.json") return res.end(JSON.stringify(latest));
+    downloads++;
+    const file = readFileSync(join(feed, setup));
+    if (damaged) file[file.length >> 1] ^= 255;
+    res.end(file);
+  }).listen(8787, "127.0.0.1");
+}
+
+async function connect() {
+  for (let i = 0; i < 90; i++) {
+    try {
+      const browser = await chromium.connectOverCDP("http://127.0.0.1:9222");
+      const page = browser.contexts()[0]?.pages()[0];
+      if (page) {
+        await page.waitForFunction(() => document.getElementById("version")?.textContent, null, { timeout: 5000 });
+        return { browser, page };
+      }
+      await browser.close();
+    } catch {}
+    await sleep(1000);
+  }
+  throw new Error("The program did not open");
+}
+const text = (page, id) => page.locator(`#${id}`).textContent();
+const status = (page, part) =>
+  page.waitForFunction((p) => document.getElementById("status").textContent.includes(p), part, { timeout: 60000 });
+
+execFileSync(oldSetup, ["/S"]);
+for (let i = 0; i < 60 && !existsSync(exe); i++) await sleep(1000);
+assert.ok(existsSync(exe), "The program was not installed");
+spawn(exe, {
+  detached: true,
+  stdio: "ignore",
+  env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" },
+}).unref();
+
+let { browser, page } = await connect();
+const oldText = await text(page, "version");
+console.log("Opened:", oldText);
+assert.notEqual(oldText, `Version ${newVersion}`);
+assert.match(await page.locator("main").textContent(), /More is coming later/);
+await status(page, `Version ${newVersion} is ready`);
+await page.screenshot({ path: "pictures/before-update.png" });
+
+await sleep(5000);
+assert.equal(downloads, 0, "It downloaded something before the click");
+assert.equal(await text(page, "version"), oldText);
+console.log("Nothing is downloaded before the click");
+
+if (feed) {
+  damaged = true;
+  await page.click("#update");
+  await status(page, "The update didn't work");
+  assert.equal(downloads, 1);
+  assert.equal(await text(page, "version"), oldText);
+  damaged = false;
+  console.log("A damaged update is refused");
+  await page.click("#again");
+  await status(page, `Version ${newVersion} is ready`);
+}
+
+await page.click("#update");
+console.log("Clicked Update now");
+await browser.close().catch(() => {});
+let now;
+for (let i = 0; i < 90 && now !== `Version ${newVersion}`; i++) {
+  await sleep(1000);
+  try {
+    ({ browser, page } = await connect());
+    now = await text(page, "version");
+    if (now !== `Version ${newVersion}`) await browser.close();
+  } catch {}
+}
+assert.equal(now, `Version ${newVersion}`);
+await status(page, "You have the newest version");
+await page.screenshot({ path: "pictures/after-update.png" });
+console.log("Updated by itself to:", now);
+process.exit(0);

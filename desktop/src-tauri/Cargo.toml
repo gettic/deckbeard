@@ -1,0 +1,18 @@
+[package]
+name = "mtg-wizzard"
+version = "0.0.1"
+description = "MTG Wizzard, the PC program"
+license = "AGPL-3.0-only"
+repository = "https://github.com/gettic/mtg-wizzard"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+tauri = "2.13"
+tauri-plugin-updater = "2.14"
+
+[profile.release]
+strip = true

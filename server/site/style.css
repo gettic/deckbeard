@@ -1,0 +1,27 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: #0b0b0d;
+  color: #f1eeee;
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+main { flex: 1; display: grid; place-content: center; text-align: center; padding: 24px; }
+h1 { margin: 0; font-size: clamp(32px, 7vw, 56px); font-weight: 600; letter-spacing: -0.02em; }
+h1::after { content: ""; display: block; width: 72px; height: 3px; margin: 16px auto; background: #d3202f; }
+p { margin: 0; color: #b5aeb0; font-size: 18px; }
+footer {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  min-height: 60px; padding: 12px 20px; border-top: 1px solid #26232a; color: #b5aeb0; font-size: 14px;
+}
+#status { flex: 1; }
+button {
+  padding: 8px 16px; border: 0; border-radius: 6px; background: #b91626; color: #fff;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover { background: #d3202f; }
+button:disabled { opacity: 0.6; cursor: default; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+[hidden] { display: none; }
