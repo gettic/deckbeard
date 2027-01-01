@@ -17,7 +17,7 @@ One app that:
 | Adding cards | With the phone camera (Android) or a webcam on the PC. Also by typing, with the card looked up while typing, and always ending on the right version | Gettic, 1 January |
 | ManaBox and Moxfield | Integrate with both as much as possible | Gettic, 1 January |
 | Decks | Many Commander decks, each in its own deck box | first brief, December |
-| Formats | Commander first. More formats later, so deck rules must be easy to add to | Gettic, 1 January |
+| Formats | Commander and Jumpstart from the start. More formats later, so deck rules must be easy to add to | Gettic, 1 January |
 | Boxes | 3D-printed on the Bambu Lab A1, sized for penny-sleeved cards | first brief, December |
 | Where the collection lives | Each person chooses: our app, ManaBox, Moxfield or others | Gettic, 1 January |
 | Who uses it | Gettic and friends on Gettic's server, and others who run their own copy | Gettic, 1 January |
@@ -444,7 +444,7 @@ The camera can't tell foil from normal (CollectorVision's fork says so too), so 
 - The same could work for booster boxes and bundles, but their exact cards are unknown until opened.
 - Idea for the box maker: a 3D-printed rack or shelf tray that holds a row of these deck boxes, with a label for each deck.
 
-**Jumpstart packs** (Gettic, 1 January; in the first version or later is still to be chosen)
+**Jumpstart packs** (Gettic, 1 January: in the app from the start, next to Commander)
 In Jumpstart each player shuffles two themed packs of about 20 cards together and plays with that.
 - A pack stays together as one thing, with its theme and its own place. Its cards are not mixed into the sorting.
 - Add a pack by picking its theme, without scanning. MTGJSON's list has 570 Jumpstart packs, from 2020 to 2026. Many themes have several versions with a few different cards, so the app shows what differs and asks which one it is. A sample pack from 2022 listed 19 cards, so check these lists before trusting them.
@@ -454,7 +454,7 @@ In Jumpstart each player shuffles two themed packs of about 20 cards together an
 - **Collect a whole set** (Gettic, 1 January): a checklist per Jumpstart set with every theme and version, what you have and what is missing. All lists of the first set (2020) were loaded from MTGJSON and counted: 46 themes and 121 versions, each with exactly 20 cards. 20 themes have 4 versions, 15 have 2 and 11 have 1. That matches the 121 lists Wizards wrote about.
 - Which version is this? Two versions of a theme in that set differ by only 1 to 6 different cards. So scan the pack, or answer which of a few cards is in it, and the app knows.
 - Missing a version? Show which cards to swap in from the loose cards, or to buy, to build it from one you have twice.
-- **One pack per small box:** Dragon Shield's Cube Shell is a known storage place, made for 20 single-sleeved cards (https://www.dragonshield.com/p/cube-shell/AT-30535). Label with theme and version. Spare Cube Shells are counted with the supplies. Its outside size was not found.
+- **One pack per small box:** Dragon Shield's Cube Shell is a known storage place, for 20 single-sleeved or 15 double-sleeved cards (https://www.gamenerdz.com/dragon-shield-cube-shell-blood-red), so a double-sleeved pack does not fit. Label with theme and version. Spare Cube Shells are counted with the supplies. Its outside size was not found.
 - Repack check: scan the 20 cards before the box closes, and the app says if something is missing or belongs in another pack.
 - Storage: small dividers or boxes for 20 cards, with the theme on the label. Something for the box maker.
 - Make your own themed packs from loose cards.

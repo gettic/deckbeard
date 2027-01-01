@@ -40,9 +40,9 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Scan the code on a box to see what should be inside
 
 ## 3. Decks
-- 📝 Made for Commander first
-- 💡 Jumpstart: keep each themed pack together, pick two for a game, and get a list to split them again afterwards
-- 💡 Jumpstart checklist: see which themes and versions of a set you have, and which are missing
+- 📝 Made for Commander and Jumpstart first
+- 📝 Jumpstart: keep each themed pack together, pick two for a game, and get a list to split them again afterwards
+- 📝 Jumpstart checklist: see which themes and versions of a set you have, and which are missing
 - 💡 Other formats later, such as Standard
 - 📝 Load your deck lists
 - 📝 See which cards you own, which are missing and which are in another deck
