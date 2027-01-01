@@ -67,7 +67,7 @@ await look(page, "my-cards");
 await page.getByRole("button", { name: "List" }).click();
 await page.getByRole("cell", { name: "C21 263" }).waitFor();
 await page.getByLabel("Order").selectOption({ label: "A to Z" });
-await page.getByRole("cell", { name: "Counterspell" }).waitFor();
+await page.getByRole("cell", { name: "Counterspell", exact: true }).waitFor();
 await look(page, "list");
 await page.getByLabel("Search my cards").fill("trick");
 await page.getByText(/^1 card found/).waitFor();

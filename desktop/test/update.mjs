@@ -4,7 +4,8 @@
 // FOR=everyone tests the install in Program Files. Otherwise it's only for this user.
 import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import assert from "node:assert/strict";
@@ -54,7 +55,7 @@ async function connect() {
   for (let i = 0; i < 90; i++) {
     try {
       const browser = await chromium.connectOverCDP("http://127.0.0.1:9222");
-      const page = browser.contexts()[0]?.pages()[0];
+      const page = browser.contexts()[0]?.pages().find((p) => p.url().includes("tauri.localhost"));
       if (page) {
         await page.waitForFunction(() => document.getElementById("version")?.textContent, null, { timeout: 5000 });
         return { browser, page };
@@ -82,7 +83,7 @@ let { browser, page } = await connect();
 const oldText = await text(page, "version");
 console.log("Opened:", oldText);
 assert.notEqual(oldText, `Version ${newVersion}`);
-assert.match(await page.locator("main").textContent(), /More is coming later/);
+assert.match(await page.locator("main").textContent(), /The address of your Deckbeard server/);
 
 if (feed) {
   // The new version comes out while the program is open. Only the clock is moved, the rest is real.
@@ -148,6 +149,55 @@ const opened = () => execFileSync("powershell", ["-NoProfile", "-Command",
 for (let i = 0; i < 20 && !opened().includes("2-problem.yml"); i++) await sleep(1000);
 assert.ok(opened().includes(`&version=${newVersion}`), "The form did not open in the browser");
 console.log("Tell us opens the form, with the version filled in");
+
+// Your own server, with a made-up Scryfall next to it.
+const { startFake } = await import("../../server/test/fake.mjs");
+const fake = await startFake();
+const place = mkdtempSync(join(tmpdir(), "deckbeard-"));
+mkdirSync(join(place, "data"));
+const server = spawn(process.execPath, ["--no-warnings", "../../server/app/main.js"], { stdio: "inherit",
+  env: { ...process.env, DATA: join(place, "data"), CONFIG: join(place, "config"), PORT: "21993", SCRYFALL: fake.base, RATES: `${fake.base}/rates`, LEAST_CARDS: "5", DOOR: "\\\\.\\pipe\\deckbeard" } });
+await sleep(3000);
+const cardsPage = async () => {
+  for (let i = 0; i < 40; i++) { const p = browser.contexts()[0].pages().find((q) => q.url().startsWith("http://127.0.0.1:21993")); if (p) return p; await sleep(500); }
+  throw new Error(`Your cards didn't open. ${await text(page, "problem")}`);
+};
+const problem = (part) => page.waitForFunction((p) => document.getElementById("problem").textContent.includes(p), part, { timeout: 60000 });
+const tryAddress = async (address) => { await page.fill("#address", address); await page.click("#open"); };
+await tryAddress("not an address"); await problem("That isn't an address");
+await tryAddress("127.0.0.1:9"); await problem("Nothing answers");
+await tryAddress(fake.base); await problem("it isn't Deckbeard");
+await page.screenshot({ path: "pictures/address.png" });
+await tryAddress("127.0.0.1:21993");
+const cards = await cardsPage();
+await cards.getByRole("heading", { name: "Make the first login" }).waitFor();
+await cards.screenshot({ path: "pictures/cards-window.png" });
+for (const command of ["install_update", "check_for_update", "saved_server", "open_server", "tell_us"]) {
+  const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);
+  assert.match(got, /^refused/, `The server's page may use ${command}`);
+}
+await cards.getByRole("link", { name: "See how it's made" }).click();
+await sleep(3000);
+assert.ok(cards.url().startsWith("http://127.0.0.1:21993"), "Another website opened in the window with your cards");
+console.log("Opens your own server, which can't use anything of the program");
+
+const again = async () => {
+  await browser.close().catch(() => {});
+  execFileSync("taskkill", ["/IM", "deckbeard.exe", "/F"]);
+  await sleep(2000);
+  spawn(exe, { detached: true, stdio: "ignore" }).unref();
+  ({ browser, page } = await connect());
+};
+await again();
+await (await cardsPage()).getByRole("heading", { name: "Make the first login" }).waitFor();
+console.log("Next time it opens your cards by itself");
+server.kill(); await sleep(1000);
+await again();
+await problem("Nothing answers");
+assert.equal(await text(page, "open"), "Try again");
+assert.equal(await page.inputValue("#address"), "http://127.0.0.1:21993/");
+console.log("And it says so when your server is off");
+fake.close();
 onlyOne(newVersion);
 console.log("Installed once,", everyone ? "for everyone" : "only for this user");
 

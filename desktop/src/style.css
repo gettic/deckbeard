@@ -27,3 +27,11 @@ button:hover { background: #d3202f; }
 button:disabled { opacity: 0.6; cursor: default; }
 button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 [hidden] { display: none; }
+form { display: grid; gap: 10px; width: min(460px, 88vw); margin-top: 12px; text-align: left; }
+label { font-size: 18px; }
+input { height: 48px; padding: 0 14px; border: 1.5px solid #8d8587; border-radius: 6px; background: #000; color: inherit; font: inherit; font-size: 18px; }
+input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+form p { font-size: 16px; }
+#problem { padding: 10px 14px; border-left: 4px solid #ff6a3d; background: #241013; color: #f1eeee; }
+#problem:empty { display: none; }
+form button { min-height: 48px; font-size: 18px; }

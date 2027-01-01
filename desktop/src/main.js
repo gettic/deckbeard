@@ -5,6 +5,7 @@ const say = (text) => { el("status").textContent = text; };
 const minute = 60 * 1000;
 let lastTry = 0;
 let busy = false;
+let told = "";
 
 // "quiet" is a look by itself: it only changes the text when there is something to tell.
 async function check(quiet) {
@@ -20,6 +21,8 @@ async function check(quiet) {
       ? `Version ${found.version} is ready. ${found.notes}`.trim()
       : `You have the newest version. Last checked at ${time}.`);
     el("update").hidden = !found;
+    // Shown once for each new version, when your cards cover this window.
+    if (found && found.version !== told) { told = found.version; invoke("show_home").catch(console.error); }
   } catch (error) {
     console.error(error);
     if (!quiet) say("Couldn't look for a new version. Is the internet on?");
@@ -49,6 +52,8 @@ async function update() {
 const lookAfter = (time) => { if (Date.now() - lastTry >= time) check(true); };
 setInterval(() => lookAfter(60 * minute), minute);
 window.addEventListener("focus", () => lookAfter(10 * minute));
+// The window with your cards tells us when you come back to it.
+window.__TAURI__.event.listen("back", () => lookAfter(10 * minute));
 
 el("update").addEventListener("click", update);
 el("check").addEventListener("click", () => check());
@@ -58,3 +63,38 @@ el("tell").addEventListener("click", () => invoke("tell_us").catch((error) => {
 }));
 invoke("app_version").then((v) => { el("version").textContent = `Version ${v}`; });
 check();
+
+// Your server. A warning has to be read first, so then it takes a second click.
+let warned = "";
+async function openServer(alone) {
+  const address = el("address").value.trim();
+  const problem = (text) => { el("problem").textContent = text; };
+  problem("");
+  el("open").disabled = true;
+  el("open").textContent = "Looking for it…";
+  let label = "Open my cards";
+  try {
+    const found = await invoke("find_server", { address });
+    if (found.warning && (alone || warned !== address)) {
+      warned = address;
+      problem(found.warning);
+      label = "Open it anyway";
+    } else {
+      await invoke("open_server", { url: found.url, id: found.id });
+      el("address").value = found.url;
+    }
+  } catch (error) {
+    warned = "";
+    problem(String(error));
+    if (alone) label = "Try again";
+  }
+  el("open").disabled = false;
+  el("open").textContent = label;
+}
+el("address").addEventListener("input", () => { warned = ""; el("open").textContent = "Open my cards"; });
+el("server").addEventListener("submit", (event) => { event.preventDefault(); openServer(); });
+invoke("saved_server").then((url) => {
+  if (!url) return el("address").focus();
+  el("address").value = url;
+  openServer(true);
+});

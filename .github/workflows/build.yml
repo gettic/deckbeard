@@ -98,8 +98,11 @@ jobs:
             --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '{version:$v, notes:"", pub_date:$d, platforms:{"windows-x86_64":{signature:$s, url:$u}}}' > new/latest.json
           cp src-tauri/Cargo.lock new/Cargo.lock.txt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - name: Install, open and update with a click
-        timeout-minutes: 10
+        timeout-minutes: 12
         working-directory: desktop/test
         run: |
           npm install --no-save --no-package-lock $PLAYWRIGHT

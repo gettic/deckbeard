@@ -63,7 +63,7 @@ for userspace in false true; do
   wait_for 40 address; ip=$(address)
   wait_for 20 page "http://$ip:21993/"
   echo "Opens over Tailscale at its own address, and at home as before"
-  [ "$(docker exec Deckbeard cat /proc/1/comm)" = node ]
+  docker exec Deckbeard cat /proc/1/cmdline | tr "\0" " " | grep -q "^node .*main.js"
   sudo test -s /mnt/user/appdata/deckbeard/config/.tailscale_state/tailscaled.state
 done
 

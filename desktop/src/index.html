@@ -9,7 +9,13 @@
   <body>
     <main>
       <h1>Deckbeard</h1>
-      <p>More is coming later.</p>
+      <form id="server">
+        <label for="address">The address of your Deckbeard server</label>
+        <input id="address" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="hint" required>
+        <p id="hint">It's the address you open in your browser, such as 192.168.1.5:21993</p>
+        <p id="problem" role="alert"></p>
+        <button id="open">Open my cards</button>
+      </form>
     </main>
     <footer>
       <span id="version"></span>

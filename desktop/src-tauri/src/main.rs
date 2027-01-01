@@ -1,6 +1,8 @@
 // No extra console window next to the program.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod server;
+
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::UpdaterExt;
 
@@ -65,8 +67,14 @@ fn main() {
             app_version,
             tell_us,
             check_for_update,
-            install_update
+            install_update,
+            server::saved_server,
+            server::find_server,
+            server::open_server,
+            server::show_home
         ])
+        .on_menu_event(server::on_menu)
+        .on_window_event(server::on_window)
         .run(tauri::generate_context!())
         .expect("Deckbeard could not start");
 }
