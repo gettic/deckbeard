@@ -21,7 +21,8 @@ backups/
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
 node_modules/
-pictures/
+/desktop/test/pictures/
+/server/pictures/
 desktop/old*
 desktop/new/
 server/site/download/
