@@ -178,14 +178,14 @@ Suggestion: a simple flat practice table first. A 3D table is a lot of work and 
 Tournament decks are much stronger than most home decks, so the app should show how strong an opponent is.
 
 ### Thoughtseize (https://github.com/resumex/thoughtseize)
-A ready-made Claude setup that builds and improves Commander decks. No license found, so ideas only.
+A ready-made Claude setup that builds and improves Commander decks. Ideas only: on 1 January 2027 all files and all 12 saved changes were searched, and nothing gives permission to copy it.
 - Improve a deck in a fixed order: cards that aren't allowed, missing roles, cards that don't fit the plan, lands, then stronger cards.
 - Cards you own count as free in the budget.
 - Say how many cards may be swapped at most.
 - Note: it reads EDHREC automatically, which EDHREC's terms forbid. Ours should not copy that.
 
 ### magic_decks (https://github.com/anchapin/magic_decks)
-One person's folders for building MTG Arena decks with Claude. Last changed August 2025, ideas only.
+One person's folders for building MTG Arena decks with Claude. Last changed August 2025. Ideas only: the README says "Personal use project" and that decks are provided "as-is for educational and competitive purposes". That does not clearly allow copying it into an app we share.
 - Keep numbered versions of a deck, so you can go back and compare. This fits the test matches well.
 - Copy a deck in the form MTG Arena accepts.
 
