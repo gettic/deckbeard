@@ -1,0 +1,183 @@
+# MTG Wizzard: the plan (draft 1, 1 January 2027)
+
+We are only collecting inputs. Nothing gets built until Gettic says so.
+
+## The goal
+One app that:
+1. keeps track of all my Magic cards
+2. helps me build and test decks
+3. works out the storage: which card goes in which box, binder or deck box
+
+## What we know
+| Topic | Plan | From |
+|---|---|---|
+| Where it runs | A Docker container on an Unraid server, opened in the browser on PC and phone | Gettic, 1 January |
+| Code | Its own GitHub repository that Unraid servers can install from | Gettic, 1 January |
+| Starting point | No complete collection today, only bits and pieces. Gettic wants to start all over | Gettic, 1 January |
+| Adding cards | Mainly with the phone camera (Android). Also by typing, with the card looked up while typing, and always ending on the right version | Gettic, 1 January |
+| ManaBox and Moxfield | Integrate with both as much as possible | Gettic, 1 January |
+| Decks | Many Commander decks, each in its own deck box | first brief, December |
+| Boxes | 3D-printed on the Bambu Lab A1, sized for penny-sleeved cards | first brief, December |
+| Where the collection lives | Each person chooses: our app, ManaBox, Moxfield or others | Gettic, 1 January |
+| Who uses it | Gettic and friends on Gettic's server, and others who run their own copy | Gettic, 1 January |
+| Sharing | Everything goes on GitHub | Gettic, 1 January |
+| Look | Dark mode | standing wish |
+
+The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. Its sorting rules still count as the starting point.
+
+## The parts
+
+### 1. Collection
+- **Camera (main way):** hold a card in front of the phone. The app recognises it, shows the version it thinks it is, and adds it.
+- **Typing:** suggestions appear while I type. Then the app shows pictures of every version, and I tap the right one. Set code plus card number jumps straight to it.
+- For both: quantity, foil, condition and language, with the last choice remembered for a whole pile.
+- Files from ManaBox and Moxfield also work.
+- Show a check before anything changes: what is new, what is gone, what might be counted twice.
+- Prices, colours and pictures from Scryfall.
+- Every card has a place.
+
+### 2. Storage
+- Valuable cards go in the binder, the rest in boxes by colour, then A to Z (can be changed).
+- After an import: a to-do list such as "Lightning Bolt: box D1, after Lava Spike".
+- A full box is split in two, so the whole collection is never reshuffled.
+- Find a card: type a name, see the box, binder or deck it is in.
+- Makes the 3D print file for a new box.
+
+### 3. Decks
+- Import deck lists. Each deck box is also a place.
+- See which cards I own, which are missing, and which sit in another deck.
+- Checks: 100 cards, no doubles, colours, banned cards, bracket.
+- Tests: mana curve, mix of lands, ramp, draw and removal, sample hands, draw odds.
+
+### 4. Claude connects to the app
+- Gettic wants Claude to be able to connect to the app (1 January).
+- The app gets its own connection for Claude (an "MCP server"), so Claude can look up what I own, where it is, and my decks.
+- Example: "Build me a deck from cards I own, and tell me which boxes to take them from."
+- Claude uses the mtg-master skill for deck building and rules. It is added to this project in `.claude\skills\mtg-master`.
+- No Claude chat inside the app is needed for this, so no separate API key.
+- Suggestion: Claude can read everything, but changing cards or decks needs my OK.
+- Claude on this PC could reach the app over the home network. Claude on the phone or web would need the app to be reachable from the internet, with a secure login.
+
+## Found online
+
+### mtg-master (https://github.com/M-Sahin/mtg-master)
+A skill that teaches Claude to play, judge and build decks. It is not an app: no collection, no storage.
+MIT license: we may reuse the code if we keep the author's copyright and license text.
+The skill has since been read in full and added; its three scripts ran fine in a short check.
+
+| Worth borrowing | For |
+|---|---|
+| Deck checker (size, doubles, colours, banned cards) | Decks |
+| Draw odds calculator | Deck tests |
+| Commander template: lands, ramp, draw, removal, board wipes | Deck tests |
+| Bracket table (must be kept up to date) | Deck checks |
+| The rule "look it up, don't remember it" | Claude connection |
+
+### Hundredfoldz (https://www.hundredfoldz.app, code: https://github.com/M-Sahin/hundredfoldz)
+A website by the same author that builds Commander decks with the mtg-master skill. Also MIT, and it has Docker instructions.
+Read: the home page, the bracket page and its feature notes. The workshop page doesn't show up as plain text, so that part comes from the notes.
+
+| Worth borrowing | For |
+|---|---|
+| Live counts while building: lands, ramp, draw, removal, board wipes, with a click to search for what is short | Decks |
+| Opening-hand test: thousands of simulated games show how often a hand is playable, lands come on time and the commander can be cast | Deck tests |
+| "Test a hand": seven random cards from the deck | Deck tests |
+| Bracket checker that names the cards deciding it, with combos from Commander Spellbook | Deck checks |
+| "Deal me 3": three checked suggestions for a gap in the deck. Ours could suggest cards I own and say which box they are in | Claude connection |
+| "Is this card good here?": a short verdict, and a better card if there is one | Claude connection |
+| Up to 10 swaps for a finished deck, each with a reason | Claude connection |
+| Undo for the last 20 changes | Everywhere |
+| Box value: what a booster box is worth on average | Maybe later |
+
+What it does with a collection: it loads an export (Moxfield, Archidekt, ManaBox, Deckbox) and can build from only those cards.
+What I did not find in it: where cards are stored, or which deck box a card is in. That is our part.
+Its Claude features need a paid Claude API key after a few free tries. Our plan avoids that by letting Claude connect to the app.
+
+**Choice to make later:** run it beside our app, or build the deck part ourselves and borrow ideas.
+Suggestion: build our own, so decks, collection and boxes share the same cards.
+
+### Scanning with the camera (looked up 1 January 2027, from project descriptions, nothing tried)
+Two ways to recognise a card:
+- **By its picture:** works without readable text. Reprints with the same art can look the same.
+- **By the small print at the bottom** (set code and card number): gives the exact version on newer cards. Older cards often lack it.
+
+Suggestion: use both. When the app isn't sure, it shows the possible versions to tap and never guesses silently.
+The camera can't tell foil from normal (CollectorVision's fork says so too), so foil is a button.
+
+| Project | What it shows | License |
+|---|---|---|
+| CollectorVision (https://github.com/HanClinto/CollectorVision) | Recognises by picture, also in a phone browser, without uploading the photo. Strongest candidate | AGPL: an app using it has to share its code under the same terms |
+| mtg-scanner (https://github.com/peterdc201/mtg-scanner) | Recognises by picture with a webcam; adds sure matches by itself | GPL-3.0 |
+| MTGCards (https://github.com/mrnickel/MTGCards) | Reads set code and card number in the phone browser | None found: ideas only, no code |
+
+- A phone browser only gives camera access to a page with a secure (https) address, so the app needs one even at home.
+
+### Card lookup
+- Scryfall: free, has pictures, prices and every version, and ManaBox accepts its card IDs. Suggested as the main source.
+- MTGJSON (https://mtgjson.com): free card data as files. Possible backup if Scryfall is down.
+
+### How far ManaBox and Moxfield can be integrated (checked 1 January 2027)
+| | ManaBox | Moxfield |
+|---|---|---|
+| Good at | Scanning cards with the phone | Building and sharing decks |
+| Cards into our app | CSV file of everything, or of one binder | CSV file |
+| Decks into our app | Text list | Text list. Loading from a deck link may be possible, see below |
+| From our app back | It imports CSV files, and decks as text or from a Moxfield link | It imports CSV files and deck lists |
+| Automatic link | None found. Its cloud sync is paid and only between its own devices | No official one. Others report that the terms forbid automatic access without Moxfield's permission |
+
+- So the safe way is files and pasted lists, made as quick as possible.
+- We can ask Moxfield for permission to read decks from a link. Its terms still have to be read directly; I only have this second-hand.
+- Sources: https://manabox.app/guides/collection/import-export/ , https://manabox.app/guides/decks/import-export/ , https://manabox.app/guides/sync/cloud-sync/ , https://github.com/jirissman/sld-vault/issues/18 , https://github.com/Cockatrice/Cockatrice/issues/4068
+
+**Idea for starting over, in small piles:**
+1. Scan a pile with the camera in our app.
+2. The app says where each card goes: after every card, or as one sorted list for the whole pile (both offered, the list as start setting).
+3. Take the next pile.
+
+Scanning in ManaBox and sending the file stays as a second way.
+
+Because every card gets its place from day one, nothing has to be sorted twice.
+
+### Choosing where the collection lives
+- Each person picks their main list: **our app** (suggested start setting), **ManaBox**, **Moxfield**, and later others such as Archidekt, Deckbox or Dragon Shield.
+- **Our app is the main list:** everything is always up to date here. It can make a file for the other apps at any time.
+- **Another app is the main list:** load its newest file. Our app shows what is new and what is gone, and keeps each card's place. Changes made here come out as a file to load over there.
+- The limit: we found no official automatic link for ManaBox or Moxfield, so those need a file now and then.
+- Boxes, binder pages and deck boxes are always kept in our app, whatever the main list is.
+- A "match the columns" step could read a card file from an app we don't know yet.
+- Exact file formats of the other apps still have to be checked with real examples.
+
+## Sharing it
+### Friends on Gettic's server
+- Everyone has their own login, cards, decks and boxes. Nobody sees or changes another person's collection unless it is shared.
+- Gettic is the admin and invites people. No open sign-up.
+- Friends are not on the home network, so the app needs a safe way in from outside: a secure (https) address. The phone camera needs that too.
+- Backups matter more, since it holds other people's collections.
+- Ideas: see what a friend owns (only if they allow it), lend cards, trade lists.
+
+### Others running their own copy
+- GitHub holds the code, a guide, the license and a list of changes for each version.
+- It also holds the ready-made Docker image, so an Unraid user can install and update it from the Unraid page.
+- No personal data, passwords or card lists ever go on GitHub.
+- Since the code is shared anyway, an AGPL license would fit and lets us use the CollectorVision scanner. The mtg-master code (MIT) can be used too, with credit.
+- Before it goes public: check Wizards' Fan Content Policy and Scryfall's rules for free fan apps, and whether the name "MTG Wizzard" is fine.
+
+## Suggested order
+1. Collection, in Docker from the start
+2. Storage
+3. Decks and deck tests
+4. Box maker for the 3D printer
+5. The connection for Claude (small, so it could also come right after the collection)
+
+## Still to decide
+- What should the app do for me first?
+- Which Unraid server?
+- How friends reach the server safely from outside.
+- When to make the GitHub public. It is private for now: https://github.com/gettic/mtg-wizzard
+- Which boxes and binders do I have now, and roughly how many cards?
+
+## Ideas to spitball
+- Scan mode on the phone: big text showing only where the next card goes.
+- "This card fits in your Atraxa deck" when a new card comes in.
+- Print labels and dividers that match the boxes.
+- Lending list: who has which card.

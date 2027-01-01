@@ -1,0 +1,11 @@
+# Claude's own tools and working notes stay on the PC
+.claude/
+plans/
+
+# Never upload: settings with passwords, card data, backups
+.env
+.env.*
+data/
+backups/
+*.db
+*.csv
