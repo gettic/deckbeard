@@ -211,6 +211,7 @@ await phone.goto(new URL("#me/accounts", phone.url()).href); await phone.getByRo
 // Two-step login: on with the app, backup codes, in with a code, and then for everyone.
 await page.getByLabel("Name", { exact: true }).fill("Merlin"); await logIn(); await page.getByRole("link", { name: "Settings" }).first().click(); await group("Accounts");
 const everyone = page.getByLabel("Everyone must use two-step login"); await everyone.waitFor(); assert.ok(await everyone.isDisabled());
+assert.doesNotMatch(await page.locator(".person").last().innerText(), /0|false/);
 await page.getByRole("button", { name: "Turn it on" }).press("Enter");
 await page.getByLabel("Your password").fill(password); await page.keyboard.press("Enter");
 await page.getByRole("img", { name: "QR code" }).waitFor();

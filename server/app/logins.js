@@ -246,7 +246,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show, stay: !!row.stay, again, twostep: !!row.twostep, must: !!row.everyone && !row.twostep };
     },
     logout: (token) => store.run("DELETE FROM devices.logins WHERE token = ?", hashOf(token ?? "")),
-    people: () => store.all("SELECT id, name, owner, totp IS NOT NULL twostep FROM people ORDER BY name"),
+    people: async () => (await store.all("SELECT id, name, owner, totp IS NOT NULL twostep FROM people ORDER BY name")).map((p) => ({ ...p, owner: !!p.owner, twostep: !!p.twostep })),
     addFriend: ({ name, password }) => add(name, password, false),
     async newPassword(me, { id, password, old }) {
       const person = await store.get("SELECT * FROM people WHERE id = ?", Number(id));

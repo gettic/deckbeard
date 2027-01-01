@@ -159,7 +159,7 @@ td.s{min-width:210px;max-width:330px}td.t{max-width:190px;overflow:hidden;text-o
 .jump .land,.jump .ms,.jump .five{flex:none}
 .link .ic{margin-left:6px}
 .cost{white-space:nowrap;flex:none}
-.who{display:flex;align-items:center;min-width:0}.who .card{flex:none}.who>span{min-width:0}.nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.under{display:none;color:var(--dim);font-size:13px;font-weight:400}
+.who{display:flex;align-items:center;min-width:0}.who .card{flex:none}.who>span{min-width:0}.nm{display:-webkit-box;overflow:hidden;white-space:normal;line-height:1.25;-webkit-box-orient:vertical;-webkit-line-clamp:2}.under{display:none;color:var(--dim);font-size:13px;font-weight:400}
 @media(max-width:1500px){td.k,th.k{display:none}}
 @media(max-width:1100px){.under{display:flex;min-width:0}td{height:54px}}
 @media(min-width:1101px) and (max-width:1599px){main.adding{--panw:380px}.hold{padding:24px 28px}.hold>.card{width:min(100%,42vh*.7176)}.hold .row{min-height:44px}.what{display:block}.what small{display:block;margin-top:6px}.just li:nth-child(3){display:none}}
@@ -198,3 +198,4 @@ em.on{padding:2px 9px;border:1px solid #4d6b43;border-radius:4px;color:#a9cf97;f
 .flip{grid-template-columns:minmax(0,1fr) auto}.flip .tick:disabled{opacity:.4;cursor:default}.setup .code{font-size:22px}
 .door.wide{grid-template-columns:minmax(0,420px) minmax(0,760px)}.door .setup{padding:0;border:0}.door .setup form .btn{justify-self:stretch}.door .box>.checks .link{justify-self:start}.door h3{font-size:22px}
 @media(max-width:1100px){.scan{grid-template-columns:minmax(0,1fr);gap:20px}.pic{justify-items:center}.qr{width:200px}.backups{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:14px;font-size:15px;letter-spacing:0}.person{flex-wrap:wrap}.flip{grid-template-columns:minmax(0,1fr) auto}.setup form{max-width:none}}
+@media(max-width:1100px){td{padding-block:6px}.under{margin-top:2px}}
