@@ -13,7 +13,7 @@ const STEPS = [
   `CREATE TABLE about (key TEXT PRIMARY KEY, value TEXT NOT NULL);
    CREATE TABLE people (
      id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, password TEXT NOT NULL,
-     owner INTEGER NOT NULL DEFAULT 0, made TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+     owner INTEGER NOT NULL DEFAULT 0, made TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, currency TEXT NOT NULL DEFAULT 'DKK');
    CREATE TABLE owned (
      id INTEGER PRIMARY KEY, person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
      printing TEXT NOT NULL, finish TEXT NOT NULL, condition TEXT NOT NULL, lang TEXT NOT NULL,
@@ -138,14 +138,17 @@ export function newestBackup(data, config) {
     .sort((a, b) => b.day.localeCompare(a.day)).find((b) => whole(b.path));
 }
 
-/** Puts a backup back. The file that was there is kept next to it. */
-export function putBack(data, config) {
-  const good = newestBackup(data, config);
+/** All days there is a whole backup of, newest first. */
+export const allBackups = (data, config) => [...new Set([data, config].flatMap((root) => backups(join(root, "backups")).filter((f) => whole(join(root, "backups", f))).map((f) => f.slice(10, 20))))].sort().reverse();
+
+/** Puts a backup back: the newest, or the one from a day. The file that was there is kept next to it. */
+export function putBack(data, config, day) {
+  const good = day ? [data, config].map((root) => ({ day, path: join(root, "backups", `deckbeard-${day}.db`) })).find((b) => backups(join(b.path, "..")).includes(`deckbeard-${day}.db`) && whole(b.path)) : newestBackup(data, config);
   if (!good) throw new Error("There is no good backup.");
   const file = join(data, "deckbeard.db");
   copyFileSync(good.path, `${file}.new`);
   const now = Date.now();
-  for (const end of ["", "-journal"]) if (existsSync(file + end)) renameSync(file + end, join(data, `damaged-${now}.db${end}`));
+  for (const end of ["", "-journal"]) if (existsSync(file + end)) renameSync(file + end, join(data, `before-backup-${now}.db${end}`));
   renameSync(`${file}.new`, file);
   return good.day;
 }

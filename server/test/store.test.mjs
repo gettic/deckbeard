@@ -67,7 +67,7 @@ test("a damaged file is noticed, left alone, and a backup can be put back", asyn
   s = openStore(data, config);
   assert.equal((await s.get("SELECT count(*) n FROM owned")).n, 500);
   await s.close();
-  assert.ok(readdirSync(data).some((f) => f.startsWith("damaged-")), "the damaged file is kept");
+  assert.ok(readdirSync(data).some((f) => f.startsWith("before-backup-")), "the damaged file is kept");
 });
 
 test("stopped in the middle of saving, many times: nothing that was saved is lost", { timeout: 300000 }, async (t) => {

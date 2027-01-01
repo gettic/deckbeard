@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { connect } from "node:net";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -91,7 +91,10 @@ test("search, pick a version, add it, and take it back", async () => {
   assert.equal((await owner.go("cards?color=0")).body.rows.length, 1);
   assert.equal((await owner.go("cards?q=%25")).body.rows.length, 0);
   assert.equal((await owner.go("take", { id: first.id, quantity: 2 })).body.quantity, 1);
-  await until(async () => (await owner.go("cards")).body.rate.dkk === 7.5);
+  await until(async () => (await owner.go("state")).body.rate.DKK === 7.5);
+  assert.equal((await owner.go("currency", { currency: "USD" })).status, 200);
+  assert.equal((await owner.go("state")).body.person.currency, "USD");
+  for (const currency of ["XXX", "__proto__", null]) assert.equal((await owner.go("currency", { currency })).status, 400);
 });
 
 test("a picture is fetched once", async () => {
@@ -133,6 +136,7 @@ test("the backup, and an emptied or damaged collection", async () => {
   await add(owner);
   await until(() => existsSync(join(data, "backups")) && readdirSync(join(data, "backups")).length > 0);
   const before = (await owner.go("cards")).body.rows.length;
+  const older = join(folder, "older.db"); copyFileSync(join(data, "backups", readdirSync(join(data, "backups")).find((f) => f.endsWith(".db"))), older);
   await stop();
   const file = readdirSync(data).find((f) => /\.db$/.test(f));
   writeFileSync(join(data, file), "this is not a collection");
@@ -141,6 +145,17 @@ test("the backup, and an emptied or damaged collection", async () => {
   assert.equal(trouble.kind, "damaged"); assert.ok(trouble.backup);
   assert.equal((await owner.go("cards")).status, 503);
   assert.match(await consoleSays("use-backup"), /is back/);
+  assert.equal((await owner.go("cards")).body.rows.length, before);
+  await add(owner, { condition: "PO" });
+  assert.equal((await owner.go("cards")).body.rows.length, before + 1);
+  // A backup from another day, because today's is made again after a change.
+  const day = "2026-12-31", kept = readdirSync(data).find((f) => f.startsWith("before-backup-"));
+  assert.ok(kept, "the damaged file is kept");
+  copyFileSync(older, join(data, "backups", `deckbeard-${day}.db`));
+  assert.match(await consoleSays("backups"), /2026-12-31/);
+  assert.match(await consoleSays("use-backup"), /is fine/);
+  assert.match(await consoleSays("use-backup 2020-01-01"), /no good backup/);
+  assert.match(await consoleSays(`use-backup ${day}`), /is back/);
   assert.equal((await owner.go("cards")).body.rows.length, before);
   await stop(); rmSync(data, { recursive: true, force: true }); await start();
   assert.match((await owner.go("state")).body.trouble.text, /isn't there/);

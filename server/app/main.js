@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { newestList, Names } from "./cards.js";
 import { makeLogins } from "./logins.js";
 import { makeSpace } from "./space.js";
-import { newestBackup, openStore, putBack, startFresh } from "./store.js";
+import { allBackups, newestBackup, openStore, putBack, startFresh } from "./store.js";
 import { makeWeb } from "./web.js";
 
 const env = process.env;
@@ -33,7 +33,8 @@ const TROUBLE = {
   closed: "Deckbeard can't write in its folders. Check that they exist, and that it may write in them.",
 };
 const app = { trouble: null, cards: { state: "none" }, names: new Names([]), rate: () => rate, changed: () => { dirty = true; } };
-let rate = { dkk: 7.46, day: null }, dirty = false, updating = false;
+// One euro in other money. The krone follows the euro, so it is right enough until we have asked.
+let rate = { EUR: 1, DKK: 7.46 }, dirty = false, updating = false;
 
 async function begin() {
   app.trouble = null;
@@ -87,8 +88,9 @@ async function updateCards() {
 }
 async function updateRate() {
   const text = await (await fetch(env.RATES || "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", { headers, signal: AbortSignal.timeout(20000) })).text();
-  const dkk = Number(text.match(/currency=['"]DKK['"] rate=['"]([\d.]+)/)?.[1]);
-  if (dkk > 5 && dkk < 10) rate = { dkk, day: text.match(/time=['"]([\d-]+)/)?.[1] ?? null };
+  const all = Object.fromEntries([...text.matchAll(/currency=['"]([A-Z]{3})['"] rate=['"]([\d.]+)/g)].map(([, k, v]) => [k, Number(v)]).filter(([, v]) => v > 0 && v < 1e6));
+  if (!(all.DKK > 5 && all.DKK < 10)) throw new Error("No exchange rates");
+  rate = { EUR: 1, ...all };
 }
 
 let lastList = 0, lastRate = 0;
@@ -123,10 +125,18 @@ const WORDS = {
     const made = await app.logins.forgot(name);
     return made ? `\n  Open Deckbeard, click "I forgot my password", and type this code:\n\n      ${made.code}\n\n  It is for ${made.name}, works once, and for 15 minutes.\n` : "There is no login with that name.";
   },
-  async "use-backup"() {
-    if (!["damaged", "missing"].includes(app.trouble?.kind)) return "Your collection is fine, so there is nothing to put back.";
-    const day = putBack(data, config); await begin();
-    return app.trouble ? app.trouble.text : `The collection from ${day} is back. The damaged file is kept next to it.`;
+  async backups() {
+    const days = allBackups(data, config);
+    return days.length ? `There are good backups from these days:\n  ${days.join("\n  ")}\n\nTo put one back, type for example: deckbeard use-backup ${days[0]}\nYour cards then go back to how they were at that day.` : "There are no backups yet.";
+  },
+  async "use-backup"([day]) {
+    const broken = ["damaged", "missing"].includes(app.trouble?.kind);
+    if (!broken && app.trouble) return app.trouble.text;
+    if (!broken && !day) return `Your collection is fine. If you still want an older one back, choose the day.\n\n${await WORDS.backups()}`;
+    if (day && !allBackups(data, config).includes(day)) return `There is no good backup from ${day}.\n\n${await WORDS.backups()}`;
+    if (!broken) { const old = app.store; app.trouble = { kind: "closed", text: "A backup is being put back. Try again in a moment." }; await old.close(); }
+    const from = putBack(data, config, day); await begin();
+    return app.trouble ? app.trouble.text : `The collection from ${from} is back. The one you had is kept next to it, as before-backup.`;
   },
   async "start-fresh"() {
     if (app.trouble?.kind !== "missing") return "This only works when the collection folder is empty.";
@@ -138,7 +148,7 @@ const inner = createServer((c) => {
   c.setEncoding("utf8"); c.on("error", () => {});
   c.once("data", async (line) => {
     const [word, ...rest] = line.trim().split(" ");
-    try { c.end(`${Object.hasOwn(WORDS, word) ? await WORDS[word]([rest.join(" ")].filter(Boolean)) : "You can type:\n  deckbeard new-password [name]   when someone forgot theirs (no name: the owner)\n  deckbeard use-backup            when the collection is damaged or gone\n  deckbeard start-fresh           to begin again with an empty collection"}\n`); }
+    try { c.end(`${Object.hasOwn(WORDS, word) ? await WORDS[word]([rest.join(" ")].filter(Boolean)) : "You can type:\n  deckbeard new-password [name]   when someone forgot theirs (no name: the owner)\n  deckbeard backups               shows which backups there are\n  deckbeard use-backup [day]      puts a backup back\n  deckbeard start-fresh           to begin again with an empty collection"}\n`); }
     catch (error) { c.end(`That didn't work: ${error.message}\n`); }
   });
 }).listen(door);

@@ -12,7 +12,7 @@ export async function startFake(port = 0, address) {
     asked.push(req.url);
     if (req.url === "/bulk-data") return res.end(JSON.stringify({ data: [{ type: "default_cards", updated_at: "2027-01-01T10:00:00Z", jsonl_download_uri: `${base}/cards.jsonl.gz`, compressed_size: 1000 }] }));
     if (req.url === "/cards.jsonl.gz") return res.end(list);
-    if (req.url === "/rates") return res.end("<Cube time='2027-01-01'><Cube currency='DKK' rate='7.5'/></Cube>");
+    if (req.url === "/rates") return res.end("<Cube time='2027-01-01'><Cube currency='DKK' rate='7.5'/><Cube currency='USD' rate='1.1'/></Cube>");
     res.writeHead(200, { "Content-Type": "image/jpeg" }); res.end(picture);
   }).listen(port);
   await once(server, "listening");

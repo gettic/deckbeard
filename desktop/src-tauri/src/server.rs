@@ -123,6 +123,13 @@ pub async fn find_server(app: AppHandle, address: String) -> Result<Found, Strin
     })
 }
 
+/// Other websites open in your own browser.
+fn outside(app: &AppHandle, to: &Url) {
+    if matches!(to.scheme(), "http" | "https") {
+        let _ = app.opener().open_url(to.as_str(), None::<&str>);
+    }
+}
+
 #[tauri::command]
 pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), String> {
     let server = Url::parse(&url).map_err(|e| e.to_string())?;
@@ -138,7 +145,7 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
     }
     let item = MenuItem::with_id(&app, "home", "Server and updates", true, None::<&str>).map_err(|e| e.to_string())?;
     let menu = Menu::with_items(&app, &[&item]).map_err(|e| e.to_string())?;
-    let (origin, opener) = (server.origin(), app.clone());
+    let (origin, opener, second) = (server.origin(), app.clone(), app.clone());
     WebviewWindowBuilder::new(&app, CARDS, WebviewUrl::External(server))
         .title("Deckbeard")
         .inner_size(1280.0, 820.0)
@@ -150,10 +157,12 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
             if to.origin() == origin {
                 return true;
             }
-            if matches!(to.scheme(), "http" | "https") {
-                let _ = opener.opener().open_url(to.as_str(), None::<&str>);
-            }
+            outside(&opener, to);
             false
+        })
+        .on_new_window(move |to, _| {
+            outside(&second, &to);
+            tauri::webview::NewWindowResponse::Deny
         })
         .build()
         .map_err(|e| e.to_string())?;

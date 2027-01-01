@@ -47,14 +47,14 @@ const addOne = async (text, number, seen) => {
   await page.getByText(/There (is|are) \d+ version/).waitFor();
   if (number) { await page.keyboard.type(number); await page.getByText("1 version fits.").waitFor(); await page.keyboard.press("Enter"); }
   await page.keyboard.press("Enter");
-  await page.getByText(seen).waitFor();
+  await page.locator(".just").getByText(seen).waitFor();
 };
 await addOne("sol ri", "263", "Sol Ring, C21 263");
 await addOne("jotun", "", "Jötun Grunt, CMM 5");
 await addOne("trick", "", "<b>Trick</b>, CMM 10");
 await look(page, "add-cards");
 await page.getByRole("button", { name: "Undo 1 Jötun Grunt" }).click();
-await page.getByText("Jötun Grunt, CMM 5").waitFor({ state: "detached" });
+await page.locator(".just").getByText("Jötun Grunt, CMM 5").waitFor({ state: "detached" });
 await addOne("counter", "", "Counterspell, CMM 8");
 
 await page.getByRole("link", { name: "My cards" }).first().click();
@@ -70,14 +70,19 @@ await page.getByLabel("Order").selectOption({ label: "A to Z" });
 await page.getByRole("cell", { name: "Counterspell", exact: true }).waitFor();
 await look(page, "list");
 await page.getByLabel("Search my cards").fill("trick");
-await page.getByText(/^1 card found/).waitFor();
+await page.getByText(/^1 card found, worth about/).waitFor();
 await page.getByRole("link", { name: "Merlin" }).first().click();
 await page.getByText(/of at most 5 GB used/).waitFor();
+await page.getByLabel("Show prices in").selectOption("USD");
+await page.getByText("Saved", { exact: true }).waitFor({ state: "attached" });
 await page.getByLabel("Their name").fill("Morgana");
 await page.getByLabel("Their first password").fill(password);
 await page.getByRole("button", { name: "Add a friend" }).click();
 await page.getByText("Friend", { exact: true }).waitFor();
 await look(page, "me");
+await page.getByRole("link", { name: "My cards" }).first().click();
+await page.getByText(/worth about (US)?\$\d/).waitFor();
+assert.equal(await page.getByRole("link", { name: /on Cardmarket, opens another website$/ }).first().getAttribute("href"), "https://www.cardmarket.com/x");
 if (installer) {
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download the PC program" }).click()]);
   assert.equal(download.suggestedFilename(), `Deckbeard-${version}-setup.exe`);

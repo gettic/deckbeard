@@ -27,10 +27,15 @@ async function ask(path, body) {
   throw new Error(result.error ?? "Something went wrong. Try again.");
 }
 
-const money = new Intl.NumberFormat("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const round = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 0 });
-let rate = 7.46;
-const kr = (eur) => eur == null ? "No price" : `${money.format(eur * rate)} kr`;
+/** Prices come in euros, and are shown in the money you chose. */
+function price(eur, rough) {
+  if (eur == null) return "No price";
+  const mine = state.person?.currency ?? "DKK", [money, rate] = state.rate?.[mine] ? [mine, state.rate[mine]] : ["EUR", 1];
+  return new Intl.NumberFormat(money === "DKK" ? "da-DK" : undefined, { style: "currency", currency: money, ...(rough && { maximumFractionDigits: 0 }) }).format(eur * rate);
+}
+/** Only ever a link to Cardmarket itself. */
+const shop = (url, name) => /^https:\/\/www\.cardmarket\.com\//.test(url ?? "") && el("a", { class: "link", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${name} on Cardmarket, opens another website` }, "See it on Cardmarket");
 const many = (n, one, more) => `${round.format(n)} ${n === 1 ? one : more}`;
 const COLORS = { 0: "White", 1: "Blue", 2: "Black", 3: "Red", 4: "Green", 5: "Multicolor", 6: "Colorless", 7: "Land", 9: "Not in the list" };
 const FOIL = { nonfoil: "Not foil", foil: "Foil", etched: "Etched foil" };
@@ -64,7 +69,7 @@ function form(button, fields, send) {
 const password = (mode) => el("input", { type: "password", autocomplete: mode, required: true, maxLength: 200, ...(mode === "new-password" && { minLength: 10 }) });
 const nameBox = () => el("input", { autocomplete: "username", required: true, maxLength: 30, autocapitalize: "none", spellcheck: false });
 const codeBox = () => el("input", { autocomplete: "one-time-code", required: true, maxLength: 20, autocapitalize: "characters", spellcheck: false, placeholder: "ABCD-EFGH-JKLM" });
-async function enter(path, body) { const { person } = await ask(path, body); state = { ...(await ask("state")), person }; location.hash = "#cards"; show(); }
+async function enter(path, body) { await ask(path, body); state = await ask("state"); location.hash = "#cards"; show(); }
 
 function door(title, ...inside) {
   main.replaceChildren(el("div", { class: "door" }, el("img", { src: "face.jpg", alt: "", width: 150, height: 150 }), el("h1", {}, title), inside));
@@ -110,7 +115,7 @@ async function cardsPage(mine) {
       let got = await ask1(order.value === "color" ? look.color ?? 0 : null);
       if (now !== call || mine !== page) return;
       if (order.value === "color" && got.colors.length && !got.colors.some((c) => c.color === (look.color ?? 0))) { look.color = got.colors[0].color; return load(); }
-      look.color ??= 0; rate = got.rate.dkk; last = got;
+      look.color ??= 0; last = got;
       const at = rows.length;
       rows = more ? [...rows, ...got.rows] : got.rows;
       draw();
@@ -121,7 +126,7 @@ async function cardsPage(mine) {
   function draw() {
     const total = last.colors.reduce((n, c) => n + c.cards, 0), worth = last.colors.reduce((n, c) => n + c.worth, 0), none = last.colors.reduce((n, c) => n + c.noprice, 0);
     views.forEach((b, i) => b.setAttribute("aria-pressed", String((i === 1) === (look.view === "list"))));
-    sum.textContent = `${many(total, "card", "cards")}${look.q ? " found" : ""}, worth about ${round.format(worth * rate)} kr${none ? `. ${many(none, "card has", "cards have")} no price` : ""}`;
+    sum.textContent = `${many(total, "card", "cards")}${look.q ? " found" : ""}, worth about ${price(worth, true)}${none ? `. ${many(none, "card has", "cards have")} no price` : ""}`;
     const colored = order.value === "color" && total > 0;
     strip.hidden = !colored;
     strip.replaceChildren(...Object.entries(COLORS).map(([id, name]) => [Number(id), name, last.colors.find((c) => c.color === Number(id))?.cards ?? 0]).filter(([id, , n]) => id !== 9 || n)
@@ -134,9 +139,9 @@ async function cardsPage(mine) {
       try { const { quantity } = await ask("take", { id: c.id, quantity: 1 }); tell(quantity ? `${quantity} ${c.name} left` : `${c.name} is gone`); call++; await load(); } catch (error) { tell(error.message); alertBox(error.message); } } }, "Take one away");
     const list = look.view === "list"
       ? el("div", { class: "list-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, ["Card", "Set and number", "Foil", "Condition"].map((t) => el("th", { scope: "col" }, t)), el("th", { class: "n", scope: "col" }, "Copies"), el("th", { class: "n", scope: "col" }, "Price"), el("th", {}, el("span", { class: "hide" }, "Change")))),
-        el("tbody", {}, rows.map((c) => el("tr", { tabIndex: -1, "data-row": true }, el("td", {}, c.name), el("td", {}, place(c)), el("td", {}, FOIL[c.finish]), el("td", {}, CONDITION[c.condition]), el("td", { class: "n" }, round.format(c.quantity)), el("td", { class: "n" }, kr(c.price)), el("td", { class: "n" }, less(c)))))))
+        el("tbody", {}, rows.map((c) => el("tr", { tabIndex: -1, "data-row": true }, el("td", {}, c.name), el("td", {}, place(c)), el("td", {}, FOIL[c.finish]), el("td", {}, CONDITION[c.condition]), el("td", { class: "n" }, round.format(c.quantity)), el("td", { class: "n" }, price(c.price)), el("td", { class: "n" }, shop(c.market, c.name), " ", less(c)))))))
       : el("ul", { class: "grid" }, rows.map((c) => el("li", { class: "own", tabIndex: -1, "data-row": true }, el("div", { class: "pile" }, Array.from({ length: Math.min(2, c.quantity - 1) }, () => el("i")), picture(c.printing, c.name, c.picture)),
-        el("h3", {}, c.name), el("p", {}, place(c), c.finish !== "nonfoil" && el("span", {}, FOIL[c.finish])), el("p", {}, el("b", {}, many(c.quantity, "copy", "copies")), el("span", {}, kr(c.price))), less(c))));
+        el("h3", {}, c.name), el("p", {}, place(c), c.finish !== "nonfoil" && el("span", {}, FOIL[c.finish])), el("p", {}, el("b", {}, many(c.quantity, "copy", "copies")), el("span", {}, price(c.price))), shop(c.market, c.name), less(c))));
     body.replaceChildren(el("section", { class: "part" }, colored && el("h2", {}, COLORS[look.color], " ", el("small", {}, many(last.colors.find((c) => c.color === look.color)?.cards ?? 0, "card", "cards"))), list,
       last.more && el("button", { class: "btn plain more", type: "button", onclick() { this.disabled = true; load(true); } }, "Show more")));
   }
@@ -196,7 +201,7 @@ async function addPage(mine) {
     const fits = words.length ? all.map((v) => [score(v), v]).filter(([s]) => s).sort((a, b) => b[0] - a[0]).map(([, v]) => v) : all;
     info.textContent = !words.length ? `There ${all.length === 1 ? "is 1 version" : `are ${all.length} versions`} of ${card.name}. Newer cards have the set and number at the bottom left.` : fits.length ? `${many(fits.length, "version fits", "versions fit")}.` : "No version fits that. Try only the number, or only the set.";
     if (!fits.includes(pick)) pick = fits[0] ?? null;
-    versions.replaceChildren(el("legend", { class: "hide" }, `Versions of ${card.name}`), el("div", { class: "versions" }, fits.slice(0, most).map((v) => el("div", { class: "version" }, el("input", { type: "radio", name: "version", checked: v === pick, "aria-label": `${v.setname}, ${place(v)}, ${v.released.slice(0, 4)}, ${kr(v.eur ?? v.eur_foil)}`, onchange() { pick = v; holding(); } }), picture(v.id, v.name, true), el("h3", {}, v.setname), el("p", {}, `${place(v)}, ${v.released.slice(0, 4)}`), el("p", {}, kr(v.eur ?? v.eur_foil))))),
+    versions.replaceChildren(el("legend", { class: "hide" }, `Versions of ${card.name}`), el("div", { class: "versions" }, fits.slice(0, most).map((v) => el("div", { class: "version" }, el("input", { type: "radio", name: "version", checked: v === pick, "aria-label": `${v.setname}, ${place(v)}, ${v.released.slice(0, 4)}, ${price(v.eur ?? v.eur_foil)}`, onchange() { pick = v; holding(); } }), picture(v.id, v.name, true), el("h3", {}, v.setname), el("p", {}, `${place(v)}, ${v.released.slice(0, 4)}`), el("p", {}, price(v.eur ?? v.eur_foil))))),
       fits.length > most && el("button", { class: "btn plain more", type: "button", onclick() { most += 20; draw(); } }, "Show more versions") || "");
     holding();
   }
@@ -204,7 +209,7 @@ async function addPage(mine) {
     if (!pick) return hold.replaceChildren();
     const v = pick, count = el("input", { type: "number", min: 1, max: 999, value: 1, required: true, inputMode: "numeric", id: `f${++ids}` });
     const bump = (n) => () => { count.value = Math.min(999, Math.max(1, (Number(count.value) || 1) + n)); };
-    const price = el("p", { class: "quiet" }), priced = () => { const eur = finish.value === "nonfoil" ? v.eur : finish.value === "foil" ? v.eur_foil : null; price.textContent = eur == null ? "No price on Cardmarket right now" : `${kr(eur)} on Cardmarket (€${eur.toFixed(2)})`; };
+    const cost = el("p", { class: "quiet" }), priced = () => { const eur = finish.value === "nonfoil" ? v.eur : finish.value === "foil" ? v.eur_foil : null; cost.textContent = eur == null ? "No price on Cardmarket right now" : `${price(eur)} on Cardmarket`; };
     const finish = choose(Object.fromEntries(Object.entries(FOIL).filter(([f]) => v.finishes.includes(f))), "nonfoil", priced), condition = choose(CONDITION, usual.condition), lang = choose(LANG, usual.lang);
     priced();
     hold.replaceChildren(picture(v.id, v.name, true), el("div", {}, el("h2", {}, v.setname), el("p", { class: "quiet" }, `${v.name}, ${place(v)}`)),
@@ -213,7 +218,7 @@ async function addPage(mine) {
         const got = await ask("cards", { printing: v.id, finish: finish.value, condition: condition.value, lang: lang.value, quantity: Number(count.value) });
         added.unshift(got); added.length = Math.min(added.length, 10); count.value = 1;
         tell(`Added ${got.added} ${got.name}`); justAdded(); name.focus();
-      }), price);
+      }), cost, shop(v.market, v.name));
   }
   function justAdded() {
     just.replaceChildren(...(added.length ? [el("h2", {}, "Just added"), el("ul", {}, added.map((a) => el("li", {}, el("b", {}, a.added), `${a.name}, ${place(a)}`, el("button", { class: "link", type: "button", "aria-label": `Undo ${a.added} ${a.name}`, async onclick() {
@@ -231,6 +236,10 @@ async function mePage(mine) {
   const mineForm = form("Change my password", [field("Old password", old), field("New password", fresh, "At least 10 characters. Your other devices have to log in again.")], async () => { await ask("password", { id: me.id, old: old.value, password: fresh.value }); mineForm.reset(); tell("Your password is changed"); done.textContent = "Your password is changed."; });
   const done = el("p", { class: "said" });
   box.append(el("section", {}, el("h2", {}, "Password"), mineForm, done));
+  const names = new Intl.DisplayNames("en", { type: "currency" });
+  const money = choose(Object.fromEntries(Object.keys({ DKK: 1, ...state.rate }).sort().map((c) => [c, `${names.of(c)} (${c})`])), me.currency, async () => {
+    try { me.currency = (await ask("currency", { currency: money.value })).currency; tell("Saved"); } catch (error) { money.value = me.currency; tell(error.message); } });
+  box.append(el("section", {}, el("h2", {}, "Prices"), field("Show prices in", money, "Prices come from Cardmarket in euros, and are changed with today's rate.")));
   if (me.owner) {
     const people = el("ul"), name = nameBox(), pass = password("new-password"); name.autocomplete = "off";
     const fill = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "row" }, p.name, el("span", { class: "quiet" }, p.owner ? "Owner" : "Friend"))));

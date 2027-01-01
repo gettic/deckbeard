@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { Refused } from "./logins.js";
 
-const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", woff2: "font/woff2", svg: "image/svg+xml", exe: "application/octet-stream" };
+const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", woff2: "font/woff2", svg: "image/svg+xml", exe: "application/octet-stream", webmanifest: "application/manifest+json" };
 const SAFE = {
   "Content-Security-Policy": "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Cross-Origin-Opener-Policy": "same-origin",
@@ -43,7 +43,7 @@ export function makeWeb(app, { site, version }) {
 
   const open = {
     "GET state": async ({ person }) => app.trouble ? { trouble: app.trouble }
-      : { version, id: app.store.id, person, first: !(await app.logins.hasOwner()), cards: app.cards },
+      : { version, id: app.store.id, person, first: !(await app.logins.hasOwner()), cards: app.cards, rate: app.rate() },
     "POST first": async ({ body, enter }) => enter(await app.logins.first(body)),
     "POST login": async ({ body, known, enter }) => enter(await app.logins.login(body, known)),
     "POST forgotten": async ({ body, enter }) => enter(await app.logins.useForgotten(body)),
@@ -53,6 +53,11 @@ export function makeWeb(app, { site, version }) {
     "GET people": async ({ person }) => person.owner ? app.logins.people() : [person],
     "POST people": async ({ person, body }) => { onlyOwner(person); return app.logins.addFriend(body); },
     "POST password": async ({ person, body, enter }) => { const again = await app.logins.newPassword(person, body); return again ? enter(again) : {}; },
+    "POST currency": async ({ person, body }) => {
+      if (body.currency !== "DKK" && !Object.hasOwn(app.rate(), String(body.currency))) throw new Refused(400, "Choose the currency again.");
+      await app.store.run("UPDATE people SET currency = ? WHERE id = ?", body.currency, person.id);
+      return { currency: body.currency };
+    },
     "GET space": async ({ person }) => { onlyOwner(person); return app.space.used(); },
     "GET names": async ({ query }) => app.names.search(String(query.get("q") ?? "").slice(0, 100)),
     "GET versions": async ({ query }) => {
@@ -68,7 +73,7 @@ export function makeWeb(app, { site, version }) {
       const one = query.has("color") ? [whole(query.get("color"), 0, 9, "The color")] : [];
       const rows = await app.store.all(`SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, coalesce(p.color, 9) color, p.setname, p.market, p.picture IS NOT NULL picture, ${PRICE} price ${where}${one.length ? " AND coalesce(p.color, 9) = ?" : ""} ORDER BY ${order} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
       const colors = await app.store.all(`SELECT coalesce(p.color, 9) color, count(*) kinds, sum(o.quantity) cards, sum(o.quantity * coalesce(${PRICE}, 0)) worth, sum(CASE WHEN ${PRICE} IS NULL THEN o.quantity ELSE 0 END) noprice ${where} GROUP BY 1 ORDER BY 1`, ...values);
-      return { rows, colors, more: rows.length === PAGE, rate: app.rate() };
+      return { rows, colors, more: rows.length === PAGE };
     },
     "POST cards": async ({ person, body }) => {
       const card = await app.store.get("SELECT id, name, setcode, number, finishes FROM printings WHERE id = ?", String(body.printing ?? ""));
