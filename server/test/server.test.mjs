@@ -86,16 +86,28 @@ test("search, pick a version, add it, and take it back", async () => {
   for (const bad of [{ quantity: 0 }, { quantity: 1.5 }, { quantity: 1000 }, { finish: "etched" }, { condition: "X" }, { lang: "xx" }]) assert.equal((await add(owner, bad)).status, 400, JSON.stringify(bad));
   assert.equal((await add(owner, { printing: "nothing" })).status, 404);
   const got = (await owner.go("cards")).body;
-  assert.deepEqual(got.colors.map((c) => [c.color, c.cards]), [[0, 1], [6, 4]]);
-  assert.ok(Math.abs(got.colors[1].worth - (3 * 1.2 + 3)) < 1e-9);
-  assert.equal((await owner.go("cards?color=0")).body.rows.length, 1);
+  assert.deepEqual(got.parts.map((c) => [c.part, c.cards]), [["0", 1], ["6", 4]]);
+  assert.ok(Math.abs(got.all.worth - (4 * 1.2 + 3)) < 1e-9);
+  assert.equal((await owner.go("cards?group=0")).body.rows.length, 1);
   assert.equal((await owner.go("cards?q=%25")).body.rows.length, 0);
-  // By set: the newest set first, and 10 comes after 8.
+  // In every order. 10 comes after 8, and a friend's cards never show up.
   const more = []; for (const n of [1, 9, 7]) more.push((await add(owner, { printing: sample[n].id })).body);
-  const sets = (await owner.go("cards?order=set")).body;
-  assert.deepEqual(sets.rows.map((r) => `${r.setcode} ${r.number}`), ["cmm 1", "cmm 1", "cmm 5", "cmm 8", "cmm 10", "c21 263"]);
-  assert.deepEqual(sets.sets.map((s) => [s.setname, s.cards]), [["Commander Masters", 7], ["Commander 2021", 1]]);
-  assert.deepEqual((await owner.go("cards?order=set&set=c21")).body.rows.map((r) => r.number), ["263"]);
+  const by = async (order, rest = "") => (await owner.go(`cards?order=${order}${rest}`)).body;
+  const shown = async (order, rest) => (await by(order, rest)).rows.map((r) => r.number).join(" "), heads = async (order) => (await by(order)).parts.map((p) => p.part).join();
+  assert.equal(await shown("set,number"), "1 1 5 8 10 263"); assert.equal(await shown("-set,-number"), "263 10 8 5 1 1");
+  assert.equal(await shown("set,color,name"), "5 8 10 1 1 263");
+  assert.deepEqual((await by("set")).parts.map((p) => [p.title, p.cards]), [["Commander Masters", 7], ["Commander 2021", 1]]);
+  assert.equal(await shown("set", "&group=c21"), "263"); assert.equal(await shown("mana", "&group=2.0"), "8 5");
+  assert.equal(await heads("type"), "0,3,4,5"); assert.equal(await heads("-type"), "5,4,3,0"); assert.equal(await heads("rarity"), "mythic,uncommon");
+  assert.equal(await heads("name"), "B,C,J,S"); assert.equal(await heads("foil"), "nonfoil,foil"); assert.equal(await heads("copies"), "3,1"); assert.equal(await heads("price"), "");
+  for (const key of ["color", "name", "set", "number", "type", "rarity", "mana", "price", "added", "copies", "condition", "foil", "language"]) for (const way of ["", "-"]) {
+    const got = await by(way + key); assert.equal(got.rows.length, 6, key);
+    if (got.parts.length) assert.deepEqual([...new Set(got.rows.map((r) => r.part))], got.parts.map((p) => p.part), `The headings of ${way}${key} are in another order than the cards`);
+  }
+  for (const bad of ["", "x", "name,name", "name;DROP TABLE owned", "__proto__", "color,name,set,number"]) { assert.equal((await owner.go(`cards?order=${encodeURIComponent(bad)}`)).status, 400, bad); assert.equal((await owner.go("order", { order: bad })).status, 400, bad); }
+  assert.equal((await owner.go("order", { order: "set,-color" })).status, 200);
+  assert.equal((await owner.go("state")).body.person.order, "set,-color"); assert.equal((await owner.go("cards")).body.parts[0].part, "cmm");
+  await owner.go("order", { order: "color,name" });
   for (const c of more) await owner.go("take", { id: c.id, quantity: 1 });
   assert.equal((await owner.go("take", { id: first.id, quantity: 2 })).body.quantity, 1);
   await until(async () => (await owner.go("state")).body.rate.DKK === 7.5);

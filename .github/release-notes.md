@@ -1,6 +1,6 @@
 The first version that does something with your cards.
 
-**New:** everyone has their own login and their own cards. Look up a card by its name, choose the version you have, and add it. See your cards as pictures or as a list, search in them, and see about what they are worth. Deckbeard makes a backup every day, and you can put an older one back. The PC program asks for the address of your server once, and then opens your cards.
+**New:** everyone has their own login and their own cards. Look up a card by its name, choose the version you have, and add it. See your cards as pictures or as a list, search in them, put them in the order you like, and see about what they are worth. Deckbeard makes a backup every day, and you can put an older one back. The PC program asks for the address of your server once, and then opens your cards.
 
 **Updating from an older version:** the first login needs a code from your server's log, so nobody else can take over your Deckbeard. [How to log in](https://github.com/gettic/deckbeard/wiki/Log-in)
 

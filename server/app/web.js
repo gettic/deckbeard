@@ -1,4 +1,5 @@
 // Answers the browser: the pages, and everything they ask for.
+import { readOrder } from "./order.js";
 import { createServer } from "node:http";
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -14,14 +15,6 @@ const SAFE = {
 const CONDITIONS = ["MT", "NM", "EX", "GD", "LP", "PL", "PO"];
 const LANGS = ["en", "de", "fr", "it", "es", "pt", "ja", "ko", "ru", "zhs", "zht"];
 const PAGE = 60;
-const ORDERS = {
-  color: "coalesce(p.color, 9), o.name COLLATE NOCASE, o.setcode, o.number, o.id",
-  name: "o.name COLLATE NOCASE, o.setcode, o.number, o.id",
-  // Newest set first. Some sets get new cards for years, so the newest card you have from it counts for all of them.
-  set: "max(p.released) OVER (PARTITION BY o.setcode) DESC, o.setcode, CAST(o.number AS INTEGER), o.number, o.finish, o.id",
-  newest: "o.added DESC, o.id DESC",
-  price: "coalesce(price, -1) DESC, o.name COLLATE NOCASE, o.id",
-};
 const PRICE = "CASE o.finish WHEN 'nonfoil' THEN p.eur WHEN 'foil' THEN p.eur_foil END";
 const whole = (v, low, high, what) => { const n = Number(v); if (!Number.isInteger(n) || n < low || n > high) throw new Refused(400, `${what} has to be a whole number from ${low} to ${high}.`); return n; };
 const oneOf = (v, list, what) => { if (!list.includes(v)) throw new Refused(400, `Choose the ${what} again.`); return v; };
@@ -67,18 +60,26 @@ export function makeWeb(app, { site, version }) {
       return rows.map((r) => ({ ...r, finishes: r.finishes.split(",") }));
     },
     "GET cards": async ({ person, query }) => {
-      const order = ORDERS[query.get("order")] ?? ORDERS.color;
+      const order = readOrder(query.get("order") ?? person.order);
       const find = String(query.get("q") ?? "").trim().slice(0, 100).replace(/[\\%_]/g, "\\$&");
       const from = whole(query.get("from") ?? 0, 0, 1e9, "The page");
-      const where = "FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.person = ? AND o.name LIKE ? ESCAPE '\\'";
-      const values = [person.id, `%${find}%`];
-      const one = query.has("color") ? [whole(query.get("color"), 0, 9, "The color")] : query.has("set") ? [String(query.get("set")).slice(0, 20)] : [];
-      const only = query.has("color") ? " AND coalesce(p.color, 9) = ?" : query.has("set") ? " AND o.setcode = ?" : "";
-      const rows = await app.store.all(`SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, coalesce(p.color, 9) color, p.setname, p.market, p.picture IS NOT NULL picture, ${PRICE} price ${where}${only} ORDER BY ${order} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
-      const colors = await app.store.all(`SELECT coalesce(p.color, 9) color, count(*) kinds, sum(o.quantity) cards, sum(o.quantity * coalesce(${PRICE}, 0)) worth, sum(CASE WHEN ${PRICE} IS NULL THEN o.quantity ELSE 0 END) noprice ${where} GROUP BY 1 ORDER BY 1`, ...values);
-      const sets = query.get("order") !== "set" ? undefined
-        : await app.store.all(`SELECT o.setcode, max(p.setname) setname, sum(o.quantity) cards ${where} GROUP BY o.setcode ORDER BY max(p.released) DESC, o.setcode`, ...values);
-      return { rows, colors, sets, more: rows.length === PAGE };
+      const mine = `WITH mine AS (SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, o.added, p.color, p.kind, p.rarity, p.mana, p.setname, p.market,
+        p.picture IS NOT NULL picture, ${PRICE} price, max(p.released) OVER (PARTITION BY o.setcode) setdate, coalesce(n.find, lower(o.name)) find
+        FROM owned o LEFT JOIN printings p ON p.id = o.printing LEFT JOIN names n ON n.card = p.card WHERE o.person = ? AND o.name LIKE ? ESCAPE '\\')`;
+      const values = [person.id, `%${find}%`], group = order.group ?? "''";
+      const one = order.group && query.has("group") ? [String(query.get("group")).slice(0, 40)] : [];
+      const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, market, picture, price, ${group} part FROM mine
+        ${one.length ? `WHERE ${group} = ?` : ""} ORDER BY ${order.sql} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
+      const all = await app.store.get(`${mine} SELECT coalesce(sum(quantity), 0) cards, coalesce(sum(quantity * price), 0) worth, coalesce(sum(CASE WHEN price IS NULL THEN quantity END), 0) noprice FROM mine`, ...values);
+      // The headings, in the same order as the cards.
+      const parts = order.group ? await app.store.all(`${mine}, sorted AS (SELECT *, ${group} part, row_number() OVER (ORDER BY ${order.sql}) place FROM mine)
+        SELECT part, ${order.title} title, sum(quantity) cards FROM sorted GROUP BY part ORDER BY min(place)`, ...values) : [];
+      return { rows, all, parts, more: rows.length === PAGE };
+    },
+    "POST order": async ({ person, body }) => {
+      const { text } = readOrder(String(body.order));
+      await app.store.run("UPDATE people SET sort = ? WHERE id = ?", text, person.id);
+      return { order: text };
     },
     "POST cards": async ({ person, body }) => {
       const card = await app.store.get("SELECT id, name, setcode, number, finishes FROM printings WHERE id = ?", String(body.printing ?? ""));

@@ -10,7 +10,7 @@ const go = async (path, body) => {
   if (!res.ok) throw Object.assign(new Error(`${res.status} ${await res.text()}`), { answered: true });
   return res.json();
 };
-const count = async () => (await go("cards")).colors.reduce((n, c) => n + c.cards, 0);
+const count = async () => (await go("cards")).all.cards;
 await go("login", { name: "Merlin", password: "a long enough password" });
 let sure = await count(), total = 0;
 for (let round = 0; round < 12; round++) {

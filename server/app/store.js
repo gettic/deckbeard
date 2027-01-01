@@ -7,13 +7,13 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TABLES } from "./cards.js";
+import { SHAPE, TABLES } from "./cards.js";
 
 const STEPS = [
   `CREATE TABLE about (key TEXT PRIMARY KEY, value TEXT NOT NULL);
    CREATE TABLE people (
      id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, password TEXT NOT NULL,
-     owner INTEGER NOT NULL DEFAULT 0, made TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, currency TEXT NOT NULL DEFAULT 'DKK');
+     owner INTEGER NOT NULL DEFAULT 0, made TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, currency TEXT NOT NULL DEFAULT 'DKK', sort TEXT NOT NULL DEFAULT 'color,name');
    CREATE TABLE owned (
      id INTEGER PRIMARY KEY, person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
      printing TEXT NOT NULL, finish TEXT NOT NULL, condition TEXT NOT NULL, lang TEXT NOT NULL,
@@ -102,10 +102,10 @@ export function openStore(data, config) {
       if (existsSync(path)) {
         try {
           db.exec(`ATTACH ${literal(path)} AS cards`);
-          if (db.prepare("SELECT value FROM cards.facts WHERE key = 'count'").get()) return true;
+          if (db.prepare("SELECT value FROM cards.facts WHERE key = 'shape'").get()?.value === SHAPE) return true;
         } catch {}
         if (db.prepare("PRAGMA database_list").all().some((d) => d.name === "cards")) db.exec("DETACH cards");
-        rmSync(path, { force: true }); // broken, and it can be downloaded again
+        rmSync(path, { force: true }); // broken or from another version, and it can be downloaded again
       }
       db.exec(`ATTACH ':memory:' AS cards; ${TABLES("cards")}`);
       return false;

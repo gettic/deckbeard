@@ -12,7 +12,15 @@ Made a mistake? Click **Undo** next to the card under **Just added**.
 
 ## Look at your cards
 
-Click **My cards**. You can search, change the order, and choose between pictures and a list. With **Color, then A to Z**, click a color to see only those cards. With **Set, then card number**, every set has its own heading, with the newest set first, and you can go straight to one set.
+Click **My cards**. You can search, change the order, and choose between pictures and a list. With **Color, then A to Z**, click a color to see only those cards.
+
+## Choose the order
+
+At **Order**, choose how your cards are sorted: by color, by name, by set, newest first or most valuable first. With most of them your cards get headings, and you can go straight to one of them, such as one set.
+
+Want it another way? Choose **Make your own**, and pick up to three steps. For example: first by **Set**, then by **Rarity**, then by **Name**. For each step you choose which way it goes, such as A to Z or Z to A. You can use color, name, set, card number, card type, rarity, mana cost, price, date added, number of copies, condition, foil and language.
+
+Deckbeard remembers your order, on every device you log in on. Your friends have their own.
 
 Clicked **Add** once too often? **Take one away** takes one copy out of your collection.
 

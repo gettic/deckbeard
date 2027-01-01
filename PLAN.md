@@ -780,6 +780,8 @@ The PC program doesn't have to talk to the server yet.
 
 On a phone, Cards, Decks, Add, Storage and More are at the bottom, where a thumb reaches. Play, Shop and the rest are under More.
 
+**The order of your cards (Gettic, 1 January: "as many options as we can have"), in 0.1.0:** six ready-made ones, and "Make your own" with up to three steps, each one up or down: color, name, set, card number, card type, rarity, mana cost, price, date added, copies, condition, foil and language. The first step makes the headings and what you can jump to. It's saved per person as a short rule, such as `set,color,name`. The storage version uses the same rules (`server/app/order.js`) for what goes where in a box.
+
 **Logins in 0.1.0, made so a stranger can't take over:**
 - The server may already be open to the internet when it updates, so "the first one to open the page is the owner" isn't safe. The first time, Deckbeard writes a short code in its log on Unraid, and the page asks for it. Only someone who can open your Unraid can read it. The page and the wiki explain where to find it.
 - The code is random, works once, and a new one is made at every start until there is an owner. Wrong codes are slowed down just like wrong passwords.

@@ -33,6 +33,8 @@ test("the card list: only paper cards, and names you can find", async (t) => {
   assert.equal(colors["Command Tower"], 7); assert.equal(colors["Jötun Grunt"], 0); assert.equal(colors["Sol Ring"], 6);
   await assert.rejects(buildList(packed(sample), join(config, "new.db"), { least: 1000 }), /isn't used/);
   await assert.rejects(buildList(Readable.from([gzipSync(JSON.stringify(sample[0])).subarray(0, 60)]), join(config, "new.db")));
+  await s.run("UPDATE cards.facts SET value = 'older' WHERE key = 'shape'");
+  assert.equal(await s.useCards(), false, "a list from another version is thrown away");
   await s.close();
   writeFileSync(join(config, "cards.db"), "broken");
   const again = openStore(data, config);
