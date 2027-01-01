@@ -59,6 +59,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 A pick list per box when you put a deck together
 - 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
 - 📝 Test a deck: mana curve, sample hands and draw odds
+- 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
 - 📝 A practice table to play your deck alone, with undo
 - 📝 Play against your friends
 - 📝 Let your deck play hundreds of test matches against other decks

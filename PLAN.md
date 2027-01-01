@@ -72,6 +72,16 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - Checks: 100 cards, no doubles, colours, banned cards, bracket.
 - Tests: mana curve, mix of lands, ramp, draw and removal, sample hands, draw odds.
 
+#### Proxies (Gettic, 1 January: for everyone who uses the app)
+- Print stand-in cards that look like the normal cards, at real size, nine on an A4 page. For plain paper, in a sleeve with a spare land behind it.
+- One side only: the back stays blank. The back of a real Magic card is never printed.
+- Also for the tokens a deck makes, and for only the cards you don't own.
+- Text only, or simple drawings, as an extra choice that saves ink.
+- No card pictures in our GitHub: every copy of the app gets them from Scryfall itself, within Scryfall's rules.
+- For playing at home, not for sale and not for official tournaments.
+- **Risk:** Wizards says it has [no wish to police playtest cards for personal use](https://magic.wizards.com/en/news/announcements/proxies-policy-and-communication-2016-01-14), but describes those as cards without the official art, and its [fan rules](https://company.wizards.com/en/legal/fancontentpolicy) leave proxies out. So this stays a separate part that can be taken out if Wizards ever objects.
+- A first version works on the PC as the proxy-printer skill.
+
 #### Playing decks (Gettic, 1 January: all three)
 1. **Alone:** a practice table for trying a deck.
 2. **Against friends.**
@@ -488,7 +498,7 @@ From [Wizards' announcement](https://magic.wizards.com/en/news/announcements/com
 **The best ones**
 - **"Is this card free, or is it in a deck?"** as a main feature: "Sol Ring: 6 owned, 4 in decks, 2 free in box C2".
 - **Mark a deck as built, still an idea, or taken apart.** Only built decks use up cards.
-- **Stand-in cards (proxies):** one real Sol Ring, stand-ins in the other decks, and the app knows where the real one is. Proxies with the real art, which Gettic asked for on 1 January, are made with the proxy printer on the PC, for playing at home: our own plain frame, the word PROXY, and the artist named. Suggestion: the public app prints text and simple drawings only. Wizards says it has [no wish to police playtest cards for personal use](https://magic.wizards.com/en/news/announcements/proxies-policy-and-communication-2016-01-14), but it describes those as cards without the official art, and its [fan rules](https://company.wizards.com/en/legal/fancontentpolicy) leave proxies out. Wizards [shut down the card maker Card Conjurer](https://techraptor.net/tabletop/news/wizards-cds-card-conjurer-causing-closure) over logos, card text and art.
+- **Stand-in cards (proxies):** one real Sol Ring, stand-ins in the other decks, and the app knows where the real one is. Printing them is described under "Proxies". Wizards [shut down the card maker Card Conjurer](https://techraptor.net/tabletop/news/wizards-cds-card-conjurer-causing-closure) over logos, card text and art.
 - **Cardmarket's daily price file,** also for sealed boxes and sleeves. **Decided (Gettic, 1 January): we use it.** Cardmarket's own page says [the file may be used in other apps](https://insight.cardmarket.com/en/Articles/scryfall-x-cardmarket). One unclear line: their [general terms](https://help.cardmarket.com/en/general-terms-and-conditions) ask for a written agreement to show prices on other sites, in the part about their API.
 
 **What players ask for**
