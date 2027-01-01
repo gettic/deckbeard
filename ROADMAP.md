@@ -4,21 +4,23 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new/choose).
 
+**The road to 1.0.0:** each big step gets its own number, from 0.1.0 to 0.9.0. In version 1.0.0, all the main parts are there. Small fixes in between change the last number, such as 0.1.1.
+
 💡 idea   📝 planned   🔨 being built   ✅ ready to use
 
 | Version | What you get |
 |---|---|
 | [0.0.1](#version-001) | Two empty shells: the Unraid version with a website, and the PC program |
-| [0.0.2](#version-002) | Your first cards |
-| [0.0.3](#version-003) | Your cards in and out, safely |
-| [0.0.4](#version-004) | Scanning |
-| [0.0.5](#version-005) | Where every card goes |
-| [0.0.6](#version-006) | Decks |
-| [0.0.7](#version-007) | Printing and supplies |
-| [0.0.8](#version-008) | Your friends join |
-| [0.0.9](#version-009) | Claude helps |
-| [0.0.10](#version-0010) | Practice and test matches |
-| [0.0.11](#version-0011) | Play together |
+| [0.1.0](#version-010) | Your first cards |
+| [0.2.0](#version-020) | Your cards in and out, safely |
+| [0.3.0](#version-030) | Scanning |
+| [0.4.0](#version-040) | Where every card goes |
+| [0.5.0](#version-050) | Decks |
+| [0.6.0](#version-060) | Printing and supplies |
+| [0.7.0](#version-070) | Your friends join |
+| [0.8.0](#version-080) | Claude helps |
+| [0.9.0](#version-090) | Practice and test matches |
+| [1.0.0](#version-100) | Play together, and all the main parts are there |
 | [Later](#ideas-for-later) | Ideas without a version yet |
 
 ## Version 0.0.1
@@ -29,7 +31,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - ✅ The desktop program updates itself: it tells you about a new version, and you click to get it
 - ✅ Automatic tests before every update
 
-## Version 0.0.2
+## Version 0.1.0
 **Your first cards.** Look up a card, add it, and see it in your collection.
 
 - 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
@@ -39,7 +41,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 📝 See pictures, and Cardmarket prices with a link to buy the card
 - 📝 Prices in Danish kroner to start with, or pick another currency such as euros or dollars
 
-## Version 0.0.3
+## Version 0.2.0
 **Your cards in and out, safely.** So nothing you add can get lost.
 
 - 📝 Automatic backups, and an easy way to put one back
@@ -51,12 +53,12 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
 - 📝 A setup guide for beginners
 
-## Version 0.0.4
+## Version 0.3.0
 **Scanning.** Add cards with the camera instead of typing.
 
 - 📝 Scan cards with your phone camera, or with a webcam on your PC
 
-## Version 0.0.5
+## Version 0.4.0
 **Where every card goes.** The storage part.
 
 - 📝 Every card has a place: a box, a binder or a deck box
@@ -67,7 +69,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 📝 Search for a card and see where it is
 - 📝 When a box is full, get told how to split it without sorting everything again
 
-## Version 0.0.6
+## Version 0.5.0
 **Decks.** Build and check decks with the cards you own.
 
 - 📝 Made for Commander and Jumpstart first
@@ -80,7 +82,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 📝 Jumpstart: keep each themed pack together, pick two for a game, and get a list to split them again afterwards
 - 📝 Jumpstart checklist: see which themes and versions of a set you have, and which are missing
 
-## Version 0.0.7
+## Version 0.6.0
 **Printing and supplies.** Proxies, boxes, sleeves and deck boxes.
 
 - 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
@@ -88,7 +90,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 📝 Keep count of your spare deck boxes and sleeves, by color
 - 📝 Ask "what if I buy 5 more decks?" and see which sleeves and boxes you need to buy
 
-## Version 0.0.8
+## Version 0.7.0
 **Your friends join.** Everyone gets their own login and collection.
 
 - 📝 Several people on one server, each with their own login and collection
@@ -96,12 +98,12 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 📝 Other themes to choose from, for each person
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
 
-## Version 0.0.9
+## Version 0.8.0
 **Claude helps.** Connect Claude to your collection.
 
 - 📝 Let Claude look at your collection and help you build decks
 
-## Version 0.0.10
+## Version 0.9.0
 **Practice and test matches.** Find out how good a deck really is.
 
 - 📝 A practice table to play your deck alone, with undo
@@ -109,8 +111,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 📝 Choose the opponents: your friends' decks, ready-made Commander decks, or other decks you search for
 - 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
 
-## Version 0.0.11
-**Play together.** With friends, near or far away.
+## Version 1.0.0
+**Play together.** With friends, near or far away. This is the last of the big steps, so now all the main parts are there.
 
 - 📝 Play against your friends
 - 📝 Play far apart with your real cards over webcam, and click a card to see what it is (no phone needed)
