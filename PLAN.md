@@ -670,10 +670,12 @@ Because every card gets its place from day one, nothing has to be sorted twice.
   - An extra backup before every update of the app.
   - Putting a backup back is tested too, not only making one.
   - **A copy outside the house (Gettic, 1 January), in 0.0.3:** everything in Deckbeard is also saved somewhere else, such as Google Drive, so the collection is safe if the server breaks. Other places to choose from too, since not everyone uses Google. Locked with a password before it leaves the server, because it can hold friends' collections. The app warns if the last copy is too old. "Done" means: put the copy back on a new, empty server, and everything is there.
+    - **Google Drive and MEGA first (Gettic, 1 January)**, and the others are added later, one at a time.
     - **As many places as possible (Gettic, 1 January), so people have choices.** rclone (https://rclone.org, MIT, version 1.76.1 from December 2026) already connects to over 100 storage places, so we use that instead of building each one ourselves. It can also lock the files with a password (its "crypt" part).
     - Easy buttons with step-by-step help for the common ones: Google Drive, OneDrive, Dropbox, iCloud Drive, Proton Drive, MEGA, pCloud, Box, Jottacloud, Koofr, Nextcloud, Backblaze B2, Amazon S3, Cloudflare R2, Hetzner Storage Box, and your own second server or NAS (SFTP, SMB or WebDAV). Everything else rclone knows sits under "More places".
     - More than one place at the same time, for people who want to be extra safe.
     - Not tried yet. The hard part is signing in from a server without a screen. Google Drive works best when each owner makes their own free Google key, which takes some steps, so our guide has to make that easy. An easy button only comes in when we have really put a copy back from that place.
+    - MEGA: rclone's own notes say MEGA can block an account for a while after many sign-ins in a row, so the app should stay signed in and not try again and again. Check that it works with two-step login.
   - Each person can download their own collection as a file at any time.
 - Ideas: see what a friend owns (only if they allow it), lend cards, trade lists.
 
@@ -700,6 +702,9 @@ The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which fe
 - both are built on GitHub, and the automatic tests pass
 
 The PC program doesn't have to talk to the server yet.
+
+**Your own place for the collection (Gettic, 1 January):** the Unraid version has two folders from the first version. `/data` holds the cards, decks and everything people add, and can be put on any drive. `/config` holds Deckbeard's own settings and stays in appdata. In 0.0.1 both are empty.
+- For 0.0.2: nothing people add may ever be saved outside `/data`, and a test checks that. The app needs permission to write in both folders on Unraid (user 99, group 100). If the folder is missing or can't be written to, the app says so clearly and doesn't quietly start with an empty collection, for example when a drive isn't ready.
 
 **One installer, nothing else (Gettic, 1 January):** people who use the PC program never have to install anything besides it. It needs Microsoft's WebView2, which is already in Windows 11 and most Windows 10 PCs. If it is missing, our installer gets it by itself.
 - Idea, not decided: let the program also work on its own, without a server, for people who don't have one. The collection would then be on that PC only.
