@@ -100,6 +100,8 @@ Ways to play:
 
 | Way | What it is | What to build on |
 |---|---|---|
+| Mixed | Some players use real cards on camera, others digital cards, at the same table (see Convoke under "Found online") | The Gathering has this as a "virtual board" |
+| Together against the app | Horde: friends team up against a zombie deck that runs by itself | Our own, the rules are simple |
 | Around one table | One phone in the middle keeps life, commander damage, poison, turns and time. The game is saved by itself | The Gathering (https://github.com/cfbender/the-gathering, MPL-2.0) and Deck Lotus (MIT) both do this |
 | Far apart, with real cards | Everyone points a phone or webcam at their own cards. Click a card in someone's picture to see what it is | The Gathering: 2 to 10 players, rejoin after losing the connection, watchers |
 | Far apart, with digital cards | Play in the browser with the decks in the app. The program knows the rules, but not every card works yet | phase (Apache-2.0), which has its own server for playing together |
@@ -182,6 +184,18 @@ Read: the home, membership, about, Claude connection, terms and privacy pages. I
 
 It mentions a collection tracker, but I found nothing about scanning or where cards are stored.
 Suggestion: a simple flat practice table first. A 3D table is a lot of work and can come later, if at all.
+
+### Convoke (https://convoke.games/en)
+Sent by Gettic on 1 January for playing with friends. A free website for Commander over webcam, with optional paid extras. Website read only, not tried. No open code found, and its terms forbid bots, scraping and reverse engineering, so: ideas only, or a link to it.
+- Best idea: real cards and digital cards at the same table. One player uses a webcam, another plays the deck on screen. The Gathering has this too, as a "virtual board", and its code may be used.
+- The phone as table camera: scan a QR code with the phone, while the PC shows the game. Crop the picture so others see only the playmat.
+- Put a digital card or token onto your webcam picture, or take an opponent's card onto your own board. Helps with tokens, copies and stolen cards.
+- Show your hand to one player only.
+- The bracket is shown on each game. Also a turn clock, watchers, and a host who can leave without ending the game.
+- Horde: friends play together against a zombie deck that runs by itself, also alone to test a deck. The rules are simple, so our app could run it without a full rules program.
+- Guilds: a regular group gets its own page with who wins most, top commanders, and small leagues or challenges.
+- Short camera guide for our own guide: 1080p, straight above the mat, light from the side, lock the focus.
+- Up to 8 players and 1080p video. For our own server, video is the heavy part, so start with 4.
 
 ### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
 | Project | What it does | License | Good for |
@@ -395,7 +409,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 
 ## Still to decide
 - Build on Deck Lotus or Bindarr, or make everything ourselves?
-- Playing far apart: webcam with real cards, digital cards, or both?
+- Playing far apart: webcam with real cards, digital cards, or both? Suggestion: both, at the same table.
 - What should the app do for me first?
 - Which Unraid server?
 - Which boxes and binders do I have now, and roughly how many cards?

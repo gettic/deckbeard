@@ -61,6 +61,10 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Scores per player and per deck from your real games
 - 💡 Play far apart with your real cards over webcam or phone camera, and click a card to see what it is
 - 💡 Play far apart with digital cards in the browser
+- 💡 Mix them: real cards on camera and digital cards at the same table
+- 💡 Use your phone as the table camera by scanning a code
+- 💡 Show your hand to just one player, and add digital tokens to your camera picture
+- 💡 Team up with your friends against a zombie deck that plays itself (Horde)
 - 💡 Plan a game night, send an invite link, and let guests join without an account
 - 💡 See the bracket of each deck before you start, so the decks fit together
 - 💡 Ask a rules question during a game
