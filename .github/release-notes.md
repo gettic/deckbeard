@@ -6,4 +6,4 @@ The first version: two empty shells. They don't do anything yet, but from here o
 
 It is built on GitHub from the public code, so everyone can see how it was made.
 
-**Server (Docker, for Unraid and others):** `ghcr.io/gettic/mtg-wizzard:@VERSION@` shows a simple page on port 8080.
+**Server (Docker, for Unraid and others):** `ghcr.io/gettic/mtg-wizzard:@VERSION@` runs a small website on port 8080, where you can download the PC program.

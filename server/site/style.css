@@ -25,3 +25,23 @@ button:hover { background: #d3202f; }
 button:disabled { opacity: 0.6; cursor: default; }
 button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 [hidden] { display: none; }
+
+/* The website */
+body { min-height: 100%; height: auto; }
+main { min-height: calc(100vh - 60px); justify-items: center; padding: 48px 24px; }
+main p { max-width: 52ch; text-wrap: balance; }
+.soon { margin-top: 8px; font-size: 16px; }
+section {
+  width: min(560px, 100%); margin-top: 40px; padding: 28px 24px;
+  border: 1px solid #26232a; border-radius: 12px; background: #131216;
+}
+h2 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+section p { margin: 0 auto; font-size: 16px; }
+.button {
+  display: inline-block; margin: 20px 0; padding: 12px 22px; border-radius: 8px;
+  background: #b91626; color: #fff; font-weight: 600; text-decoration: none;
+}
+.button:hover { background: #d3202f; }
+section .warning { font-size: 14px; }
+footer a { color: #f1eeee; }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

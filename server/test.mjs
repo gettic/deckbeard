@@ -1,6 +1,6 @@
-// Opens the running server in a browser. node test.mjs <version>
+// Opens the running server in a browser. node test.mjs <version> <installer>
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 mkdirSync("pictures", { recursive: true });
@@ -10,10 +10,14 @@ for (const [name, width, height] of [["server-pc", 1280, 800], ["server-phone", 
   const answer = await page.goto("http://127.0.0.1:8095/");
   assert.equal(answer.status(), 200);
   const body = await page.locator("body").textContent();
-  assert.match(body, /Your server is running/);
+  assert.match(body, /More is coming later/);
+  assert.match(body, /This program isn't signed/);
   assert.ok(body.includes(`Version ${process.argv[2]}`), body);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Too wide");
-  await page.screenshot({ path: `pictures/${name}.png` });
+  await page.screenshot({ path: `pictures/${name}.png`, fullPage: true });
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("a.button")]);
+  assert.equal(download.suggestedFilename(), `MTG-Wizzard-${process.argv[2]}-setup.exe`);
+  assert.ok(readFileSync(await download.path()).equals(readFileSync(process.argv[3])), "Not the same installer");
 }
 await browser.close();
-console.log("The server page works on PC and phone");
+console.log("The website works on PC and phone, and gives the right installer");

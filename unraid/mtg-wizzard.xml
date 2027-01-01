@@ -8,7 +8,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/gettic/mtg-wizzard/issues</Support>
   <Project>https://github.com/gettic/mtg-wizzard</Project>
-  <Overview>Keep track of your Magic cards, build and test decks, and find out which card goes in which box. This first version only shows a page that says more is coming.</Overview>
+  <Overview>Keep track of your Magic cards, build and test decks, and find out which card goes in which box. This first version is a small website where you can download the PC program.</Overview>
   <Category>Tools:</Category>
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
   <Icon>https://raw.githubusercontent.com/gettic/mtg-wizzard/main/desktop/src-tauri/icons/icon.png</Icon>

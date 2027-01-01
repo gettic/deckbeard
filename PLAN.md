@@ -686,9 +686,10 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which feature goes in which version is a suggestion from Claude, and can change.
 
 **Version 0.0.1 is two empty shells** (Gettic, 1 January: "just so we have it and we can start adding stuff from the start"). It is done when:
-- the PC program can be downloaded from our GitHub page, with the warning text, and opens a black window that says more is coming
+- the Unraid version starts as a Docker container and shows a small website, and can be updated from Unraid. This part comes first
+- the installer for the PC program can be downloaded from that website, with the warning text. The installer is packed inside the container, so it always fits the server's version. It is on our GitHub page too, where the self-update gets new versions
+- the PC program opens a black window that says more is coming
 - the PC program can update itself, proved with a real update from one release to the next
-- the Unraid version starts as a Docker container and shows a simple page in the browser, and can be updated from Unraid
 - both are built on GitHub, and the automatic tests pass
 
 The PC program doesn't have to talk to the server yet.
