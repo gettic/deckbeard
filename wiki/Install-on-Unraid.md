@@ -7,8 +7,8 @@ It only takes a few minutes, and you don't need to type any commands.
 3. Click **Add another Path, Port, Variable, Label or Device**, and fill in:
    - **Config Type:** Port
    - **Name:** `Web page`
-   - **Container Port:** `8080`
-   - **Host Port:** `8095` (or another free number)
+   - **Container Port:** `8095`
+   - **Host Port:** `8095` (or another free number, if something else already uses 8095)
 
    Click **Add**.
 4. Click **Add another Path, Port, Variable, Label or Device** again. This is where your collection is kept:
@@ -37,7 +37,7 @@ Version 0.0.1 doesn't save anything yet, so both folders stay empty for now. The
 Switch on **Advanced View** at the top right of the same page before step 6, and fill in:
 
 - **Icon URL:** `https://raw.githubusercontent.com/gettic/deckbeard/main/desktop/src-tauri/icons/icon.png`
-- **WebUI:** `http://[IP]:[PORT:8080]/`
+- **WebUI:** `http://[IP]:[PORT:8095]/`
 
 The WebUI line lets you open Deckbeard by clicking its icon.
 
