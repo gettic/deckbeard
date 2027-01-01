@@ -74,7 +74,7 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 
 #### Proxies (Gettic, 1 January: for everyone who uses the app)
 - Print stand-in cards that look like the normal cards, at real size, nine on an A4 page. For plain paper, in a sleeve with a spare land behind it.
-- **Easy to cut, made for scissors first (Gettic, 1 January),** because that is what most people use. The same round corners on every card, like a real one. Layouts to choose from: the border color running on past a dashed line, so a slightly crooked cut shows no white; cards apart on white; edge to edge with the fewest cuts; and one for a guillotine cutter, with lines to the edge of the paper and numbers for the cutting order. Which one is the standard is not chosen yet.
+- **Easy to cut, made for scissors first (Gettic, 1 January),** because that is what most people use. The same round corners on every card, like a real one. Layouts to choose from: the border color running on past a dashed line, so a slightly crooked cut shows no white; cards apart on white; edge to edge with the fewest cuts; and one for a guillotine cutter, with lines to the edge of the paper and numbers for the cutting order. **The standard is edge to edge with the fewest cuts (Gettic, 1 January);** the others stay as choices.
 - One side only: the back stays blank. The back of a real Magic card is never printed.
 - Also for the tokens a deck makes, and for only the cards you don't own.
 - Text only, or simple drawings, as an extra choice that saves ink.
