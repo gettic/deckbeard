@@ -30,6 +30,8 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Help with sorting a big pile in a few easy rounds
 
 ## 3. Decks
+- 📝 Made for Commander first
+- 💡 Other formats later, such as Standard
 - 📝 Load your deck lists
 - 📝 See which cards you own, which are missing and which are in another deck
 - 💡 A pick list per box when you put a deck together
@@ -42,7 +44,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
 - 💡 Keep older versions of a deck, so you can compare them or go back
 - 💡 See the known card combos in your deck
-- 💡 Copy a deck to MTG Arena
+- 💡 Copy a deck to MTG Arena (later, with the other formats)
 - 💡 Save a practice game, watch it again and share it with a link
 - 💡 Suggestions for cards you already own, with the box they are in
 - 💡 "This new card fits in one of your decks"

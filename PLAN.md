@@ -17,6 +17,7 @@ One app that:
 | Adding cards | Mainly with the phone camera (Android). Also by typing, with the card looked up while typing, and always ending on the right version | Gettic, 1 January |
 | ManaBox and Moxfield | Integrate with both as much as possible | Gettic, 1 January |
 | Decks | Many Commander decks, each in its own deck box | first brief, December |
+| Formats | Commander first. More formats later, so deck rules must be easy to add to | Gettic, 1 January |
 | Boxes | 3D-printed on the Bambu Lab A1, sized for penny-sleeved cards | first brief, December |
 | Where the collection lives | Each person chooses: our app, ManaBox, Moxfield or others | Gettic, 1 January |
 | Who uses it | Gettic and friends on Gettic's server, and others who run their own copy | Gettic, 1 January |
