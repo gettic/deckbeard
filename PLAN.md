@@ -206,6 +206,7 @@ Sent by Gettic on 1 January for playing with friends. A free website for Command
 | XMage (https://github.com/magefree/mage) | Full rules, 28,000+ cards, computer player, online play | MIT | Backup for Forge |
 | mage-bench (https://github.com/GregorStocks/mage-bench) | Built on XMage. Lets Claude and other AIs play whole games, also Commander, and keeps replays and costs | Based on XMage, to be checked | The few matches Claude plays itself |
 | Argentum (https://github.com/wingedsheep/argentum-engine) | Plays in the browser, with a computer player. Still missing cards | MIT | Keep an eye on |
+| HexDek (https://github.com/hexdek-labs/HexDek) | Four-player Commander, very fast, with a computer player. Many known rule mistakes | MIT | Quick first round, next to Forge |
 | SA-engine (https://github.com/smallchao/SA-engine) | Rules only, no computer player. Very fast. Brand new, December 2026 | MIT | Keep an eye on |
 | NeoForge (https://github.com/AdrianLopez98/NeoForge) | A nicer look on top of Forge | GPL-3.0 | Ideas for the table |
 | Cockatrice (https://github.com/Cockatrice/Cockatrice) | A table for playing online where players follow the rules themselves | GPL-2.0 | Ideas only |
@@ -315,6 +316,48 @@ Read any skill fully before installing it, as was done with mtg-master.
 - mtg-skills is larger: it needs an extra program (uv) and about 700 MB of card data. Good for rules questions later.
 - Not suitable: claude-mtg-skills by guuse (one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC automatically), and claude-skills by mattshoe (fetches new code every time it is used, and includes a part that turns off permission questions).
 
+### Third search (1 January 2027, read about only, none tried)
+
+**Test matches, much faster**
+- HexDek (https://github.com/hexdek-labs/HexDek, MIT): made for four-player Commander, with a computer player that looks at who is the biggest threat. Claims 500+ games per second and covers every printed card. It also grades decks and can load Moxfield decks.
+- Its own list of known problems (https://github.com/hexdek-labs/HexDek/blob/main/docs/TODO.md, 23 December) is long: some cards work only once per game, some limits are ignored, and about 1 player in 6 throws away the whole starting hand. So its results can't be trusted alone yet.
+- Idea: use two programs. HexDek plays thousands of quick games to find changes worth a look, and Forge or phase checks the best few more carefully. If they disagree, the report says so.
+- SA-engine (see the list of rules programs) now says it covers 99.1% of Commander cards. Still no computer player.
+- convoke-engine (https://github.com/poitch/convoke-engine, Apache-2.0): one week old, uses XMage's cards without Java. Keep an eye on it.
+
+**Scanning**
+- MTG Collection (https://github.com/Nathaniel-Roberts/mtg-collection, AGPL-3.0) already does what we suggested: recognize the picture first, then read the small print for the exact version, and ask when unsure. Says about half a second per scan on a normal processor. Its code fits our license. It also has a connection for Claude.
+
+**Storage**
+- Labels: mtg-labels (https://github.com/gofrolist/mtg-labels, MIT) makes sheets to print, also for dividers by color, card type, rarity or letter. Good base for our own labels.
+- Each box and section gets a short code, such as D1-3, also as a code to scan. Scan the box with the phone and see what should be inside.
+- SortR (https://github.com/OutMyFocus/SortR, MIT) is a 3D-printed machine that sorts about 300 cards an hour into five bins by your own rules. A dream project for much later, but our sorting rules could be made so they can drive such a machine.
+
+**With friends**
+- Stacks (https://github.com/shanedo2/stacks, no license found, ideas only): one shared view of everyone's cards, "ask a friend for this card", and printable pages for people who are new to Magic.
+- mtg-rules-judge (https://github.com/simonboudreault/mtg-rules-judge, no license found): a Claude add-on that answers rules questions with the exact rule quoted. Not installed.
+
+**Small things that were missing**
+- A want list, with a message when a card drops below your price.
+- Which tokens a deck needs, and if you own them.
+- What the collection is worth over time, and a list with values to save for insurance.
+- Use colors together with words or shapes, so colorblind friends can use it too.
+- Texts kept apart from the code, so the app can get more languages later.
+
+**Comparing the apps we could build on** (from their own descriptions)
+
+| | Deck Lotus | ManaVault | Bindarr | PakTrak |
+|---|---|---|---|---|
+| Own logins for friends | yes | none seen | yes | friends, yes |
+| Boxes and binders | yes, with pick and put-back lists | yes, sorts by your rules | yes, down to page, pocket and row | yes |
+| Connection for Claude | yes | none seen | none seen | none seen |
+| Test matches | yes, through phase | no | no | no |
+| Themes | nine | a dozen | not checked | dark mode |
+| License | MIT | MPL-2.0 | MIT | AGPL-3.0 |
+
+- Deck Lotus fits best. What we would add: planning the whole storage, ManaVault's sorting by rules, Oracle's webcam recognition, The Gathering's table for friends, the box maker, and our own look.
+- Deck Lotus and ManaVault both read data from EDHREC, whose terms forbid automatic requests. That part has to be switched off or taken out.
+
 ### Scanning with the camera (looked up 1 January 2027, from project descriptions, nothing tried)
 Two ways to recognise a card:
 - **By its picture:** works without readable text. Reprints with the same art can look the same.
@@ -419,6 +462,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 4. Box maker for the 3D printer
 5. Test matches with a report from Claude
 6. The connection for Claude (small, so it could also come right after the collection)
+7. Playing with friends: the life counter with scores can come early, then webcam and digital tables
 
 ## Still to decide
 - Build on Deck Lotus or Bindarr, or make everything ourselves?
