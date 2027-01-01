@@ -4,6 +4,7 @@
 
 !define MUI_BGCOLOR "0B0B0D"
 !define MUI_TEXTCOLOR "F2F2F2"
+!define MUI_FORCECLASSICCONTROLS  ; or the text next to the last checkboxes is black on black
 
 Var Everyone   ; "" = not decided yet, 0 = only for me, 1 = for everyone on this PC
 Var MineFound  ; folder of the one installed only for me, in quotes
@@ -16,18 +17,6 @@ Page custom ModePage ModeLeave
 
 ; Tauri puts this macro in after its own names are known, so the functions can use them.
 !macro NSIS_HOOK_PREFINISHPAGE
-  ; The text next to the two checkboxes would be black on black.
-  Function FinishShow
-    FindWindow $0 "#32770" "" $HWNDPARENT
-    FindWindow $1 "Button" "" $0
-    ${While} $1 <> 0
-      System::Call 'uxtheme::SetWindowTheme(p r1, w " ", w " ")'
-      SetCtlColors $1 "${MUI_TEXTCOLOR}" "${MUI_BGCOLOR}"
-      FindWindow $1 "Button" "" $0 $1
-    ${EndWhile}
-  FunctionEnd
-  !define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishShow
-
   Function UseMine
     StrCpy $Everyone 0
     SetShellVarContext current
