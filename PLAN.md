@@ -22,7 +22,7 @@ One app that:
 | Where the collection lives | Each person chooses: our app, ManaBox, Moxfield or others | Gettic, 1 January |
 | Who uses it | Gettic and friends on Gettic's server, and others who run their own copy | Gettic, 1 January |
 | Sharing | Everything goes on GitHub | Gettic, 1 January |
-| Look | Dark mode with a black and red theme, nice and modern. Warnings need more than red alone, such as an icon or a word, because red is also the theme color | Gettic, 1 January |
+| Look | Dark mode with a black and red theme as the default, nice and modern. Each person can pick another theme, so colors must be easy to swap from the start. Warnings need more than red alone, such as an icon or a word, because red is also the theme color | Gettic, 1 January |
 
 The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. Its sorting rules still count as the starting point.
 
