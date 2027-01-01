@@ -61,6 +61,6 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 
 ## 5. Running it
 - 📝 Install it on your own Unraid server
-- 📝 Dark mode
+- 📝 A modern dark look in black and red
 - 📝 Works in the browser on phone and PC
 - 📝 Let Claude look at your collection and help you build decks
