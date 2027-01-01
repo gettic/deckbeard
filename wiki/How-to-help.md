@@ -11,7 +11,7 @@ It takes about 15 minutes. Stop whenever you like. Half a test helps too.
 
 ## 1. Add 20 cards
 
-Did someone give you an address, a name and a password? Open the address on your PC or your phone, and log in. You can change your password in **Settings**.
+Did someone give you an address, a name and a password? Open the address on your PC or your phone, and log in. You can change your password in **Settings**, under **My account**.
 
 Click **Add cards**, and add your 20 cards. Old cards, foils and cards from strange sets are the most useful ones.
 

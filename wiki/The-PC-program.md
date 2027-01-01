@@ -8,7 +8,7 @@ The PC program is for people who prefer a program over the browser. It works on 
 2. Under **Assets**, click the file that ends with `-setup.exe`.
 3. Open the file when it's downloaded.
 
-If you already run Deckbeard on your own server, you can also get the installer from its website. Click **Download the PC program** at the bottom of the login page, or in **Settings**:
+If you already run Deckbeard on your own server, you can also get the installer from its website. Click **Download the PC program** at the bottom of the login page, or in **Settings**, under **About**:
 
 <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/website.jpg" width="640" alt="The login page of Deckbeard, with the wizard, and Download the PC program at the bottom">
 

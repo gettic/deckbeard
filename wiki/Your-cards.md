@@ -20,10 +20,10 @@ Click **Open card** for everything about that card. There you can also click **C
 
 ## Make it look the way you like
 
-Click **Settings**. Everyone has their own choices:
+Click **Settings**. It opens with the choices most people need, and the other groups are right under it in the menu. Everyone has their own choices:
 
-- **Color behind the big card:** six colors. You can also change it with the small palette in the corner of the big card.
-- **Show the picked card:** on the right, or in a wide strip under its row. Click the card again to close the strip.
+- **Color behind the big card** (under **Look**)**:** six colors. You can also change it with the small palette in the corner of the big card.
+- **Show the picked card** (under **Look**)**:** on the right, or in a wide strip under its row. Click the card again to close the strip.
 - **Show sets as:** the short code, such as M19, or the full name, such as Core Set 2019. With the short code, hold your mouse over it to see the full name.
 
 The color of a set's symbol shows how rare the card is, just like on the card: light for common, silver for uncommon, gold for rare and orange for mythic rare. Purple means special.
@@ -38,7 +38,7 @@ Deckbeard remembers your order, on every device you log in on. Your friends have
 
 ## Prices
 
-The prices come from Cardmarket, by way of Scryfall, and are updated once a day. They are in Danish kroner to start with. To change that, click **Settings** and choose another currency under **Prices**.
+The prices come from Cardmarket, by way of Scryfall, and are updated once a day. They are in Danish kroner to start with. To change that, click **Settings** and choose another currency at **Show prices in**.
 
 A price is only a guess of what the card is worth. Condition and language aren't counted yet. Some cards have no price, and Deckbeard tells you how many.
 

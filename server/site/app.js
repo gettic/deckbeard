@@ -584,43 +584,68 @@ async function addPage(mine) {
 }
 
 // Settings: the look, prices, password, friends, space
-async function mePage(mine) {
-  const me = state.person, box = el("div", { class: "sets" }), { pan, fill } = panel("How the big card looks"), left = el("div", { class: "left scrolls" }, topOf("Settings", el("p", {}, "Saved as soon as you change something.")), box);
-  main.className = "settings"; main.replaceChildren(left);
-  const swatches = el("fieldset", {}, el("legend", { class: "hide" }, "Color behind the big card")), some = (c) => { const sw = el("div", { class: "sw" }, colorChoices((input, id, text) => el("label", {}, input, el("span", { class: `ch t-${id}` }, c && picture(c.printing, "", c.picture)), text))); swatches.querySelector(".sw")?.remove(); swatches.append(sw); };
-  some(look.card);
-  const saved = (path, select, name) => async () => { try { me[name] = (await ask(path, { [path]: select().value }))[path]; tell("Saved"); } catch (error) { select().value = me[name]; tell(error.message); } };
-  const sets = choose({ code: "Short code, such as M19", name: "Full name, such as Core Set 2019" }, me.sets, saved("sets", () => sets, "sets"));
-  const places = choose({ side: "On the right", row: "In a wide strip under its row" }, me.show, saved("show", () => places, "show"));
+// The groups under Settings, in the order of the menu. A new group only needs a line here, and it gets its own address: #me/<its id>.
+const GROUPS = {
+  general: { name: "General", icon: "settings", draw: generalGroup },
+  look: { name: "Look", icon: "palette", draw: lookGroup },
+  account: { name: "My account", icon: "person", draw: accountGroup },
+  people: { name: "People", icon: "people", owner: true, draw: peopleGroup },
+  server: { name: "Server", icon: "server", owner: true, draw: serverGroup },
+  about: { name: "About", icon: "info", draw: aboutGroup },
+};
+const section = (title, ...inside) => el("section", { class: "box" }, el("h2", {}, title), ...inside);
+// Saves one choice of this person straight away, and puts the old one back if that fails.
+const saved = (path, select) => async () => { const me = state.person; try { me[path] = (await ask(path, { [path]: select().value }))[path]; tell("Saved"); } catch (error) { select().value = me[path]; tell(error.message); } };
+async function mePage(mine, id) {
+  const mineToSee = Object.entries(GROUPS).filter(([, g]) => !g.owner || state.person.owner), [now, group] = mineToSee.find(([g]) => g === id) ?? mineToSee[0];
+  const links = () => el("ul", { class: "groups", "aria-label": "Groups of settings" }, mineToSee.map(([g, { name, icon }]) => el("li", {}, el("a", { href: g === "general" ? "#me" : `#me/${g}`, "aria-current": g === now && "page" }, ico(icon), el("span", {}, name)))));
+  const chips = el("div", { class: "jump" }, links()), box = el("div", { class: "sets" });
+  document.querySelector(".rail [data-jump]").replaceChildren(links()); document.querySelector(".rail [data-jump]").hidden = false;
+  document.title = `${group.name}, Settings, Deckbeard`;
+  main.className = "settings"; main.replaceChildren(el("div", { class: "left scrolls" }, topOf("Settings", el("p", {}, ["general", "look"].includes(now) ? "Saved as soon as you change something." : group.name), chips), box));
+  const on = chips.querySelector("[aria-current]"); if (small.matches) on.closest("ul").scrollLeft = on.offsetLeft - 60;
+  try { await group.draw(box, mine); } catch (error) { if (mine === page) box.append(el("p", { class: "wrong", role: "alert" }, error.message)); }
+}
+function generalGroup(box) {
+  const me = state.person, names = new Intl.DisplayNames("en", { type: "currency" });
+  const money = choose(Object.fromEntries(Object.keys({ DKK: 1, ...state.rate }).sort().map((c) => [c, `${names.of(c)} (${c})`])), me.currency, saved("currency", () => money));
   const views = choose({ pictures: "Pictures", list: "List" }, kept("view", "pictures"), () => { keep("view", views.value); tell("Saved"); });
-  box.append(el("section", { class: "box wide" }, el("h2", {}, "Look"), el("div", {}, el("b", {}, "Color behind the big card"), el("p", { class: "hint" }, "You can also change it with the small palette in the corner of the big card."), swatches), field("Show the picked card", places, "On a phone it always comes up from the bottom."), field("Show sets as", sets, "Hold the mouse over a short code to see the full name.")));
-  const old = password("current-password"), fresh = password("new-password"), done = el("p", { class: "said" });
-  const mineForm = form("Use this password", [field("Old password", old), field("New password", fresh, "At least 10 characters. Your other devices have to log in again.")], async () => { done.textContent = ""; await ask("password", { id: me.id, old: old.value, password: fresh.value }); mineForm.reset(); tell("Your password is changed"); done.textContent = "Your password is changed."; });
-  const names = new Intl.DisplayNames("en", { type: "currency" });
-  const money = choose(Object.fromEntries(Object.keys({ DKK: 1, ...state.rate }).sort().map((c) => [c, `${names.of(c)} (${c})`])), me.currency, saved("currency", () => money, "currency"));
-  box.append(el("section", { class: "box" }, el("h2", {}, "Prices"), field("Show prices in", money, "Prices come from Cardmarket in euros, and are changed with today's rate."), field("My cards open as", views, "This device remembers it.")), el("section", { class: "box" }, el("h2", {}, "Change my password"), mineForm, done));
-  const about = el("section", { class: "box wide" }, el("h2", {}, "Deckbeard"), foot, el("div", {}, el("button", { class: "btn", type: "button", async onclick() { try { await ask("logout", {}); } catch {} state.person = null; added.length = 0; Object.assign(look, { q: "", part: null, card: null, open: false, count: 0, top: 0 }); location.hash = "#cards"; show(); } }, "Log out")));
-  if (!me.owner) box.append(about);
-  else {
-    const people = el("ul"), name = nameBox(), pass = password("new-password"); name.autocomplete = "off";
-    const fillPeople = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "row" }, el("b", {}, p.name), el("span", { class: "quiet" }, p.owner ? "Owner" : "Friend"))));
-    const friend = form("Add a friend", [field("Their name", name), field("Their first password", pass, "At least 10 characters. They can change it after they log in.")], async () => { await ask("people", { name: name.value, password: pass.value }); tell(`${name.value} can log in now`); friend.reset(); await fillPeople(); });
-    const space = el("section", { class: "box" }, el("h2", {}, "Space on the fast drive"));
-    box.append(el("section", { class: "box" }, el("h2", {}, "People"), el("p", { class: "hint" }, "Everyone has their own cards. Nobody can see or change yours."), people, friend), space, about);
-    try {
-      await fillPeople();
-      const s = await ask("space"), gb = (b) => `${(b / 1073741824).toLocaleString("da-DK", { maximumFractionDigits: 2 })} GB`;
-      if (mine !== page) return;
-      space.append(el("p", {}, `${gb(s.all)} of at most ${gb(s.limit)} used`), el("div", { class: "bar" }, el("progress", { max: s.limit, value: s.all, "aria-label": "Space used" })),
-        el("ul", {}, [["List of all Magic cards", s.list], [`Card pictures (${round.format(s.count)})`, s.pictures], ["Backups", s.backups], ["The rest", s.rest]].map(([t, b]) => el("li", { class: "row" }, el("span", {}, t), el("b", {}, gb(b))))), el("p", { class: "hint" }, "Your own cards aren't in here. They are in your collection folder."));
-    } catch (error) { box.append(el("p", { class: "wrong", role: "alert" }, error.message)); }
-  }
+  const sets = choose({ code: "Short code, such as M19", name: "Full name, such as Core Set 2019" }, me.sets, saved("sets", () => sets));
+  box.append(section("General", field("Show prices in", money, "Prices come from Cardmarket in euros, and are changed with today's rate."), field("My cards open as", views, "This device remembers it."), field("Show sets as", sets, "Hold the mouse over a short code to see the full name.")));
+}
+async function lookGroup(box, mine) {
+  const { pan, fill } = panel("How the big card looks"), swatches = el("fieldset", {}, el("legend", { class: "hide" }, "Color behind the big card"));
+  const some = (c) => { const sw = el("div", { class: "sw" }, colorChoices((input, id, text) => el("label", {}, input, el("span", { class: `ch t-${id}` }, c && picture(c.printing, "", c.picture)), text))); swatches.querySelector(".sw")?.remove(); swatches.append(sw); };
+  const places = choose({ side: "On the right", row: "In a wide strip under its row" }, state.person.show, saved("show", () => places));
+  some(look.card);
+  box.append(section("Look", el("div", {}, el("b", {}, "Color behind the big card"), el("p", { class: "hint" }, "You can also change it with the small palette in the corner of the big card."), swatches), field("Show the picked card", places, "On a phone it always comes up from the bottom.")));
   // One of your cards on the right, so you see the color straight away.
-  if (!look.card) try { look.card = (await ask("cards")).rows[0] ?? null; } catch {}
+  if (!look.card) look.card = (await ask("cards")).rows[0] ?? null;
   const c = look.card; if (!c || mine !== page) return;
-  some(c); main.append(pan); main.classList.add("haspan");
+  if (!swatches.querySelector(".card")) some(c);
+  main.append(pan); main.classList.add("haspan");
   fill(picture(c.printing, c.name, c.picture), el("h2", {}, el("span", {}, c.name), costOf(c.cost)), line(c), el("div", { class: "prc" }, bigPrice(c.price), el("span", {}, "Cardmarket trend, each")), el("div", { class: "row kind" }, el("span", {}, "Kind"), el("b", {}, kind(c))));
 }
+function accountGroup(box) {
+  const me = state.person, old = password("current-password"), fresh = password("new-password"), done = el("p", { class: "said" });
+  const change = form("Use this password", [field("Old password", old), field("New password", fresh, "At least 10 characters. Your other devices have to log in again.")], async () => { done.textContent = ""; await ask("password", { id: me.id, old: old.value, password: fresh.value }); change.reset(); tell("Your password is changed"); done.textContent = "Your password is changed."; });
+  const out = el("button", { class: "btn", type: "button", async onclick() { try { await ask("logout", {}); } catch {} state.person = null; added.length = 0; Object.assign(look, { q: "", part: null, card: null, open: false, count: 0, top: 0 }); location.hash = "#cards"; show(); } }, "Log out");
+  box.append(section("Change my password", change, done), section("Log out", el("p", { class: "hint" }, `You are logged in as ${me.name} on this device.`), el("div", {}, out)));
+}
+async function peopleGroup(box) {
+  const people = el("ul"), name = nameBox(), pass = password("new-password"); name.autocomplete = "off";
+  const fillPeople = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "row" }, el("b", {}, p.name), el("span", { class: "quiet" }, p.owner ? "Owner" : "Friend"))));
+  const friend = form("Add a friend", [field("Their name", name), field("Their first password", pass, "At least 10 characters. They can change it after they log in.")], async () => { await ask("people", { name: name.value, password: pass.value }); tell(`${name.value} can log in now`); friend.reset(); await fillPeople(); });
+  box.append(section("People", el("p", { class: "hint" }, "Everyone has their own cards. Nobody can see or change yours."), people), section("Add a friend", friend));
+  await fillPeople();
+}
+async function serverGroup(box, mine) {
+  const s = await ask("space"), gb = (b) => `${(b / 1073741824).toLocaleString("da-DK", { maximumFractionDigits: 2 })} GB`;
+  if (mine !== page) return;
+  box.append(section("Space on the fast drive", el("p", {}, `${gb(s.all)} of at most ${gb(s.limit)} used`), el("div", { class: "bar" }, el("progress", { max: s.limit, value: s.all, "aria-label": "Space used" })),
+    el("ul", {}, [["List of all Magic cards", s.list], [`Card pictures (${round.format(s.count)})`, s.pictures], ["Backups", s.backups], ["The rest", s.rest]].map(([t, b]) => el("li", { class: "row" }, el("span", {}, t), el("b", {}, gb(b))))), el("p", { class: "hint" }, "Your own cards aren't in here. They are in your collection folder.")));
+}
+function aboutGroup(box) { box.append(section("Deckbeard", foot)); }
 
 let outside = null, back = null;
 addEventListener("pointerdown", (e) => outside?.(e));
@@ -630,7 +655,7 @@ function show() {
   outside = back = null; document.querySelector(".foot").inert = false; document.querySelector(".rail [data-jump]").replaceChildren();
   for (const e of document.querySelectorAll("[data-in]")) e.hidden = !inside;
   const now = ["add", "me", "card"].includes(where) && (where !== "card" || id) ? where : "cards";
-  for (const a of document.querySelectorAll(".rail a:not(.logo), .foot a")) a.hash === `#${now === "card" ? "cards" : now}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  for (const a of document.querySelectorAll(".rail a:not(.logo), .foot a")) a.hash === `#${now === "card" ? "cards" : now}` ? a.setAttribute("aria-current", now === "me" ? "true" : "page") : a.removeAttribute("aria-current");
   document.title = `${{ cards: "My cards", card: "One card", add: "Add cards", me: "Settings" }[inside ? now : ""] ?? "Log in"}, Deckbeard`;
   if (state.trouble) return troublePage(state.trouble);
   if (state.first) return firstPage();

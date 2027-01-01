@@ -116,17 +116,25 @@ await page.getByText("Excellent, etched foil").waitFor();
 await look(page, "one-card");
 
 await page.getByRole("link", { name: "Settings" }).first().click();
-await page.getByText(/of at most 5 GB used/).waitFor();
 await page.getByLabel("Show prices in").selectOption("USD");
 await page.getByText("Saved", { exact: true }).waitFor({ state: "attached" });
 const saved = (path) => page.waitForResponse((r) => r.url().endsWith(`/api/${path}`) && r.ok());
 await Promise.all([saved("sets"), page.getByLabel("Show sets as").selectOption("name")]);
+await look(page, "settings");
+// The groups under Settings each have their own address, so Back works.
+const group = async (name) => { await page.locator(".rail").getByRole("link", { name, exact: true }).click(); await page.waitForFunction((n) => document.title.startsWith(`${n}, Settings`), name); };
+await group("Look"); assert.match(page.url(), /#me\/look$/);
 await Promise.all([saved("show"), page.getByLabel("Show the picked card").selectOption("row")]);
+await look(page, "settings-look");
+await group("Server"); await page.getByText(/of at most 5 GB used/).waitFor(); await look(page, "settings-server");
+await page.goBack(); await page.getByLabel("Show the picked card").waitFor();
+await group("My account"); await page.getByLabel("Old password").waitFor(); await look(page, "settings-account");
+await group("People");
 await page.getByLabel("Their name").fill("Morgana");
 await page.getByLabel("Their first password").fill(password);
 await page.getByRole("button", { name: "Add a friend" }).click();
 await page.getByText("Friend", { exact: true }).waitFor();
-await look(page, "me");
+await look(page, "settings-people");
 
 // The picked card in a strip under its row: with the mouse, and with the keyboard.
 await page.getByRole("link", { name: "Cards", exact: true }).click();
@@ -140,7 +148,7 @@ await card("Sol Ring").click(); await panel.waitFor({ state: "detached" });
 await page.getByRole("button", { name: "List" }).click();
 await page.getByRole("row", { name: /Commander 2021/ }).click(); await panel.waitFor();
 await look(page, "strip-in-list");
-await page.getByRole("link", { name: "Settings" }).first().click();
+await page.getByRole("link", { name: "Settings" }).first().click(); await group("About");
 if (installer) {
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download the PC program" }).click()]);
   assert.equal(download.suggestedFilename(), `Deckbeard-${version}-setup.exe`);
@@ -172,6 +180,14 @@ await phone.getByRole("link", { name: "Open card" }).waitFor();
 await look(phone, "phone-big-card");
 await phone.goBack(); await phone.getByRole("button", { name: "Show big card" }).waitFor();
 await phone.getByRole("button", { name: "Close" }).tap(); await phone.getByRole("button", { name: "Show big card" }).waitFor({ state: "hidden" });
+// Settings on a phone: the groups are a row at the top, and someone who isn't the owner doesn't see the owner's.
+await phone.getByRole("link", { name: "Settings" }).last().tap();
+const groups = phone.locator(".top .groups a"); await groups.first().waitFor();
+assert.deepEqual(await groups.allInnerTexts(), ["General", "Look", "My account", "About"]);
+await groups.filter({ hasText: "My account" }).tap(); await phone.getByRole("button", { name: "Log out" }).waitFor();
+await look(phone, "phone-settings");
+await phone.goto(new URL("#me/people", phone.url()).href); await phone.getByLabel("Show prices in").waitFor(); assert.equal(await phone.getByLabel("Their name").count(), 0);
+await phone.goto(new URL("#me/account", phone.url()).href); await phone.getByRole("button", { name: "Log out" }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
 
 await browser.close();
 assert.deepEqual(problems, [], "The browser complained");

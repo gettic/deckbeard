@@ -23,7 +23,7 @@ Things Deckbeard needs to be fast. Put it on your fast drive. On Unraid, that is
 | Extra copies of your collection | In case something happens to the other folder |
 | Which devices are logged in | So you don't have to log in every time |
 
-**It never uses more than 5 GB.** To see how much it uses now, click **Settings** in Deckbeard. Deckbeard keeps to that by itself. When it gets full, it removes the card pictures you haven't looked at for the longest time. They come back when you need them.
+**It never uses more than 5 GB.** To see how much it uses now, click **Settings** in Deckbeard, and then **Server**. Only the owner sees that. Deckbeard keeps to that by itself. When it gets full, it removes the card pictures you haven't looked at for the longest time. They come back when you need them.
 
 ## What if the settings folder is deleted?
 

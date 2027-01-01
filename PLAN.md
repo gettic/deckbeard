@@ -772,6 +772,8 @@ The PC program doesn't have to talk to the server yet.
 - Set symbols stand right next to the code, in the color of the rarity. They and the mana symbols come from Scryfall through the server, and never go in this code.
 - Add cards shows every version with its picture, newest first.
 
+**Settings in groups (Gettic, 2 January):** a click on Settings opens General, with the most important choices, and the other groups fan out under it in the menu: Look, My account, People, Server and About. People and Server are only for the owner. On a phone the groups are a row to swipe. Each has its own address, and a new group is one line in `server/site/app.js`.
+
 **One menu for the whole roadmap.** Things only show up once they work, so there are no dead buttons. In 0.1.0 it's only Cards, Add cards and Settings.
 
 | In the menu | What goes there over time |
