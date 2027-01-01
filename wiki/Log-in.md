@@ -15,7 +15,7 @@ The first time, Deckbeard also gets the list of all Magic cards. That takes a mi
 
 Only the owner can do this.
 
-1. Click your name.
+1. Click **Settings**.
 2. Under **People**, type your friend's name and a first password, and click **Add a friend**.
 3. Give them the address, the name and the password. They can change the password after they log in.
 

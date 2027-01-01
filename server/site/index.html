@@ -8,20 +8,25 @@
     <link rel="icon" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="manifest" href="app.webmanifest">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#0a0807">
+    <link rel="preload" href="fonts/grenze.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/commissioner.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <script type="module" src="app.js"></script>
   </head>
-  <body>
+  <body class="out">
     <a class="skip" href="#main">Skip to the page</a>
-    <header class="head">
-      <a class="brand" href="#cards"><img src="face.jpg" alt="" width="44" height="44">Deckbeard</a>
-      <nav class="areas" aria-label="Main" data-in hidden><a href="#cards">My cards</a></nav>
-      <a class="btn" href="#add" data-in hidden>Add cards</a>
-      <a class="me" href="#me" data-in data-name hidden></a>
-    </header>
+    <nav class="rail" aria-label="Main" data-in hidden>
+      <a class="logo" href="#cards"><img class="face" src="face.jpg" alt="" width="42" height="42">Deckbeard</a>
+      <a class="add" href="#add"><i class="ic i-plus"></i>Add cards</a>
+      <a class="to" href="#cards"><i class="ic i-cards"></i>Cards</a>
+      <a class="to" href="#me"><i class="ic i-settings"></i>Settings</a>
+      <div class="jump" data-jump></div>
+      <div class="wz" aria-hidden="true"><img src="wizard-small.webp" alt="" width="400" height="489"><i></i><i></i><i></i></div>
+    </nav>
     <main id="main" tabindex="-1"><noscript>Deckbeard needs JavaScript. Turn it on in your browser for this page.</noscript></main>
     <p class="hide" role="status" id="said"></p>
+    <nav class="foot" aria-label="Main, at the bottom" data-in hidden><a href="#cards"><i class="ic i-cards"></i>Cards</a><a href="#add" class="do"><span><i class="ic i-plus"></i></span>Add cards</a><a href="#me"><i class="ic i-settings"></i>Settings</a></nav>
     <footer>
       <span>Version @VERSION@</span>
       <a href="download/Deckbeard-setup.exe" download="Deckbeard-@VERSION@-setup.exe">Download the PC program</a>
@@ -29,6 +34,5 @@
       <a href="https://github.com/gettic/deckbeard/wiki">Help</a>
       <a href="https://github.com/gettic/deckbeard">See how it's made</a>
     </footer>
-    <nav class="foot" aria-label="Main, at the bottom" data-in hidden><a href="#cards">My cards</a><a href="#add" class="do">Add cards</a><a href="#me" data-name></a></nav>
   </body>
 </html>

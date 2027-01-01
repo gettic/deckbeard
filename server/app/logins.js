@@ -132,10 +132,10 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     async markFor(id) { const p = await store.get("SELECT id, password FROM people WHERE id = ?", id); return p && this.knownMark(p); },
     async who(token) {
       if (!token) return null;
-      const row = await store.get("SELECT p.id, p.name, p.owner, p.currency, p.sort, p.panel, l.used FROM devices.logins l JOIN people p ON p.id = l.person WHERE l.token = ? AND l.used > ?", hashOf(token), now() - KEEP);
+      const row = await store.get("SELECT p.id, p.name, p.owner, p.currency, p.sort, p.panel, p.sets, p.show, l.used FROM devices.logins l JOIN people p ON p.id = l.person WHERE l.token = ? AND l.used > ?", hashOf(token), now() - KEEP);
       if (!row) return null;
       if (now() - row.used > DAY) await store.run("UPDATE devices.logins SET used = ? WHERE token = ?", now(), hashOf(token));
-      return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel };
+      return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show };
     },
     logout: (token) => store.run("DELETE FROM devices.logins WHERE token = ?", hashOf(token ?? "")),
     people: () => store.all("SELECT id, name, owner FROM people ORDER BY name"),

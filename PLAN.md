@@ -767,7 +767,12 @@ The PC program doesn't have to talk to the server yet.
 - Themes stay possible: all colors have a name in one place. All looks are in `server/site/style.css`, and what the pages do is in `server/site/app.js`.
 - Text stands out clearly from its background, buttons are big enough for a thumb, everything works with only the keyboard, and color is never the only sign of something.
 
-**One menu for the whole roadmap.** Things only show up once they work, so there are no dead buttons. In 0.1.0 it's only My cards and Add cards.
+**The look (Gettic, 1 January: "10 is still the best by far"), in 0.1.0:** near-black with bone white and ember red, the wizard in a dark library, and the picked card big on the right. Drawn with Fable, built by hand.
+- Everyone chooses for themselves: the color behind the big card (six, dark grey is standard), the big card on the right or in a wide strip under its row, and sets as a short code or a full name.
+- Set symbols stand right next to the code, in the color of the rarity. They and the mana symbols come from Scryfall through the server, and never go in this code.
+- Add cards shows every version with its picture, newest first.
+
+**One menu for the whole roadmap.** Things only show up once they work, so there are no dead buttons. In 0.1.0 it's only Cards, Add cards and Settings.
 
 | In the menu | What goes there over time |
 | --- | --- |

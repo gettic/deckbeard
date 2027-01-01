@@ -11,7 +11,7 @@ export const TABLES = (db) => `
   CREATE TABLE ${db}.printings (
     id TEXT PRIMARY KEY, card TEXT NOT NULL, name TEXT NOT NULL, setcode TEXT NOT NULL, setname TEXT NOT NULL, number TEXT NOT NULL,
     released TEXT NOT NULL, lang TEXT NOT NULL, rarity TEXT NOT NULL, finishes TEXT NOT NULL, type TEXT NOT NULL, color INTEGER NOT NULL, kind INTEGER NOT NULL, mana REAL, cost TEXT NOT NULL,
-    picture TEXT, eur REAL, eur_foil REAL, market TEXT) WITHOUT ROWID;
+    picture TEXT, eur REAL, eur_foil REAL, market TEXT, rules TEXT NOT NULL, flavor TEXT NOT NULL, stats TEXT NOT NULL, variant TEXT NOT NULL) WITHOUT ROWID;
   CREATE INDEX ${db}.by_card ON printings (card);
   CREATE TABLE ${db}.facts (key TEXT PRIMARY KEY, value TEXT NOT NULL);`;
 
@@ -37,6 +37,31 @@ function kindOf(k) {
   return type.includes("Token") || at < 0 ? 8 : at;
 }
 
+/** What makes this version different, in a word or two. Most cards are just normal. */
+function variantOf(k) {
+  const effects = k.frame_effects ?? [], promo = k.promo_types ?? [], found = [];
+  if (promo.includes("serialized")) found.push("Serialized");
+  if (effects.includes("showcase")) found.push("Showcase");
+  if (k.border_color === "borderless") found.push("Borderless");
+  if (effects.includes("extendedart")) found.push("Extended art");
+  if (k.full_art && k.border_color !== "borderless") found.push("Full art");
+  if (k.textless) found.push("No text");
+  if (effects.includes("etched")) found.push("Etched");
+  // Cards from before 2003 always looked that way.
+  if (["1993", "1997"].includes(k.frame) && k.released_at > "2003-07-01") found.push("Old frame");
+  if (k.frame === "future") found.push("Future frame");
+  const foil = promo.find((p) => /.foil$/.test(p));
+  if (foil) found.push(`${foil[0].toUpperCase()}${foil.slice(1, -4)} foil`);
+  if (promo.includes("prerelease")) found.push("Prerelease");
+  else if (promo.includes("promopack")) found.push("Promo pack");
+  else if (promo.includes("buyabox")) found.push("Buy-a-box");
+  else if (k.promo) found.push("Promo");
+  return found.slice(0, 2).join(", ");
+}
+
+/** What is written on a card. A card with two sides has both, one after the other. */
+const words = (k, of, between = "\n\n") => [k, ...(k.card_faces ?? [])].map(of).filter(Boolean).filter((t, i, all) => all.indexOf(t) === i).join(between);
+
 /** Reads the packed list while it comes in, so the unpacked one (over 600 MB) is never saved. */
 export async function buildList(packed, path, { updated = "", least = 0 } = {}) {
   rmSync(path, { force: true });
@@ -44,7 +69,7 @@ export async function buildList(packed, path, { updated = "", least = 0 } = {}) 
   try {
     db.exec(`PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF; BEGIN; ${TABLES("main")}`);
     const name = db.prepare("INSERT INTO names (card, name, find, extra, versions) VALUES (?, ?, ?, ?, 1) ON CONFLICT DO UPDATE SET versions = versions + 1, extra = min(extra, excluded.extra)");
-    const printing = db.prepare(`INSERT OR REPLACE INTO printings VALUES (${Array(19).fill("?")})`);
+    const printing = db.prepare(`INSERT OR REPLACE INTO printings VALUES (${Array(23).fill("?")})`);
     let count = 0;
     for await (const line of createInterface({ input: packed.pipe(createGunzip().on("error", (e) => packed.destroy(e))) })) {
       if (!line.startsWith("{")) continue;
@@ -57,7 +82,8 @@ export async function buildList(packed, path, { updated = "", least = 0 } = {}) 
       name.run(key, k.name, findable(k.name), extra);
       const front = k.image_uris ?? k.card_faces?.[0]?.image_uris;
       printing.run(k.id, key, k.name, k.set, k.set_name, k.collector_number, k.released_at, k.lang, k.rarity, k.finishes.join(), k.type_line ?? "",
-        colorOf(k), kindOf(k), k.cmc ?? k.card_faces?.[0]?.cmc ?? null, k.mana_cost ?? k.card_faces?.[0]?.mana_cost ?? "", front?.normal ?? null, k.prices?.eur ?? null, k.prices?.eur_foil ?? null, k.purchase_uris?.cardmarket ?? null);
+        colorOf(k), kindOf(k), k.cmc ?? k.card_faces?.[0]?.cmc ?? null, k.mana_cost ?? k.card_faces?.[0]?.mana_cost ?? "", front?.normal ?? null, k.prices?.eur ?? null, k.prices?.eur_foil ?? null, k.purchase_uris?.cardmarket ?? null,
+        words(k, (f) => f.oracle_text), words(k, (f) => f.flavor_text), words(k, (f) => f.power != null ? `${f.power}/${f.toughness}` : f.loyalty ? `Loyalty ${f.loyalty}` : f.defense ? `Defense ${f.defense}` : "", " and "), variantOf(k));
       count++;
     }
     if (count < least) throw new Error(`The new card list has only ${count} cards, so it isn't used.`);

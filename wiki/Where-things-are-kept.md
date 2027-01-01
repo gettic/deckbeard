@@ -19,11 +19,11 @@ Things Deckbeard needs to be fast. Put it on your fast drive. On Unraid, that is
 | What | Why it's there |
 |---|---|
 | The list of all Magic cards | So a card shows up while you type its name |
-| Pictures of cards you have looked at | So they don't have to be downloaded again |
+| Pictures of cards you have looked at, and the symbols of mana and sets | So they don't have to be downloaded again |
 | Extra copies of your collection | In case something happens to the other folder |
 | Which devices are logged in | So you don't have to log in every time |
 
-**It never uses more than 5 GB.** To see how much it uses now, click your name in Deckbeard. Deckbeard keeps to that by itself. When it gets full, it removes the card pictures you haven't looked at for the longest time. They come back when you need them.
+**It never uses more than 5 GB.** To see how much it uses now, click **Settings** in Deckbeard. Deckbeard keeps to that by itself. When it gets full, it removes the card pictures you haven't looked at for the longest time. They come back when you need them.
 
 ## What if the settings folder is deleted?
 

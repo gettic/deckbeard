@@ -11,7 +11,7 @@ node test/fake.mjs 9100 http://172.17.0.1:9100 & fake=$!
 # Unraid's shared folders are a virtual drive (FUSE), so the collection is on one here too.
 command -v bindfs > /dev/null || { sudo apt-get -qq update; sudo apt-get -qq install -y bindfs > /dev/null; }
 mkdir -p "$work/disk" "$work/share" "$work/config"; sudo chown 99:100 "$work"/disk "$work/config"; sudo bindfs -o allow_other "$work/disk" "$work/share"
-run() { docker run -d --name "$1" -p "$2:21993" -v "$work/share:/data" -v "${3:-$work/config}:/config" -e SCRYFALL=http://172.17.0.1:9100 -e RATES=http://172.17.0.1:9100/rates -e LEAST_CARDS=5 "$image" > /dev/null; }
+run() { docker run -d --name "$1" -p "$2:21993" -v "$work/share:/data" -v "${3:-$work/config}:/config" -e SCRYFALL=http://172.17.0.1:9100 -e SYMBOLS=http://172.17.0.1:9100/symbols -e RATES=http://172.17.0.1:9100/rates -e LEAST_CARDS=5 "$image" > /dev/null; }
 ready() { for _ in $(seq 60); do curl -fsS "http://127.0.0.1:$1/health" > /dev/null 2>&1 && return; sleep 0.5; done; echo "Doesn't start"; return 1; }
 run Cards 21993; ready 21993
 

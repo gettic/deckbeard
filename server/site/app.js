@@ -1,6 +1,7 @@
 // All of Deckbeard's pages. Text from cards and people is only ever put in as text, never as HTML.
 const main = document.querySelector("#main"), said = document.querySelector("#said");
 let state = {}, page = 0;
+const small = matchMedia("(max-width: 1100px)"), foot = document.querySelector("footer");
 
 /** el("p", { class: "quiet" }, "text", other) */
 function el(tag, props = {}, ...inside) {
@@ -29,24 +30,57 @@ async function ask(path, body) {
 
 const round = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 0 });
 /** Prices come in euros, and are shown in the money you chose. */
-function price(eur, rough) {
-  if (eur == null) return "No price";
+function priceParts(eur, rough) {
   const mine = state.person?.currency ?? "DKK", [money, rate] = state.rate?.[mine] ? [mine, state.rate[mine]] : ["EUR", 1];
-  return new Intl.NumberFormat(money === "DKK" ? "da-DK" : undefined, { style: "currency", currency: money, ...(rough && { maximumFractionDigits: 0 }) }).format(eur * rate);
+  return new Intl.NumberFormat(money === "DKK" ? "da-DK" : undefined, { style: "currency", currency: money, ...(rough && { maximumFractionDigits: 0 }) }).formatToParts(eur * rate)
+    .map((p) => p.type === "currency" ? { ...p, value: p.value.replace("kr.", "kr") } : p);
 }
+const price = (eur, rough) => eur == null ? "No price" : priceParts(eur, rough).map((p) => p.value).join("");
+const bigPrice = (eur) => el("div", { class: "big" }, eur == null ? el("small", {}, "No price") : priceParts(eur).map((p) => p.type === "currency" ? el("small", {}, p.value) : p.value));
 /** Only ever a link to Cardmarket itself. */
-const shop = (url, name) => /^https:\/\/www\.cardmarket\.com\//.test(url ?? "") && el("a", { class: "link", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${name} on Cardmarket, opens another website` }, "See it on Cardmarket");
+const shop = (url, name, text = "Cardmarket") => /^https:\/\/www\.cardmarket\.com\//.test(url ?? "") && el("a", { class: "btn", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${name} on Cardmarket, opens another website` }, text, ico("out"));
 const many = (n, one, more) => `${round.format(n)} ${n === 1 ? one : more}`;
 const COLORS = { 0: "White", 1: "Blue", 2: "Black", 3: "Red", 4: "Green", 5: "Multicolor", 6: "Colorless", 7: "Land" };
 const FOIL = { nonfoil: "Not foil", foil: "Foil", etched: "Etched foil" };
 const CONDITION = { MT: "Mint", NM: "Near mint", EX: "Excellent", GD: "Good", LP: "Light played", PL: "Played", PO: "Poor" };
 const LANG = { en: "English", de: "German", fr: "French", it: "Italian", es: "Spanish", pt: "Portuguese", ja: "Japanese", ko: "Korean", ru: "Russian", zhs: "Chinese, simplified", zht: "Chinese, traditional" };
+const RARITY = { common: "Common", uncommon: "Uncommon", rare: "Rare", mythic: "Mythic rare", special: "Special", bonus: "Bonus" };
+const PANELS = { grey: "Dark grey", ember: "Ember", night: "Midnight blue", forest: "Forest", dusk: "Dusk violet", black: "Black" };
 const place = (c) => `${c.setcode.toUpperCase()} ${c.number}`;
+const kind = (c) => `${CONDITION[c.condition]}, ${FOIL[c.finish].toLowerCase()}${c.lang === "en" ? "" : `, ${LANG[c.lang]}`}`;
+const kept = (name, usual) => { try { return localStorage.getItem(name) ?? usual; } catch { return usual; } };
+const keep = (name, value) => { try { localStorage.setItem(name, value); } catch {} };
 
-function picture(id, name, have = true) {
+const ico = (name) => el("i", { class: `ic i-${name}`, "aria-hidden": "true" });
+const WORDS = { W: "white", U: "blue", B: "black", R: "red", G: "green", C: "colorless", T: "tap", Q: "untap", X: "X", P: "life" };
+/** One mana symbol, such as R or W/U. The server gets it once, and keeps it. */
+function mana(code, silent) {
+  const clean = code.toUpperCase().replace("½", "HALF").replace("∞", "INFINITY").replace(/[^0-9A-Z]/g, ""), words = code.split("/").map((c) => WORDS[c] ?? c).join(" or ");
+  return el("img", { class: "ms", src: `api/symbol/${clean}`, alt: silent ? "" : words, onerror() { this.replaceWith(silent ? "" : `{${code}}`); } });
+}
+const withSymbols = (text) => text.split(/(\{[^{}]+\})/).filter(Boolean).map((t) => /^\{.+\}$/.test(t) ? mana(t.slice(1, -1)) : t);
+const costOf = (cost) => cost && el("span", { class: "cost" }, el("span", { class: "hide" }, "Costs"), withSymbols(cost));
+const colorSign = (id) => id === "5" ? el("span", { class: "five" }, [..."WUBRG"].map((c) => mana(c, true))) : id === "7" ? el("span", { class: "ms land" }, ico("land")) : id in COLORS && mana("WUBRG C"[id], true);
+
+/** The symbol of a set, in the color of the rarity like on the card. Without a symbol only the code is left. */
+const signs = new Map();
+function setSign(code, rarity) {
+  const src = new URL(`api/set/${encodeURIComponent(code)}`, location.href).href, sign = el("i", { class: `ic sign ${rarity in RARITY ? `r-${rarity}` : ""}`, "aria-hidden": "true" });
+  sign.style.setProperty("--i", `url("${src}")`);
+  if (!signs.has(code)) signs.set(code, new Promise((done) => { const i = new Image(); i.onload = () => done(true); i.onerror = () => { done(false); signs.delete(code); }; i.src = src; }));
+  signs.get(code).then((ok) => { if (!ok) sign.remove(); });
+  return sign;
+}
+/** A set, the way you chose: its short code, or its full name. */
+function setOf(c, after) {
+  const full = state.person.sets === "name" && c.setname, code = c.setcode.toUpperCase();
+  return el("span", { class: "set", title: `${c.setname ?? code}${c.rarity ? `, ${(RARITY[c.rarity] ?? c.rarity).toLowerCase()}` : ""}` }, setSign(c.setcode, c.rarity), full ? [el("span", { class: "long" }, c.setname), el("small", {}, code)] : code, after && el("span", {}, after));
+}
+
+function picture(id, name, have = true, alt = "") {
   const none = () => el("div", { class: "card nopic" }, name);
   if (!have) return none();
-  return el("img", { class: "card", src: `api/picture/${id}`, alt: "", loading: "lazy", width: 488, height: 680, onerror() { this.replaceWith(none()); } });
+  return el("img", { class: "card", src: `api/picture/${id}`, alt, loading: "lazy", width: 488, height: 680, onerror() { this.replaceWith(none()); } });
 }
 let ids = 0;
 function field(label, input, hint) {
@@ -58,9 +92,9 @@ function field(label, input, hint) {
 const choose = (options, value, onchange) => { const s = el("select", { onchange }, Object.entries(options).map(([v, t]) => el("option", { value: v }, t))); if (value in options) s.value = value; return s; };
 
 /** A form that shows what went wrong, and can't be sent twice. */
-function form(button, fields, send) {
+function form(button, fields, send, icon) {
   const wrong = el("p", { class: "wrong", role: "alert" });
-  const b = el("button", { class: "btn" }, button);
+  const b = el("button", { class: "btn p" }, icon && ico(icon), button);
   return el("form", { async onsubmit(e) {
     e.preventDefault(); wrong.textContent = ""; b.disabled = true;
     try { await send(); } catch (error) { wrong.textContent = error.message; } finally { b.disabled = false; }
@@ -68,11 +102,14 @@ function form(button, fields, send) {
 }
 const password = (mode) => el("input", { type: "password", autocomplete: mode, required: true, maxLength: 200, ...(mode === "new-password" && { minLength: 10 }) });
 const nameBox = () => el("input", { autocomplete: "username", required: true, maxLength: 30, autocapitalize: "none", spellcheck: false });
-const codeBox = () => el("input", { autocomplete: "one-time-code", required: true, maxLength: 20, autocapitalize: "characters", spellcheck: false, placeholder: "ABCD-EFGH-JKLM" });
+const codeBox = () => el("input", { class: "code", autocomplete: "one-time-code", required: true, maxLength: 20, autocapitalize: "characters", spellcheck: false, placeholder: "ABCD-EFGH-JKLM" });
 async function enter(path, body) { await ask(path, body); state = await ask("state"); location.hash = "#cards"; show(); }
 
 function door(title, ...inside) {
-  main.replaceChildren(el("div", { class: "door" }, el("img", { src: "face.jpg", alt: "", width: 150, height: 150 }), el("h1", {}, title), inside));
+  document.body.className = "out";
+  main.className = "";
+  main.replaceChildren(el("div", { class: "door" }, el("img", { src: "wizard.webp", alt: "", width: 1000, height: 1223 }),
+    el("div", { class: "box" }, el("h1", {}, "Deckbeard"), el("p", { class: "tag" }, "All your Magic cards in one place."), el("h2", {}, title), inside), foot));
 }
 function firstPage() {
   const code = codeBox(), name = nameBox(), pass = password("new-password");
@@ -82,18 +119,18 @@ function firstPage() {
 }
 function loginPage() {
   const name = nameBox(), pass = password("current-password");
-  door("Log in", form("Log in", [field("Name", name), field("Password", pass)], () => enter("login", { name: name.value, password: pass.value })), el("a", { href: "#forgot" }, "I forgot my password"));
+  door("Log in", form("Log in", [field("Name", name), field("Password", pass)], () => enter("login", { name: name.value, password: pass.value })), el("div", {}, el("a", { class: "link", href: "#forgot" }, "I forgot my password")));
 }
 function forgotPage() {
   const code = codeBox(), pass = password("new-password");
-  door("New password", el("p", {}, "Whoever runs the server can make a code for you. On Unraid: click Deckbeard's icon on the Docker page, then Console, and type: deckbeard new-password"),
-    form("Use this password", [field("Code", code), field("New password", pass, "At least 10 characters. A short sentence works well.")], () => enter("forgotten", { code: code.value, password: pass.value })), el("a", { href: "#cards" }, "Back"));
+  door("New password", el("p", {}, "Ask whoever runs the server for a code. They can make one without your old password. On Unraid: click Deckbeard's icon on the Docker page, then Console, and type: deckbeard new-password"),
+    form("Use this password", [field("Code", code), field("New password", pass, "At least 10 characters. A short sentence works well.")], () => enter("forgotten", { code: code.value, password: pass.value })), el("div", {}, el("a", { class: "link", href: "#cards" }, "Back")));
 }
 function troublePage({ text, backup, kind }) {
   door("Deckbeard stopped to keep your cards safe", el("p", {}, text),
     backup && el("p", {}, `There is a good backup from ${backup}. To use it, open Deckbeard's Console on the server and type: deckbeard use-backup`),
     kind === "missing" && el("p", {}, "Did you empty the folder yourself, and want to begin again? Then type: deckbeard start-fresh"),
-    el("button", { class: "btn", onclick: start }, "Try again"));
+    el("button", { class: "btn p", onclick: start }, "Try again"));
 }
 
 // The order of your cards. The server knows the same words, in order.js.
@@ -106,7 +143,6 @@ const STEPS = { // its name, the normal way, the other way, and what you jump to
   foil: ["Foil", "Not foil first", "Foil first", "kind of foil"], language: ["Language", "English first", "English last", "language"],
 };
 const TYPES = ["Creature", "Planeswalker", "Battle", "Instant", "Sorcery", "Artifact", "Enchantment", "Land", "Token or something else"];
-const RARITY = { common: "Common", uncommon: "Uncommon", rare: "Rare", mythic: "Mythic rare", special: "Special", bonus: "Bonus" };
 const keyOf = (step) => step.replace(/^-/, "");
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 /** What a heading says. */
@@ -117,111 +153,363 @@ function titleOf(key, { part, title }) {
     added: () => day.format(new Date(part)), copies: () => many(Number(part), "copy", "copies"), condition: () => CONDITION[part], foil: () => FOIL[part], language: () => LANG[part] }[key]();
 }
 
-// My cards
-const look = { view: "pictures", q: "", part: null, own: false };
-try { look.view = localStorage.getItem("view") === "list" ? "list" : "pictures"; } catch {}
-async function cardsPage(mine) {
-  const me = state.person, sum = el("p", { class: "quiet" }), body = el("div"), strip = el("div", { class: "dividers", role: "group", "aria-label": "Choose a color" }), own = el("div", { class: "own-order", role: "group", "aria-label": "Your own order" });
-  const jumpTo = el("select", { onchange() { look.part = jumpTo.value === "all" ? null : jumpTo.value.slice(1); load(); } }), jump = field("Go to", jumpTo); jump.classList.add("jump"); jump.hidden = true;
-  let call = 0, rows = [], last = {};
-  const search = el("input", { type: "search", value: look.q, maxLength: 100 });
-  let wait; search.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => { look.q = search.value.trim(); load(); }, 250); });
-  const order = choose({ ...ORDERS, own: "Make your own" }, look.own || !(me.order in ORDERS) ? "own" : me.order, () => { look.own = order.value === "own"; look.own ? drawOwn() : use(order.value); });
-  const views = ["pictures", "list"].map((v) => el("button", { type: "button", onclick() { look.view = v; try { localStorage.setItem("view", v); } catch {} draw(); } }, v === "list" ? "List" : "Pictures"));
-  main.replaceChildren(el("div", { class: "top" }, el("div", {}, el("h1", {}, "My cards"), sum), field("Search my cards", search), field("Order", order), el("div", { class: "view", role: "group", "aria-label": "Show as" }, views)), own, strip, jump, body);
+/** The top of a page: its name, one line about it, and what you can do there. */
+function topOf(title, line, ...tools) {
+  return el("div", { class: "top" }, el("img", { class: "face small", src: "face.jpg", alt: "" }), el("div", { class: "ti" }, el("h1", {}, title), line), tools,
+    el("a", { class: "fld me", href: "#me" }, ico("person"), el("b", {}, state.person.name)));
+}
+/** Pictures or a list. This device remembers it. */
+function viewSwitch(name, changed) {
+  const now = () => kept(name, "pictures") === "list" ? "list" : "pictures";
+  const buttons = [["pictures", "Pictures"], ["list", "List"]].map(([v, text]) => el("button", { type: "button", "aria-pressed": String(now() === v), onclick() { keep(name, v); buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === this))); changed(v); } }, ico(v), el("span", {}, text)));
+  return [el("div", { class: "fld tog", role: "group", "aria-label": "Show as" }, buttons), now];
+}
 
-  function use(text) {
+/** Cards you can pick with the mouse, a finger or the arrow keys. Only one of them is in the Tab order. */
+function pickable(box, { pick, open, count, closed }) {
+  let at = -1;
+  const one = (i) => box.querySelector(`[data-i="${i}"]`);
+  /** Only moves to a card, without picking it. */
+  const rest = (i, focus) => { const was = one(at), e = one(i); if (was) { was.setAttribute("aria-selected", "false"); was.tabIndex = -1; } at = i; if (e) { e.tabIndex = 0; if (focus) { e.focus({ preventScroll: true }); e.scrollIntoView({ block: "nearest" }); } } };
+  const go = (i, focus = true) => {
+    const e = one(i); if (!e) return;
+    const was = one(at); if (was) { was.setAttribute("aria-selected", "false"); was.tabIndex = -1; }
+    at = i; e.setAttribute("aria-selected", "true"); e.tabIndex = 0;
+    if (focus) { e.focus({ preventScroll: true }); e.scrollIntoView({ block: "nearest" }); }
+    pick(i, focus);
+  };
+  box.addEventListener("click", (e) => { const i = e.target.closest("[data-i]")?.dataset.i; if (i != null) go(Number(i)); });
+  box.addEventListener("dblclick", (e) => { if (e.target.closest("[data-i]") && !small.matches) open?.(at); });
+  box.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || !e.target.closest("[data-i]")) return;
+    const here = one(at)?.getBoundingClientRect(), by = { ArrowLeft: -1, ArrowRight: 1 }[e.key], row = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    let to = null;
+    if (by) to = at + by;
+    else if (row) { // the card straight above or below
+      let best = Infinity, top = null;
+      for (let i = at + row; i >= 0 && i < count(); i += row) { const r = one(i)?.getBoundingClientRect(); if (!r) break; if (Math.abs(r.top - here.top) < 4) continue; top ??= r.top; if (Math.abs(r.top - top) > 4) break; const far = Math.abs(r.left - here.left); if (far < best) { best = far; to = i; } }
+    } else if (e.key === "Home") to = 0; else if (e.key === "End") to = count() - 1;
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); return open?.(at, e.key); }
+    else return;
+    e.preventDefault(); if (to != null && to !== at && to >= 0 && to < count()) (closed?.() ? rest(to, true) : go(to));
+  });
+  return { go, rest, forget() { at = -1; }, get at() { return at; } };
+}
+
+/** Choose the color behind the big card. Everyone has their own, and it is saved at once. */
+let choosers = 0;
+function colorChoices(draw) {
+  const name = `panel${++choosers}`;
+  return Object.entries(PANELS).map(([id, text]) => draw(el("input", { type: "radio", name, value: id, "data-panel": true, checked: state.person.panel === id, onchange() {
+    state.person.panel = id;
+    for (const e of document.querySelectorAll(".pan")) { for (const p in PANELS) e.classList.remove(`t-${p}`); e.classList.add(`t-${id}`); }
+    for (const r of document.querySelectorAll("[data-panel]")) r.checked = r.value === id;
+    ask("panel", { panel: id }).then(() => tell("Saved"), (error) => tell(error.message));
+  } }), id, `${text}${id === "grey" ? " (standard)" : ""}`));
+}
+function panel(label, more = "") {
+  const colors = el("fieldset", { class: "colors", hidden: true }, el("legend", { class: "hide" }, "Color behind the big card"), colorChoices((input, id, text) => el("label", {}, input, text, el("span", { class: `ch t-${id}` }))));
+  const pal = el("button", { class: "pal", type: "button", "aria-label": "Change the color behind the big card", "aria-expanded": "false" }, ico("palette"));
+  const show = (on) => { colors.hidden = !on; pal.setAttribute("aria-expanded", String(on)); if (on) colors.querySelector(":checked")?.focus(); };
+  pal.addEventListener("click", () => show(colors.hidden));
+  const inside = el("div", { class: "hide" }), pan = el("aside", { class: `pan t-${state.person.panel} ${more}`, "aria-label": label }, pal, colors);
+  pan.addEventListener("keydown", (e) => { if (e.key === "Escape" && !colors.hidden) { e.stopPropagation(); show(false); pal.focus(); } });
+  pan.addEventListener("click", (e) => { if (!colors.hidden && !colors.contains(e.target) && !pal.contains(e.target)) show(false); });
+  return { pan, fill(...parts) { pan.replaceChildren(pal, colors, ...parts.flat(Infinity).filter(Boolean)); } };
+}
+const line = (c) => el("p", { class: "ty set-line" }, c.setname && [setSign(c.setcode, c.rarity), c.setname, " · "], place(c), c.rarity && ` · ${RARITY[c.rarity] ?? c.rarity}`);
+
+/** The minus and plus button of cards you have. The last one can be put back with plus. */
+let saving = Promise.resolve();
+function stepper(c, changed) {
+  const less = el("button", { type: "button", "aria-label": `One ${c.name} less`, onclick: () => step(-1) }, ico("minus")), more = el("button", { type: "button", "aria-label": `One ${c.name} more`, onclick: () => step(1) }, ico("plus")), count = el("b", {});
+  const draw = () => { count.textContent = round.format(c.quantity); less.disabled = c.quantity < 1; };
+  const step = (by) => { saving = saving.then(async () => {
+    if (by < 0 && c.quantity < 1) return;
+    try {
+      if (by < 0) c.quantity = (await ask("take", { id: c.id, quantity: 1 })).quantity;
+      else if (c.quantity) c.quantity = (await ask("more", { id: c.id, quantity: 1 })).quantity;
+      else { const got = await ask("cards", { printing: c.printing, finish: c.finish, condition: c.condition, lang: c.lang, quantity: 1 }); c.id = got.id; c.quantity = got.quantity; }
+      draw(); if (!c.quantity && document.activeElement === document.body) more.focus();
+      tell(c.quantity ? `You have ${c.quantity} ${c.name}` : `${c.name} is out of your cards`); changed(by);
+    } catch (error) { tell(error.message); changed(0, error.message); }
+  }); };
+  draw();
+  return el("div", { class: "step" }, less, count, more);
+}
+
+// My cards
+const look = { q: "", part: null, card: null, open: false, count: 0, top: 0 };
+async function cardsPage(mine) {
+  const me = state.person, sum = el("p"), strip = me.show === "row" && !small.matches, { pan, fill } = panel("The card you picked", strip ? "shelf" : ""), box = el("div", { class: `scrolls${strip ? " wide" : ""}` }), bar = el("nav", { class: "az", "aria-label": "Go to a letter" });
+  const search = el("input", { type: "search", value: look.q, maxLength: 100, placeholder: "Search my cards", "aria-label": "Search my cards" });
+  const [toggle, view] = viewSwitch("view", () => { look.top = 0; draw(); });
+  const chips = el("div", { class: "jump", "data-jump": true }), rail = document.querySelector(".rail [data-jump]");
+  const called = el("b"), opener = el("button", { class: "fld", type: "button", "aria-expanded": "false", onclick: () => showOrders(menu.hidden) }, el("small", {}, "Order"), called, ico("down")), menu = el("div", { class: "ord", role: "dialog", "aria-label": "Order", hidden: true });
+  const top = topOf("My cards", sum, el("label", { class: "fld find" }, ico("search"), search), chips, el("div", { class: "orders" }, opener, menu), toggle,
+    el("button", { class: "small", type: "button", "aria-label": "Search my cards", "aria-expanded": String(!!look.q), onclick() { const on = top.classList.toggle("searching"); this.setAttribute("aria-expanded", String(on)); if (on) search.focus(); else if (look.q) { search.value = look.q = ""; load(); } } }, ico("search")));
+  top.classList.toggle("searching", !!look.q);
+  const views = el("div", { class: "view" }, box, bar), left = el("div", { class: "left" }, top, views);
+  main.className = strip ? "" : "haspan"; main.replaceChildren(left, ...(strip ? [] : [pan]));
+  let call = 0, rows = [], last = {}, watch = null;
+  let wait; search.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => { look.q = search.value.trim(); load(); }, 250); });
+
+  // The order
+  let own = null;
+  const use = (text) => {
     if (keyOf(text.split(",")[0]) !== keyOf(me.order.split(",")[0])) look.part = null;
-    me.order = text; drawOwn();
+    me.order = text; look.top = 0; showOrders(false); opener.focus();
     ask("order", { order: text }).catch((error) => tell(error.message)); // remembered for this person, on every device
     return load();
+  };
+  function showOrders(on) {
+    menu.hidden = !on; opener.setAttribute("aria-expanded", String(on));
+    if (!on) return;
+    own = me.order in ORDERS ? null : me.order; drawOrders(); menu.querySelector("[aria-pressed=true]").focus();
   }
-  function drawOwn(focus) {
-    own.hidden = order.value !== "own";
-    if (own.hidden) return own.replaceChildren();
-    const steps = me.order.split(","), change = (i, step, id) => { use([...steps.slice(0, i), ...(step ? [step] : []), ...steps.slice(i + 1)].join()); drawOwn(id); };
-    own.replaceChildren(...["First by", "Then by", "Then by"].slice(0, steps.length + 1).map((label, i) => {
+  function drawOrders(focus) {
+    const choice = (text, name, more) => el("button", { type: "button", "aria-pressed": String(own ? text === null : text === me.order), ...more }, el("i", { class: "rd" }), name);
+    menu.replaceChildren(el("h2", {}, "Order"), ...Object.entries(ORDERS).map(([text, name]) => choice(text, name, { onclick: () => use(text) })), choice(null, "Make your own", { class: "own", onclick() { own ??= me.order; drawOrders("own0"); } }), ...(own ? ownOrder() : []));
+    if (focus) document.getElementById(focus)?.focus();
+  }
+  function ownOrder() {
+    const steps = own.split(","), change = (i, step, id) => { own = [...steps.slice(0, i), ...(step ? [step] : []), ...steps.slice(i + 1)].join(); drawOrders(id); };
+    return [el("div", { class: "pairs" }, ["First by", "Then by", "Then by"].slice(0, steps.length + 1).map((label, i) => {
       const step = steps[i] ?? "", key = keyOf(step), names = Object.entries(STEPS).filter(([k]) => k === key || !steps.some((s) => keyOf(s) === k)).map(([k, [name]]) => [k, name]);
       const what = choose(Object.fromEntries([...(i ? [["", "Nothing more"]] : []), ...names]), key, () => change(i, what.value, what.id)); what.id = `own${i}`;
       const way = key && choose({ "": STEPS[key][1], "-": STEPS[key][2] }, step.startsWith("-") ? "-" : "", () => change(i, way.value + key, way.id)); if (way) { way.id = `way${i}`; way.setAttribute("aria-label", `${STEPS[key][0]}, which way`); }
-      return el("div", {}, field(label, what), way);
-    }));
-    if (focus) document.getElementById(focus)?.focus();
+      return el("div", {}, el("label", { htmlFor: what.id }, label), what, way);
+    })), el("button", { class: "btn p", type: "button", onclick: () => use(own) }, "Use this order")];
   }
-  drawOwn();
+  menu.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.stopPropagation(); showOrders(false); return opener.focus(); }
+    const all = [...menu.querySelectorAll("[aria-pressed]")], at = all.indexOf(document.activeElement);
+    if (at >= 0 && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); all[(at + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length].focus(); }
+  });
+  outside = (e) => { if (!menu.hidden && e.target.isConnected && !menu.contains(e.target) && !opener.contains(e.target)) showOrders(false); };
 
+  // The cards
   async function load(more) {
-    const now = ++call, key = keyOf(me.order.split(",")[0]);
+    const now = more ? call : ++call, key = keyOf(me.order.split(",")[0]);
     try {
       const got = await ask(`cards?${new URLSearchParams({ q: look.q, order: me.order, from: more ? rows.length : 0, ...(look.part != null && { group: look.part }) })}`);
       if (now !== call || mine !== page) return;
-      // Colors are shown one at a time. The rest is one long list, where you can go to one part.
+      // Colors are shown one at a time. The rest is one long list, where you can choose one part.
       const there = got.parts.some((p) => p.part === look.part);
       if (got.parts.length && (look.part == null ? key === "color" : !there)) { look.part = key === "color" ? got.parts[0].part : null; return load(); }
-      last = { ...got, key };
-      const at = rows.length;
-      rows = more ? [...rows, ...got.rows] : got.rows;
-      draw();
-      if (more) body.querySelectorAll("[data-row]")[at]?.focus();
-      else if (look.q) tell(many(got.all.cards, "card found", "cards found"));
-    } catch (error) { if (now === call) body.replaceChildren(el("p", { class: "wrong", role: "alert" }, error.message)); }
+      const from = more ? rows.length : 0;
+      last = { ...got, key }; rows = more ? [...rows, ...got.rows] : got.rows;
+      if (more) add(from); else { draw(); if (look.q) tell(many(got.all.cards, "card found", "cards found")); }
+      return true;
+    } catch (error) { if (now === call && mine === page) box.prepend(el("p", { class: "wrong", role: "alert" }, error.message)); }
   }
+  const heads = () => last.parts, multi = () => last.parts.length > 0 && last.key !== "name" && look.part == null;
+  function heading(part) {
+    const h = heads().find((x) => x.part === part); if (!h) return null;
+    return [last.key === "set" && h.part && setSign(h.part), titleOf(last.key, h), " ", el("small", {}, `${last.key === "set" && h.title ? `${part.toUpperCase()}, ` : ""}${many(h.cards, "card", "cards")}`)];
+  }
+  function totals() {
+    const { cards: total, worth, noprice: none } = last.all;
+    sum.textContent = total || look.q ? `${many(total, "card", "cards")}${look.q ? " found" : ""}, worth about ${price(worth, true)}` : "No cards yet";
+    sum.title = none ? `${many(none, "card has", "cards have")} no price` : "";
+    for (const jump of [rail, chips]) drawJump(jump);
+  }
+  function drawJump(jump) {
+    const { key } = last, parts = heads(), count = (id) => parts.find((h) => h.part === id)?.cards ?? 0;
+    jump.hidden = !parts.length || key === "name"; if (jump.hidden) return jump.replaceChildren();
+    let all;
+    if (key === "color") { all = [...Object.entries(COLORS).map(([part]) => ({ part })), ...(count("") ? [{ part: "" }] : [])]; if (me.order.startsWith("-")) all.reverse(); }
+    else all = [{ part: null, cards: last.all.cards }, ...parts];
+    const old = jump.querySelector("ul")?.scrollTop ?? 0, list = el("ul", { class: "scrolls", "aria-label": `Show one ${STEPS[key][3]}` }, all.map((h) => el("li", {}, el("button", { type: "button", "aria-pressed": String(h.part === look.part), disabled: h.part !== null && !count(h.part), onclick() { look.part = h.part; look.top = 0; load().then(() => jump.querySelector("[aria-pressed=true]")?.focus()); } },
+      key === "color" ? colorSign(h.part) : key === "set" && h.part && setSign(h.part), el("span", {}, h.part === null ? "All" : titleOf(key, h)), " ", el("span", { class: "q" }, round.format(h.part === null ? h.cards : count(h.part)))))));
+    jump.replaceChildren(el("div", { class: "lab", "aria-hidden": "true" }, `Jump to ${STEPS[key][3]}`), list); list.scrollTop = old;
+    const on = jump.querySelector("[aria-pressed=true]"); if (on && small.matches) list.scrollLeft = on.offsetLeft - 60;
+  }
+  const copies = (c) => [many(c.quantity, "copy", "copies"), c.finish !== "nonfoil" && el("span", { class: "f" }, ", foil")];
+  function item(c, i) {
+    const own = { "data-i": i, tabIndex: -1, "aria-selected": "false", class: c.quantity ? "" : "none" };
+    if (view() !== "list") return el("li", { ...own, class: `cd ${own.class}`, role: "option", "aria-label": `${c.name}, ${place(c)}, ${kind(c)}, ${many(c.quantity, "copy", "copies")}, ${price(c.price)}`, title: c.name }, picture(c.printing, c.name, c.picture), el("p", {}, el("span", {}, copies(c)), el("b", {}, price(c.price))));
+    const full = me.sets === "name";
+    return el("tr", own, el("td", {}, el("div", { class: "who" }, picture(c.printing, c.name, c.picture), el("span", {}, el("span", { class: "nm", title: c.name }, c.name), el("span", { class: "under" }, setOf(c))))), el("td", { class: "h" }, costOf(c.cost)), el("td", { class: "h t" }, (c.type ?? "").split(" // ")[0].split("—")[0].trim()),
+      el("td", { class: full ? "h s" : "h" }, setOf(c)), el("td", { class: "h k", title: kind(c) }, full ? `${c.condition}${c.finish === "nonfoil" ? "" : ", foil"}${c.lang === "en" ? "" : `, ${c.lang.toUpperCase()}`}` : kind(c)), el("td", { class: "r" }, round.format(c.quantity)), el("td", { class: "r" }, price(c.price)));
+  }
+  const picks = pickable(box, { count: () => rows.length, closed: () => strip && !look.open,
+    open(i, key) { if (strip && key && (!look.open || key === " ")) return picks.go(i); location.hash = `#card/${rows[i].printing}`; },
+    pick(i, byHand) { if (strip) return openStrip(i, byHand); look.card = rows[i]; if (byHand || !small.matches) showCard(); } });
+  /** Puts the cards from this number on the page. The ones before are already there. */
+  function add(from) {
+    const list = view() === "list";
+    const into = () => box.querySelector(list ? "tbody:last-of-type" : ".grid:last-of-type");
+    for (let i = from; i < rows.length;) {
+      const part = rows[i].part; let to = i + 1; while (to < rows.length && (!multi() || rows[to].part === part)) to++;
+      let home = i && (!multi() || rows[i - 1].part === part) ? into() : null;
+      if (!home) {
+        const title = multi() && heading(part), id = `part${i}`;
+        if (list) { home = el("tbody", {}, title && el("tr", {}, el("th", { class: "part", colSpan: 7, scope: "rowgroup" }, title))); box.querySelector("table").append(home); }
+        else { home = el("ul", { class: "grid", role: "listbox", ...(title ? { "aria-labelledby": id } : { "aria-label": look.part != null ? titleOf(last.key, heads().find((h) => h.part === look.part)) : "My cards" }) }); more.before(...(title ? [el("h2", { class: "part", id }, title)] : []), home); }
+      }
+      home.append(...rows.slice(i, to).map((c, n) => item(c, i + n))); i = to;
+    }
+    more.hidden = !last.more; scrolled(); putStrip();
+  }
+  const more = el("button", { class: "btn more", type: "button", async onclick() { if (this.disabled) return; this.disabled = true; await load(true); this.disabled = false; } }, "Show more");
   function draw() {
     if (!last.all) return;
-    const { cards: total, worth, noprice: none } = last.all, { key, parts: heads } = last;
-    views.forEach((b, i) => b.setAttribute("aria-pressed", String((i === 1) === (look.view === "list"))));
-    sum.textContent = `${many(total, "card", "cards")}${look.q ? " found" : ""}, worth about ${price(worth, true)}${none ? `. ${many(none, "card has", "cards have")} no price` : ""}`;
-    strip.hidden = key !== "color" || !total;
-    const count = (id) => heads.find((h) => h.part === id)?.cards ?? 0, colors = [...Object.entries(COLORS), ...(count("") ? [["", "Not in the card list"]] : [])];
-    if (me.order.startsWith("-")) colors.reverse();
-    strip.replaceChildren(...strip.hidden ? [] : colors.map(([id, name]) => el("button", { type: "button", "aria-pressed": String(id === look.part), disabled: !count(id),
-      onclick() { look.part = id; load().then(() => strip.querySelector("[aria-pressed=true]")?.focus()); } }, el("i", { class: `pip c${id}` }), name, el("span", {}, round.format(count(id))))));
-    jump.hidden = key === "color" || heads.length < 2;
-    jump.firstChild.textContent = `Go to a ${STEPS[key][3]}`;
-    jumpTo.replaceChildren(el("option", { value: "all" }, "Show all"), ...heads.map((h) => el("option", { value: `=${h.part}` }, `${titleOf(key, h)} (${round.format(h.cards)})`)));
-    jumpTo.value = look.part == null ? "all" : `=${look.part}`;
-    if (!total) {
-      return body.replaceChildren(look.q ? el("p", { class: "part" }, `None of your cards have “${look.q}” in the name.`)
-        : el("div", { class: "part" }, el("h2", {}, "Your box is empty"), el("p", { class: "more" }, "Type the name of a card you own, pick your version, and it goes in here."), el("a", { class: "btn", href: "#add" }, "Add your first card")));
-    }
-    const less = (c) => el("button", { class: "link", type: "button", "aria-label": `Take one ${c.name} away`, async onclick() {
-      try { const { quantity } = await ask("take", { id: c.id, quantity: 1 }); tell(quantity ? `${quantity} ${c.name} left` : `${c.name} is gone`); call++; await load(); } catch (error) { tell(error.message); alertBox(error.message); } } }, "Take one away");
-    // One part for each heading, or everything in one part.
-    const groups = [];
-    for (const c of rows) groups.at(-1)?.[0].part === c.part ? groups.at(-1).push(c) : groups.push([c]);
-    const heading = ([{ part }]) => { const h = heads.find((x) => x.part === part); return h ? [titleOf(key, h), " ", el("small", {}, `${key === "set" && h.title ? `${part.toUpperCase()}, ` : ""}${many(h.cards, "card", "cards")}`)] : null; };
-    const list = look.view === "list"
-      ? el("div", { class: "list-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, ["Card", "Set and number", "Foil", "Condition"].map((t) => el("th", { scope: "col" }, t)), el("th", { class: "n", scope: "col" }, "Copies"), el("th", { class: "n", scope: "col" }, "Price"), el("th", {}, el("span", { class: "hide" }, "Change")))),
-        groups.map((g) => el("tbody", {}, heads.length > 0 && el("tr", {}, el("th", { class: "set", colSpan: 7, scope: "rowgroup" }, heading(g))), g.map((c) => el("tr", { tabIndex: -1, "data-row": true }, el("td", {}, c.name), el("td", {}, place(c)), el("td", {}, FOIL[c.finish]), el("td", {}, CONDITION[c.condition]), el("td", { class: "n" }, round.format(c.quantity)), el("td", { class: "n" }, price(c.price)), el("td", { class: "n" }, shop(c.market, c.name), " ", less(c))))))))
-      : groups.map((g) => [heads.length > 0 && el("h2", { class: "set" }, heading(g)), el("ul", { class: "grid" }, g.map((c) => el("li", { class: "own", tabIndex: -1, "data-row": true }, el("div", { class: "pile" }, Array.from({ length: Math.min(2, c.quantity - 1) }, () => el("i")), picture(c.printing, c.name, c.picture)),
-        el("h3", {}, c.name), el("p", {}, place(c), c.finish !== "nonfoil" && el("span", {}, FOIL[c.finish])), el("p", {}, el("b", {}, many(c.quantity, "copy", "copies")), el("span", {}, price(c.price))), shop(c.market, c.name), less(c))))]);
-    body.replaceChildren(el("section", { class: "part" }, list,
-      last.more && el("button", { class: "btn plain more", type: "button", onclick() { this.disabled = true; load(true); } }, "Show more")));
+    const empty = !last.all.cards && !look.q;
+    totals(); called.textContent = ORDERS[me.order] ?? "Your own order";
+    main.classList.toggle("haspan", !empty && !strip); document.body.classList.toggle("bare", empty); pan.hidden = empty;
+    for (const e of top.querySelectorAll(".find, .orders, .tog, button.small, .jump")) e.hidden = empty || (e.matches(".jump") && e.hidden);
+    if (empty) { rail.hidden = bar.hidden = true;
+      return views.replaceChildren(el("section", { class: "empty" }, el("img", { src: "wizard.webp", alt: "", width: 1000, height: 1223 }), el("h2", {}, "Your box is empty"), el("p", {}, "Type the name of a card you own, pick your version, and it goes in here."), el("a", { class: "btn p tall", href: "#add" }, ico("plus"), "Add your first card"))); }
+    if (!views.contains(box)) views.replaceChildren(box, bar);
+    picks.forget(); pan.hidden = small.matches;
+    if (!rows.length) { bar.hidden = true; fill(el("div", { class: "nothing" }, "The card you pick shows up here.")); return box.replaceChildren(el("p", { class: "quiet" }, `None of your cards have “${look.q}” in the name.`)); }
+    const set = el("th", { class: "h", scope: "col" }, "Set");
+    box.replaceChildren(...(view() === "list" ? [el("table", { role: "grid", "aria-label": "My cards" }, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Card"), el("th", { class: "h", scope: "col" }, "Cost"), el("th", { class: "h t", scope: "col" }, "Card type"), set, el("th", { class: "h k", scope: "col" }, "Kind"), el("th", { class: "r", scope: "col" }, "Copies"), el("th", { class: "r", scope: "col" }, "Price each"))))] : []), more);
+    letters(); add(0); box.scrollTop = 0;
+    const at = rows.findIndex((c) => c.id === look.card?.id); strip && !(look.open && at >= 0) ? (shutStrip(), picks.rest(Math.max(0, at))) : picks.go(Math.max(0, at), false);
+    watch?.disconnect(); watch = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting) && !more.hidden) more.click(); }, { root: small.matches ? null : box, rootMargin: "1500px" }); watch.observe(more);
   }
-  const alertBox = (text) => body.prepend(el("p", { class: "wrong", role: "alert" }, text));
+
+  // The other way to show the picked card: a wide strip under its row.
+  const shelf = el("li", { class: "under-row", role: "group" }), shelfRow = el("tr", { class: "under-row" }, el("td", { colSpan: 7 }));
+  function shutStrip() { look.open = false; shelf.remove(); shelfRow.remove(); picks.rest(picks.at); }
+  function openStrip(i, byHand) {
+    if (byHand && look.open && look.card === rows[i]) return shutStrip();
+    const e = box.querySelector(`[data-i="${i}"]`), before = e.getBoundingClientRect().top;
+    look.card = rows[i]; look.open = true; showCard(); putStrip();
+    if (!byHand) return;
+    box.scrollTop += e.getBoundingClientRect().top - before; // the card you click stays where it is
+    pan.scrollIntoView({ block: "nearest" }); e.scrollIntoView({ block: "nearest" });
+  }
+  /** Puts the strip after the last card of the row, also when the window gets another size. */
+  function putStrip() {
+    if (!strip || !look.open) return;
+    const e = box.querySelector("[aria-selected=true]"); if (!e) return;
+    if (e.tagName === "TR") { shelf.remove(); shelfRow.firstChild.replaceChildren(pan); return e.after(shelfRow); }
+    shelf.remove(); shelf.replaceChildren(pan);
+    let end = e; while (end.nextElementSibling && Math.abs(end.nextElementSibling.offsetTop - e.offsetTop) < 4) end = end.nextElementSibling;
+    end.after(shelf); shelf.style.setProperty("--x", `${e.offsetLeft + e.offsetWidth / 2 - shelf.offsetLeft}px`);
+  }
+  if (strip) { let wide = 0; const sized = new ResizeObserver(() => { if (!box.isConnected && mine !== page) return sized.disconnect(); if (box.clientWidth !== wide) { wide = box.clientWidth; putStrip(); } }); sized.observe(box); }
+
+  // The letters next to the cards. The ones you see now are marked.
+  const letterOf = (c) => last.key === "name" ? c.part : c.letter;
+  function letters() {
+    const have = last.key === "name" ? heads().map((h) => h.part) : last.letters; bar.hidden = !have.length;
+    const all = [...(have.includes("#") ? "#" : ""), ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], step = me.order.split(",").find((s) => keyOf(s) === "name"); if (step?.startsWith("-")) all.reverse();
+    bar.replaceChildren(...all.map((l) => el("button", { type: "button", disabled: !have.includes(l), "aria-label": l === "#" ? "Numbers and signs" : l, async onclick() {
+      let at; while ((at = rows.findIndex((c) => letterOf(c) === l)) < 0 && last.more) if (!(await load(true))) return;
+      if (at < 0) return; picks.go(at, false); const e = box.querySelector(`[data-i="${at}"]`); e.scrollIntoView({ block: "start" }); e.focus({ preventScroll: true });
+    } }, l)));
+  }
+  let soon = 0;
+  function scrolled() { soon ||= requestAnimationFrame(() => {
+    soon = 0; if (mine !== page) return;
+    look.top = small.matches ? scrollY : box.scrollTop; look.count = rows.length;
+    if (bar.hidden || small.matches) return;
+    const { top: a, bottom: b } = box.getBoundingClientRect(), seen = new Set();
+    for (const e of box.querySelectorAll("[data-i]")) { const r = e.getBoundingClientRect(); if (r.top > b - 30) break; if (r.bottom > a + 60) seen.add(letterOf(rows[e.dataset.i])); }
+    const all = [...bar.children], on = all.map((x) => seen.has(x.textContent)), from = on.indexOf(true), to = on.lastIndexOf(true);
+    all.forEach((x, i) => x.classList.toggle("in", i >= from && i <= to && from >= 0));
+  }); }
+  box.addEventListener("scroll", scrolled, { passive: true }); if (small.matches) addEventListener("scroll", scrolled, { passive: true });
+
+  // The big card. On a phone it comes up from the bottom, and can fill the screen.
+  const full = (on) => { pan.classList.toggle("full", on); left.inert = on; document.querySelector(".foot").inert = on; if (on) pan.querySelector(".hd .back").focus(); };
+  const close = () => { full(false); pan.hidden = true; main.classList.remove("picking"); box.querySelector("[aria-selected=true]")?.focus({ preventScroll: true }); };
+  back = () => { if (pan.classList.contains("full")) { full(false); return true; } };
+  function showCard() {
+    const c = look.card, i = rows.indexOf(c), gone = el("p", { class: "hint gone", role: "status" }); pan.hidden = false; main.classList.add("picking");
+    const now = (by, wrong) => {
+      gone.textContent = wrong ?? (c.quantity ? "" : "This card is out of your collection. Press plus to put it back."); gone.hidden = !gone.textContent; if (!by) return;
+      last.all.cards += by; last.all.worth += by * (c.price ?? 0); const h = heads().find((p) => p.part === c.part); if (h) h.cards += by;
+      totals(); const e = box.querySelector(`[data-i="${i}"]`), fresh = item(c, i), on = e?.getAttribute("aria-selected"); if (e) { fresh.setAttribute("aria-selected", on); fresh.tabIndex = e.tabIndex; e.replaceWith(fresh); }
+    };
+    if (strip) {
+      const text = el("div", { class: "say" }), draw = (x) => text.replaceChildren(el("h2", {}, el("span", {}, c.name), costOf(c.cost) ?? ""), el("p", { class: "ty" }, [(c.type ?? "").replaceAll(" — ", ", "), x?.stats].filter(Boolean).join(" · ")),
+        ...(x?.rules ? [el("div", { class: "ru" }, x.rules.split("\n").filter(Boolean).map((t) => el("p", {}, withSymbols(t))))] : []), ...(x?.flavor ? [el("p", { class: "fl" }, x.flavor.replaceAll("*", ""))] : []), line(c));
+      draw(); ask(`card?${new URLSearchParams({ id: c.printing })}`).then(({ card }) => { if (look.card === c) draw(card); }, () => {});
+      fill(el("div", { class: "art" }, picture(c.printing, c.name, c.picture)), text,
+        el("div", { class: "own" }, el("div", { class: "row have" }, el("span", {}, "You have"), stepper(c, now)), el("div", { class: "row kind" }, el("span", {}, "Kind"), el("b", {}, kind(c))), gone),
+        el("div", { class: "cost-box" }, el("div", { class: "lab" }, "Price"), bigPrice(c.price), el("p", { class: "ty" }, "Cardmarket trend, each"), el("a", { class: "btn p", href: `#card/${c.printing}` }, "Open card"), shop(c.market, c.name)));
+      return now(0);
+    }
+    fill(el("div", { class: "hd" }, el("button", { class: "back", type: "button", onclick: () => history.back() }, ico("back"), "My cards")), el("button", { class: "grab", type: "button", "aria-label": "Close", onclick: close }),
+      picture(c.printing, c.name, c.picture), el("h2", {}, el("span", {}, c.name), costOf(c.cost)), line(c), el("div", { class: "prc" }, bigPrice(c.price), el("span", {}, "Cardmarket trend, each")),
+      el("div", { class: "row have" }, el("span", {}, "You have"), stepper(c, now)), el("div", { class: "row kind" }, el("span", {}, "Kind"), el("b", {}, kind(c))), gone,
+      el("div", { class: "bt" }, el("a", { class: "btn p open", href: `#card/${c.printing}` }, "Open card"), el("button", { class: "btn p show", type: "button", onclick() { history.pushState({}, ""); full(true); } }, ico("bigger"), "Show big card"), shop(c.market, c.name)));
+    now(0);
+  }
+  if (strip) main.firstChild.addEventListener("keydown", (e) => { if (e.key === "Escape" && look.open && !e.defaultPrevented && views.contains(e.target)) { shutStrip(); box.querySelector("[data-i][tabindex='0']")?.focus({ preventScroll: true }); } });
+  pan.addEventListener("keydown", (e) => { if (e.key === "Escape" && small.matches) pan.classList.contains("full") ? history.back() : close(); });
+
+  const { count, top: was } = look; // coming back from one card: to the same place
   await load();
+  while (was && rows.length < count && last.more && mine === page) if (!(await load(true))) break;
+  if (was && mine === page) { if (small.matches) scrollTo(0, was); else box.scrollTop = was; }
+}
+
+// One card
+async function cardPage(mine, id) {
+  const inside = el("div", { class: "left scrolls" }, el("div", { class: "top" }, el("a", { class: "back ti", href: "#cards" }, ico("back"), "My cards"), el("a", { class: "fld me", href: "#me" }, ico("person"), el("b", {}, state.person.name))));
+  inside.firstChild.classList.add("plain"); main.className = ""; main.replaceChildren(inside);
+  const wrong = el("p", { class: "wrong", role: "alert" }); inside.append(wrong);
+  let got; const names = (c) => ({ ...c, printing: id, name: got.card.name });
+  const draw = async () => {
+    try { got = await ask(`card?${new URLSearchParams({ id })}`); } catch (error) { wrong.textContent = error.message; return; }
+    if (mine !== page) return;
+    const c = got.card, mineToo = got.copies.map(names);
+    document.title = `${c.name}, Deckbeard`;
+    const copies = el("section", { class: "box" }), total = el("p", { class: "hint" }), worth = () => { const all = mineToo.reduce((n, x) => n + x.quantity * (x.price ?? 0), 0); total.textContent = `Cardmarket trend, each.${all ? ` All your copies: ${price(all)}.` : ""}`; };
+    worth();
+    copies.append(el("h2", {}, "Your copies"), ...(mineToo.length ? mineToo.map((x) => copyRow(x, c, worth, draw)) : [el("p", { class: "hint" }, "You don't have this version.")]));
+    const foil = c.eur != null && c.eur_foil != null;
+    inside.querySelector(".one")?.remove();
+    inside.append(el("div", { class: "one" }, picture(id, c.name, c.picture), el("div", {}, el("h1", {}, c.name, costOf(c.cost)),
+      el("p", { class: "ty" }, [c.type?.replaceAll(" — ", ", "), c.stats].filter(Boolean).join(" · ")), line(c),
+      c.variant && el("p", { class: "ty" }, c.variant),
+      c.rules && el("div", { class: "ru" }, c.rules.split("\n").filter(Boolean).map((t) => el("p", {}, withSymbols(t)))), c.flavor && el("p", { class: "fl" }, c.flavor.replaceAll("*", "")),
+      el("div", { class: "boxes" }, copies, el("section", { class: "box" }, el("h2", {}, "Price"), bigPrice(c.eur ?? c.eur_foil), foil && el("p", { class: "ty" }, `Foil ${price(c.eur_foil)}`), total, shop(c.market, c.name, "See it on Cardmarket"))))));
+  };
+  await draw();
+}
+/** Some copies of the same kind, where you can say that they are another kind. */
+function copyRow(x, card, worth, again) {
+  const note = el("p", { class: "hint" }), box = el("div", { class: "cop" });
+  const change = el("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-label": `Change ${kind(x)}`, onclick() { const on = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", String(on)); box.querySelector("form")?.remove(); if (on) { box.append(edit()); box.querySelector("select").focus(); } } }, ico("change"), "Change");
+  const edit = () => {
+    const finish = choose(Object.fromEntries(Object.entries(FOIL).filter(([f]) => card.finishes.includes(f) || f === x.finish)), x.finish), condition = choose(CONDITION, x.condition), lang = choose(LANG, x.lang), count = x.quantity > 1 && el("input", { type: "number", min: 1, max: x.quantity, value: x.quantity, required: true });
+    const f = form("Save", [field("Foil", finish), field("Condition", condition), field("Language", lang), count && field(`How many of the ${x.quantity}`, count)], async () => { await ask("change", { id: x.id, quantity: count ? Number(count.value) : x.quantity, finish: finish.value, condition: condition.value, lang: lang.value }); tell("Saved"); await again(); main.querySelector(".cop .btn")?.focus(); });
+    f.lastChild.classList.add("wide"); return f;
+  };
+  box.append(stepper(x, (by, wrong) => { note.textContent = wrong ?? (x.quantity ? "" : "Out of your collection. Press plus to put it back."); change.hidden = !x.quantity; worth(); }), el("b", {}, `${CONDITION[x.condition]}, ${FOIL[x.finish].toLowerCase()}`), el("span", { class: "quiet" }, LANG[x.lang]), change, note);
+  return box;
 }
 
 // Add cards. What you choose stays chosen, because people add many cards of the same kind in a row.
 const usual = { condition: "NM", lang: "en" };
 const added = [];
 async function addPage(mine) {
-  const info = el("p", { class: "quiet" }), wrong = el("p", { class: "wrong", role: "alert" });
+  const info = el("p"), wrong = el("p", { class: "wrong", role: "alert" });
   const name = el("input", { role: "combobox", "aria-expanded": "false", "aria-controls": "names", "aria-autocomplete": "list", autocomplete: "off", spellcheck: false, maxLength: 100 });
-  const list = el("ul", { id: "names", role: "listbox", "aria-label": "Cards", hidden: true }), find = el("input", { placeholder: "Such as CMM or 410", maxLength: 40, autocomplete: "off", spellcheck: false });
-  const versions = el("fieldset"), hold = el("aside", { class: "hold", "aria-label": "The card you picked" }), just = el("div", { class: "just" });
-  const nameField = field("Card name", name); nameField.className = "names"; nameField.append(list);
-  main.replaceChildren(el("div", { class: "add" }, el("section", {}, el("h1", {}, "Add cards"), el("div", { class: "find" }, nameField, field("Set or number on the card", find)), info, wrong, versions, just), hold));
+  const list = el("ul", { id: "names", role: "listbox", "aria-label": "Cards", hidden: true }), find = el("input", { placeholder: "CMM or 410", maxLength: 40, autocomplete: "off", spellcheck: false });
+  const { pan: hold, fill } = panel("The card you picked", "hold"), box = el("div", { class: "scrolls" }), title = el("h2"), just = el("section", { class: "just", hidden: true });
+  const [toggle, view] = viewSwitch("versions", () => draw()), over = el("div", { class: "over", hidden: true }, title, toggle);
+  const nameField = field("Card name", name); nameField.className = "names"; nameField.append(ico("search"), list);
+  main.className = "haspan adding"; main.replaceChildren(el("div", { class: "left adds" }, topOf("Add cards", info), el("div", { class: "two" }, nameField, field("Set or number", find)), wrong, over, el("div", { class: "view" }, box), just), hold);
+  const nothing = () => fill(el("div", { class: "nothing" }, "The card you pick shows up here."));
+  nothing();
   const ready = state.cards.state === "ready";
   info.textContent = ready ? "Type the name of a card. Then pick the version you have." : state.cards.state === "failed" ? "The list of all Magic cards couldn't be downloaded. Deckbeard tries again in ten minutes." : "Deckbeard is downloading the list of all Magic cards. That takes a minute or two the first time.";
   name.disabled = find.disabled = !ready;
   if (!ready) { setTimeout(async () => { if (mine !== page) return; try { state.cards = (await ask("state")).cards; } catch {} if (mine === page) addPage(mine); }, 5000); return; }
 
-  let hits = [], at = -1, call = 0, all = [], most = 10, card = null, pick = null, wait, behind = false, eager = false;
+  let hits = [], at = -1, call = 0, all = [], fits = [], card = null, pick = null, wait, behind = false, eager = false;
   const close = () => { list.hidden = true; name.setAttribute("aria-expanded", "false"); name.removeAttribute("aria-activedescendant"); at = -1; };
   const mark = (i) => { at = i; [...list.children].forEach((li, n) => { li.setAttribute("aria-selected", String(n === i)); if (n === i) { name.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); } }); };
   const oops = (error) => { wrong.textContent = error.message; };
-  const clear = (text) => { all = []; pick = null; versions.replaceChildren(); hold.replaceChildren(); info.textContent = text; }; // so nobody adds the card from before
+  const clear = (text) => { all = []; fits = []; pick = null; over.hidden = true; box.replaceChildren(); nothing(); info.textContent = text; }; // so nobody adds the card from before
   // Someone who types fast presses Enter before the list is there. Then the list on the screen is still the old one,
   // so wait for the new one and take its first card.
   name.addEventListener("input", () => { clearTimeout(wait); behind = true; eager = false; clear("Choose your card from the list."); const now = ++call; wait = setTimeout(async () => {
@@ -247,89 +535,112 @@ async function addPage(mine) {
   name.addEventListener("focus", () => name.select());
 
   async function take(h) {
-    const now = ++call; clearTimeout(wait); close(); card = h; name.value = h.name; find.value = ""; most = 10; behind = eager = false;
+    const now = ++call; clearTimeout(wait); close(); card = h; name.value = h.name; find.value = ""; behind = eager = false;
     clear(`Looking up ${h.name}.`);
-    try { const got = await ask(`versions?${new URLSearchParams({ card: h.card })}`); if (now !== call || mine !== page) return; all = got; wrong.textContent = ""; draw(); if (all.length > 1) find.focus(); else hold.querySelector(".btn")?.focus(); } catch (error) { oops(error); }
+    try { const got = await ask(`versions?${new URLSearchParams({ card: h.card })}`); if (now !== call || mine !== page) return; all = got; wrong.textContent = ""; draw(); if (all.length > 1) find.focus(); else hold.querySelector(".btn.p")?.focus(); } catch (error) { oops(error); }
   }
-  find.addEventListener("input", () => { most = 10; if (all.length) draw(); });
-  find.addEventListener("keydown", (e) => { if (e.key === "Enter" && pick) { e.preventDefault(); hold.querySelector(".btn").focus(); } });
+  find.addEventListener("input", () => { if (all.length) draw(); });
+  find.addEventListener("keydown", (e) => { if (e.key === "Enter" && pick) { e.preventDefault(); hold.querySelector(".btn.p").focus(); } });
   function draw() {
     const words = find.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const score = (v) => words.every((w) => v.setcode === w || v.number.toLowerCase() === w.replace(/^0+(?=\d)/, "")) ? 2 : words.every((w) => v.setcode.startsWith(w) || v.number.toLowerCase() === w.replace(/^0+(?=\d)/, "") || v.setname.toLowerCase().includes(w)) ? 1 : 0;
-    const fits = words.length ? all.map((v) => [score(v), v]).filter(([s]) => s).sort((a, b) => b[0] - a[0]).map(([, v]) => v) : all;
-    info.textContent = !words.length ? `There ${all.length === 1 ? "is 1 version" : `are ${all.length} versions`} of ${card.name}. Newer cards have the set and number at the bottom left.` : fits.length ? `${many(fits.length, "version fits", "versions fit")}.` : "No version fits that. Try only the number, or only the set.";
+    fits = words.length ? all.map((v) => [score(v), v]).filter(([s]) => s).sort((a, b) => b[0] - a[0]).map(([, v]) => v) : all;
+    info.textContent = !words.length ? `There ${all.length === 1 ? "is 1 version" : `are ${all.length} versions`}, newest first.${small.matches ? "" : " Newer cards have the set and number at the bottom left."}` : fits.length ? `${many(fits.length, "version fits", "versions fit")}.` : "No version fits that. Try only the number, or only the set.";
     if (!fits.includes(pick)) pick = fits[0] ?? null;
-    versions.replaceChildren(el("legend", { class: "hide" }, `Versions of ${card.name}`), el("div", { class: "versions" }, fits.slice(0, most).map((v) => el("div", { class: "version" }, el("input", { type: "radio", name: "version", checked: v === pick, "aria-label": `${v.setname}, ${place(v)}, ${v.released.slice(0, 4)}, ${price(v.eur ?? v.eur_foil)}`, onchange() { pick = v; holding(); } }), picture(v.id, v.name, true), el("h3", {}, v.setname), el("p", {}, `${place(v)}, ${v.released.slice(0, 4)}`), el("p", {}, price(v.eur ?? v.eur_foil))))),
-      fits.length > most && el("button", { class: "btn plain more", type: "button", onclick() { most += 20; draw(); } }, "Show more versions") || "");
-    holding();
+    title.textContent = `Versions of ${card.name}`; over.hidden = false;
+    const list = view() === "list";
+    box.replaceChildren(el("ul", { class: `vs ${list ? "lines" : "grid"}`, role: "listbox", "aria-label": `Versions of ${card.name}` }, fits.map((v, i) => { const cost = price(v.eur ?? v.eur_foil), what = v.variant || "Normal";
+      return el("li", { class: "cd", role: "option", "data-i": i, tabIndex: -1, "aria-selected": "false", "aria-label": `${v.setname}, ${place(v)}, ${what}, ${RARITY[v.rarity] ?? v.rarity}, ${v.released.slice(0, 4)}, ${cost}` }, picture(v.id, v.name, v.picture),
+        state.person.sets === "name" && !list // a long name needs the whole line
+          ? [el("p", { class: "a" }, setOf(v)), el("p", { class: "b" }, el("span", {}, `${v.number} · ${what}`), el("b", {}, cost))]
+          : [el("p", { class: "a" }, setOf(v), el("b", {}, cost)), el("p", { class: "b" }, el("span", {}, `${v.number} · ${what}`), el("span", {}, v.released.slice(0, 4)))]); })));
+    box.scrollTop = 0; picks.forget(); if (pick) picks.go(fits.indexOf(pick), false); else nothing();
   }
+  const picks = pickable(box, { count: () => fits.length, pick(i) { pick = fits[i]; holding(); }, open: () => hold.querySelector(".btn.p").focus() });
   function holding() {
-    if (!pick) return hold.replaceChildren();
-    const v = pick, count = el("input", { type: "number", min: 1, max: 999, value: 1, required: true, inputMode: "numeric", id: `f${++ids}` });
+    const v = pick, count = el("input", { type: "number", min: 1, max: 999, value: 1, required: true, inputMode: "numeric" });
     const bump = (n) => () => { count.value = Math.min(999, Math.max(1, (Number(count.value) || 1) + n)); };
-    const cost = el("p", { class: "quiet" }), priced = () => { const eur = finish.value === "nonfoil" ? v.eur : finish.value === "foil" ? v.eur_foil : null; cost.textContent = eur == null ? "No price on Cardmarket right now" : `${price(eur)} on Cardmarket`; };
+    const cost = el("span"), priced = () => { const eur = finish.value === "nonfoil" ? v.eur : finish.value === "foil" ? v.eur_foil : null; cost.textContent = eur == null ? " · No price" : ` · ${price(eur)} each`; };
     const finish = choose(Object.fromEntries(Object.entries(FOIL).filter(([f]) => v.finishes.includes(f))), "nonfoil", priced), condition = choose(CONDITION, usual.condition), lang = choose(LANG, usual.lang);
     priced();
-    hold.replaceChildren(picture(v.id, v.name, true), el("div", {}, el("h2", {}, v.setname), el("p", { class: "quiet" }, `${v.name}, ${place(v)}`)),
-      form("Add to my cards", [el("div", { class: "two" }, el("div", {}, el("label", { htmlFor: count.id }, "How many"), el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, "−"), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, "+"))), field("Foil", finish), field("Condition", condition), field("Language", lang))], async () => {
+    const row = (label, input, more, kind = "") => { input.id = `f${++ids}`; return el("div", { class: `row ${kind}` }, el("label", { htmlFor: input.id }, label), more ?? input); };
+    const about = line(v); about.append(cost);
+    const link = shop(v.market, v.name, "See it on Cardmarket"); if (link) link.classList.replace("btn", "link");
+    fill(picture(v.id, v.name, v.picture), el("h2", {}, el("span", {}, v.name), costOf(v.cost)), about,
+      form("Add to my cards", [el("div", { class: "rows" }, row("Foil", finish), row("Condition", condition), row("Language", lang), row("How many", count, el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, ico("minus")), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, ico("plus"))), "many"))], async () => {
         usual.condition = condition.value; usual.lang = lang.value;
         const got = await ask("cards", { printing: v.id, finish: finish.value, condition: condition.value, lang: lang.value, quantity: Number(count.value) });
-        added.unshift(got); added.length = Math.min(added.length, 10); count.value = 1;
+        added.unshift({ ...v, ...got, printing: v.id }); added.length = Math.min(added.length, 10); count.value = 1;
         tell(`Added ${got.added} ${got.name}`); justAdded(); name.focus();
-      }), cost, shop(v.market, v.name));
+      }, "plus"), link);
   }
   function justAdded() {
-    just.replaceChildren(...(added.length ? [el("h2", {}, "Just added"), el("ul", {}, added.map((a) => el("li", {}, el("b", {}, a.added), `${a.name}, ${place(a)}`, el("button", { class: "link", type: "button", "aria-label": `Undo ${a.added} ${a.name}`, async onclick() {
+    just.hidden = !added.length;
+    just.replaceChildren(...(added.length ? [el("h2", {}, "Just added"), el("ul", {}, added.slice(0, 4).map((a) => el("li", {}, picture(a.printing, "", a.picture), el("div", {}, el("b", {}, a.name), `${many(a.added, "copy", "copies")} · ${place(a)}`), el("button", { class: "link", type: "button", "aria-label": `Undo ${a.added} ${a.name}`, async onclick() {
       this.disabled = true;
       try { await ask("take", { id: a.id, quantity: a.added }); added.splice(added.indexOf(a), 1); tell(`${a.name} taken out again`); justAdded(); name.focus(); } catch (error) { oops(error); this.disabled = false; } } }, "Undo"))))] : []));
   }
   justAdded(); name.focus();
 }
 
-// Your name: password, friends, space
+// Settings: the look, prices, password, friends, space
 async function mePage(mine) {
-  const me = state.person, box = el("div", { class: "narrow" }, el("h1", {}, me.name));
-  main.replaceChildren(box);
-  const old = password("current-password"), fresh = password("new-password");
-  const mineForm = form("Change my password", [field("Old password", old), field("New password", fresh, "At least 10 characters. Your other devices have to log in again.")], async () => { await ask("password", { id: me.id, old: old.value, password: fresh.value }); mineForm.reset(); tell("Your password is changed"); done.textContent = "Your password is changed."; });
-  const done = el("p", { class: "said" });
-  box.append(el("section", {}, el("h2", {}, "Password"), mineForm, done));
+  const me = state.person, box = el("div", { class: "sets" }), { pan, fill } = panel("How the big card looks"), left = el("div", { class: "left scrolls" }, topOf("Settings", el("p", {}, "Saved as soon as you change something.")), box);
+  main.className = "settings"; main.replaceChildren(left);
+  const swatches = el("fieldset", {}, el("legend", { class: "hide" }, "Color behind the big card")), some = (c) => { const sw = el("div", { class: "sw" }, colorChoices((input, id, text) => el("label", {}, input, el("span", { class: `ch t-${id}` }, c && picture(c.printing, "", c.picture)), text))); swatches.querySelector(".sw")?.remove(); swatches.append(sw); };
+  some(look.card);
+  const saved = (path, select, name) => async () => { try { me[name] = (await ask(path, { [path]: select().value }))[path]; tell("Saved"); } catch (error) { select().value = me[name]; tell(error.message); } };
+  const sets = choose({ code: "Short code, such as M19", name: "Full name, such as Core Set 2019" }, me.sets, saved("sets", () => sets, "sets"));
+  const places = choose({ side: "On the right", row: "In a wide strip under its row" }, me.show, saved("show", () => places, "show"));
+  const views = choose({ pictures: "Pictures", list: "List" }, kept("view", "pictures"), () => { keep("view", views.value); tell("Saved"); });
+  box.append(el("section", { class: "box wide" }, el("h2", {}, "Look"), el("div", {}, el("b", {}, "Color behind the big card"), el("p", { class: "hint" }, "You can also change it with the small palette in the corner of the big card."), swatches), field("Show the picked card", places, "On a phone it always comes up from the bottom."), field("Show sets as", sets, "Hold the mouse over a short code to see the full name.")));
+  const old = password("current-password"), fresh = password("new-password"), done = el("p", { class: "said" });
+  const mineForm = form("Use this password", [field("Old password", old), field("New password", fresh, "At least 10 characters. Your other devices have to log in again.")], async () => { done.textContent = ""; await ask("password", { id: me.id, old: old.value, password: fresh.value }); mineForm.reset(); tell("Your password is changed"); done.textContent = "Your password is changed."; });
   const names = new Intl.DisplayNames("en", { type: "currency" });
-  const money = choose(Object.fromEntries(Object.keys({ DKK: 1, ...state.rate }).sort().map((c) => [c, `${names.of(c)} (${c})`])), me.currency, async () => {
-    try { me.currency = (await ask("currency", { currency: money.value })).currency; tell("Saved"); } catch (error) { money.value = me.currency; tell(error.message); } });
-  box.append(el("section", {}, el("h2", {}, "Prices"), field("Show prices in", money, "Prices come from Cardmarket in euros, and are changed with today's rate.")));
-  if (me.owner) {
+  const money = choose(Object.fromEntries(Object.keys({ DKK: 1, ...state.rate }).sort().map((c) => [c, `${names.of(c)} (${c})`])), me.currency, saved("currency", () => money, "currency"));
+  box.append(el("section", { class: "box" }, el("h2", {}, "Prices"), field("Show prices in", money, "Prices come from Cardmarket in euros, and are changed with today's rate."), field("My cards open as", views, "This device remembers it.")), el("section", { class: "box" }, el("h2", {}, "Change my password"), mineForm, done));
+  const about = el("section", { class: "box wide" }, el("h2", {}, "Deckbeard"), foot, el("div", {}, el("button", { class: "btn", type: "button", async onclick() { try { await ask("logout", {}); } catch {} state.person = null; added.length = 0; Object.assign(look, { q: "", part: null, card: null, open: false, count: 0, top: 0 }); location.hash = "#cards"; show(); } }, "Log out")));
+  if (!me.owner) box.append(about);
+  else {
     const people = el("ul"), name = nameBox(), pass = password("new-password"); name.autocomplete = "off";
-    const fill = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "row" }, p.name, el("span", { class: "quiet" }, p.owner ? "Owner" : "Friend"))));
-    const friend = form("Add a friend", [field("Their name", name), field("Their first password", pass, "At least 10 characters. They can change it after they log in.")], async () => { await ask("people", { name: name.value, password: pass.value }); tell(`${name.value} can log in now`); friend.reset(); await fill(); });
-    const space = el("section", {}, el("h2", {}, "Space on the fast drive"));
-    box.append(el("section", {}, el("h2", {}, "People"), el("p", { class: "quiet" }, "Everyone has their own cards. Nobody can see or change yours."), people, friend), space);
+    const fillPeople = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "row" }, el("b", {}, p.name), el("span", { class: "quiet" }, p.owner ? "Owner" : "Friend"))));
+    const friend = form("Add a friend", [field("Their name", name), field("Their first password", pass, "At least 10 characters. They can change it after they log in.")], async () => { await ask("people", { name: name.value, password: pass.value }); tell(`${name.value} can log in now`); friend.reset(); await fillPeople(); });
+    const space = el("section", { class: "box" }, el("h2", {}, "Space on the fast drive"));
+    box.append(el("section", { class: "box" }, el("h2", {}, "People"), el("p", { class: "hint" }, "Everyone has their own cards. Nobody can see or change yours."), people, friend), space, about);
     try {
-      await fill();
+      await fillPeople();
       const s = await ask("space"), gb = (b) => `${(b / 1073741824).toLocaleString("da-DK", { maximumFractionDigits: 2 })} GB`;
       if (mine !== page) return;
       space.append(el("p", {}, `${gb(s.all)} of at most ${gb(s.limit)} used`), el("div", { class: "bar" }, el("progress", { max: s.limit, value: s.all, "aria-label": "Space used" })),
-        el("ul", {}, [["List of all Magic cards", s.list], [`Card pictures (${round.format(s.count)})`, s.pictures], ["Backups", s.backups], ["The rest", s.rest]].map(([t, b]) => el("li", { class: "row" }, t, el("span", {}, gb(b))))), el("p", { class: "quiet" }, "Your own cards aren't in here. They are in your collection folder."));
+        el("ul", {}, [["List of all Magic cards", s.list], [`Card pictures (${round.format(s.count)})`, s.pictures], ["Backups", s.backups], ["The rest", s.rest]].map(([t, b]) => el("li", { class: "row" }, el("span", {}, t), el("b", {}, gb(b))))), el("p", { class: "hint" }, "Your own cards aren't in here. They are in your collection folder."));
     } catch (error) { box.append(el("p", { class: "wrong", role: "alert" }, error.message)); }
   }
-  box.append(el("section", {}, el("button", { class: "btn plain", type: "button", async onclick() { try { await ask("logout", {}); } catch {} state.person = null; added.length = 0; Object.assign(look, { q: "", part: null, own: false }); location.hash = "#cards"; show(); } }, "Log out")));
+  // One of your cards on the right, so you see the color straight away.
+  if (!look.card) try { look.card = (await ask("cards")).rows[0] ?? null; } catch {}
+  const c = look.card; if (!c || mine !== page) return;
+  some(c); main.append(pan); main.classList.add("haspan");
+  fill(picture(c.printing, c.name, c.picture), el("h2", {}, el("span", {}, c.name), costOf(c.cost)), line(c), el("div", { class: "prc" }, bigPrice(c.price), el("span", {}, "Cardmarket trend, each")), el("div", { class: "row kind" }, el("span", {}, "Kind"), el("b", {}, kind(c))));
 }
 
+let outside = null, back = null;
+addEventListener("pointerdown", (e) => outside?.(e));
+addEventListener("popstate", () => back?.());
 function show() {
-  const mine = ++page, where = location.hash.slice(1), inside = !!state.person && !state.trouble;
+  const mine = ++page, [where, id] = location.hash.slice(1).split("/"), inside = !!state.person && !state.trouble;
+  outside = back = null; document.querySelector(".foot").inert = false; document.querySelector(".rail [data-jump]").replaceChildren();
   for (const e of document.querySelectorAll("[data-in]")) e.hidden = !inside;
-  for (const e of document.querySelectorAll("[data-name]")) e.textContent = state.person?.name ?? "";
-  const now = ["add", "me"].includes(where) ? where : "cards";
-  for (const a of document.querySelectorAll(".head a:not(.brand), .foot a")) a.hash === `#${now}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
-  document.title = `${{ cards: "My cards", add: "Add cards", me: state.person?.name }[inside ? now : ""] ?? "Log in"}, Deckbeard`;
+  const now = ["add", "me", "card"].includes(where) && (where !== "card" || id) ? where : "cards";
+  for (const a of document.querySelectorAll(".rail a:not(.logo), .foot a")) a.hash === `#${now === "card" ? "cards" : now}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  document.title = `${{ cards: "My cards", card: "One card", add: "Add cards", me: "Settings" }[inside ? now : ""] ?? "Log in"}, Deckbeard`;
   if (state.trouble) return troublePage(state.trouble);
   if (state.first) return firstPage();
   if (!state.person) return where === "forgot" ? forgotPage() : loginPage();
-  ({ cards: cardsPage, add: addPage, me: mePage })[now](mine);
+  document.body.className = ""; foot.remove();
+  ({ cards: cardsPage, card: cardPage, add: addPage, me: mePage })[now](mine, id);
 }
-addEventListener("hashchange", () => { if (location.hash === "#main") return; show(); scrollTo(0, 0); if (!main.contains(document.activeElement)) main.focus({ preventScroll: true }); });
+addEventListener("hashchange", () => { if (location.hash === "#main") return; scrollTo(0, 0); show(); if (!main.contains(document.activeElement)) main.focus({ preventScroll: true }); });
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); main.focus(); });
 async function start() {
-  try { state = await ask("state"); show(); } catch (error) { door("Can't reach the server", el("p", {}, error.message), el("button", { class: "btn", onclick: start }, "Try again")); }
+  try { state = await ask("state"); show(); } catch (error) { door("Can't reach the server", el("p", {}, error.message), el("button", { class: "btn p", onclick: start }, "Try again")); }
 }
 start();

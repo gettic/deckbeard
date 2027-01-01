@@ -1,37 +1,27 @@
-:root { color-scheme: dark; }
-* { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body {
-  display: flex;
-  flex-direction: column;
-  background: #0b0b0d;
-  color: #f1eeee;
-  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
-}
-main { flex: 1; display: grid; place-content: center; text-align: center; padding: 24px; }
-h1 { margin: 0; font-size: clamp(32px, 7vw, 56px); font-weight: 600; letter-spacing: -0.02em; }
-h1::after { content: ""; display: block; width: 72px; height: 3px; margin: 16px auto; background: #d3202f; }
-p { margin: 0; color: #b5aeb0; font-size: 18px; }
-footer {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-  min-height: 60px; padding: 12px 20px; border-top: 1px solid #26232a; color: #b5aeb0; font-size: 14px;
-}
-#status { flex: 1; }
-button {
-  padding: 8px 16px; border: 0; border-radius: 6px; background: #b91626; color: #fff;
-  font: inherit; font-weight: 600; cursor: pointer;
-}
-button:hover { background: #d3202f; }
-.quiet { padding: 8px 0; background: none; color: #b5aeb0; font-weight: 400; text-decoration: underline; }
-.quiet:hover { background: none; color: #fff; }
-button:disabled { opacity: 0.6; cursor: default; }
-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-[hidden] { display: none; }
-form { display: grid; gap: 10px; width: min(460px, 88vw); margin-top: 12px; text-align: left; }
-label { font-size: 18px; }
-input { height: 48px; padding: 0 14px; border: 1.5px solid #8d8587; border-radius: 6px; background: #000; color: inherit; font: inherit; font-size: 18px; }
-input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-form p { font-size: 16px; }
-#problem { padding: 10px 14px; border-left: 4px solid #ff6a3d; background: #241013; color: #f1eeee; }
+/* The same look as the website in server/site */
+:root { color-scheme: dark; --bg: #0a0807; --box: #15100f; --well: #0c0908; --edge: #43342f; --text: #f0e6d6; --dim: #b3a594; --red: #e4573b; --ink: #141010; }
+@font-face { font-family: Grenze; font-weight: 500 700; src: url(fonts/grenze.woff2); }
+@font-face { font-family: Commissioner; font-weight: 400 700; src: url(fonts/commissioner.woff2); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; background: var(--bg) url(library.jpg) center / cover; color: var(--text); font: 16px/1.45 Commissioner, "Segoe UI", sans-serif; }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 440px); place-content: center; align-items: center; gap: 24px; min-height: 0; padding: 20px 28px; overflow: auto; }
+main > img { display: block; width: 100%; height: auto; }
+.box { padding: 30px 32px; border: 1px solid var(--edge); border-radius: 4px; background: var(--box); }
+h1 { font: 600 50px/1 Grenze, Georgia, serif; }
+form { display: grid; gap: 10px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--edge); }
+label { font-weight: 600; }
+input { height: 50px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: var(--well); color: inherit; font: inherit; font-size: 17px; }
+form p { color: var(--dim); font-size: 14.5px; }
+#problem { padding: 12px 16px; border-left: 3px solid var(--red); background: #1e1614; color: var(--text); }
 #problem:empty { display: none; }
-form button { min-height: 48px; font-size: 18px; }
+button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--text); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: #fff; }
+form button { min-height: 50px; margin-top: 8px; font-size: 17px; }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 10px 24px; border-top: 1px solid var(--edge); background: #0d0a09e6; color: var(--dim); font-size: 14.5px; }
+#status { flex: 1; min-width: 180px; }
+.quiet, .quiet:hover { padding: 0; background: none; color: var(--text); font-weight: 400; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
+[hidden] { display: none; }
+@media (max-width: 759px) { main { grid-template-columns: minmax(0, 440px); } main > img { display: none; } }

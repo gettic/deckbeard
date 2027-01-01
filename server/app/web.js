@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { Refused } from "./logins.js";
 
-const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", woff2: "font/woff2", svg: "image/svg+xml", exe: "application/octet-stream", webmanifest: "application/manifest+json" };
+const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", svg: "image/svg+xml", exe: "application/octet-stream", webmanifest: "application/manifest+json" };
 const SAFE = {
   "Content-Security-Policy": "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Cross-Origin-Opener-Policy": "same-origin",
@@ -15,7 +15,8 @@ const SAFE = {
 const CONDITIONS = ["MT", "NM", "EX", "GD", "LP", "PL", "PO"];
 const LANGS = ["en", "de", "fr", "it", "es", "pt", "ja", "ko", "ru", "zhs", "zht"];
 const PAGE = 200;
-const PANELS = ["grey", "ember"]; // the color behind the big card
+const PANELS = ["grey", "ember", "night", "forest", "dusk", "black"]; // the color behind the big card
+const KIND = "o.id, o.printing, o.finish, o.condition, o.lang, o.quantity";
 const PRICE = "CASE o.finish WHEN 'nonfoil' THEN p.eur WHEN 'foil' THEN p.eur_foil END";
 const whole = (v, low, high, what) => { const n = Number(v); if (!Number.isInteger(n) || n < low || n > high) throw new Refused(400, `${what} has to be a whole number from ${low} to ${high}.`); return n; };
 const oneOf = (v, list, what) => { if (!list.includes(v)) throw new Refused(400, `Choose the ${what} again.`); return v; };
@@ -57,7 +58,7 @@ export function makeWeb(app, { site, version }) {
     "GET space": async ({ person }) => { onlyOwner(person); return app.space.used(); },
     "GET names": async ({ query }) => app.names.search(String(query.get("q") ?? "").slice(0, 100)),
     "GET versions": async ({ query }) => {
-      const rows = await app.store.all("SELECT id, name, setcode, setname, number, released, finishes, rarity, eur, eur_foil, market FROM printings WHERE card = ? ORDER BY released DESC, setcode, number", String(query.get("card") ?? ""));
+      const rows = await app.store.all("SELECT id, name, setcode, setname, number, released, finishes, rarity, cost, variant, eur, eur_foil, market, picture IS NOT NULL picture FROM printings WHERE card = ? ORDER BY released DESC, setcode, CAST(number AS INTEGER), number", String(query.get("card") ?? ""));
       return rows.map((r) => ({ ...r, finishes: r.finishes.split(",") }));
     },
     "GET cards": async ({ person, query }) => {
@@ -69,7 +70,7 @@ export function makeWeb(app, { site, version }) {
         FROM owned o LEFT JOIN printings p ON p.id = o.printing LEFT JOIN names n ON n.card = p.card WHERE o.person = ? AND o.name LIKE ? ESCAPE '\\')`;
       const values = [person.id, `%${find}%`], group = order.group ?? "''";
       const one = order.group && query.has("group") ? [String(query.get("group")).slice(0, 40)] : [];
-      const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, type, rarity, cost, market, picture, price, ${group} part FROM mine
+      const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, type, rarity, cost, market, picture, price, ${group} part, ${order.letter ?? "NULL"} letter FROM mine
         ${one.length ? `WHERE ${group} = ?` : ""} ORDER BY ${order.sql} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
       const all = await app.store.get(`${mine} SELECT coalesce(sum(quantity), 0) cards, coalesce(sum(quantity * price), 0) worth, coalesce(sum(CASE WHEN price IS NULL THEN quantity END), 0) noprice FROM mine`, ...values);
       // The headings, in the same order as the cards.
@@ -77,6 +78,32 @@ export function makeWeb(app, { site, version }) {
         SELECT part, ${order.title} title, sum(quantity) cards FROM sorted GROUP BY part ORDER BY min(place)`, ...values) : [];
       const letters = one.length && order.letter ? (await app.store.all(`${mine} SELECT DISTINCT ${order.letter} letter FROM mine WHERE ${group} = ? ORDER BY 1`, ...values, ...one)).map((r) => r.letter) : [];
       return { rows, all, parts, letters, more: rows.length === PAGE };
+    },
+    /** One version of a card, with everything you have of it. */
+    "GET card": async ({ person, query }) => {
+      const id = String(query.get("id") ?? "");
+      const copies = await app.store.all(`SELECT ${KIND}, o.name, o.setcode, o.number, ${PRICE} price FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.person = ? AND o.printing = ? ORDER BY o.id`, person.id, id);
+      const card = await app.store.get("SELECT id, name, setcode, setname, number, released, finishes, rarity, type, cost, rules, flavor, stats, variant, eur, eur_foil, market, picture IS NOT NULL picture FROM printings WHERE id = ?", id);
+      if (!card && !copies.length) throw new Refused(404, "That card isn't in the list any more. Search for it again.");
+      const { name, setcode, number } = copies[0] ?? {};
+      return { card: card ? { ...card, finishes: card.finishes.split(",") } : { id, name, setcode, number, finishes: [], missing: true }, copies: copies.map(({ name: _, setcode: __, number: ___, ...c }) => c) };
+    },
+    /** Says that some copies are another kind, such as foil or played. They join the copies that are already that kind. */
+    "POST change": async ({ person, body }) => {
+      const quantity = whole(body.quantity, 1, 1e6, "How many"), id = Number(body.id);
+      const got = await app.store.together(async (db) => {
+        const row = await db.get("SELECT o.*, p.finishes FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.id = ? AND o.person = ?", id, person.id);
+        if (!row) throw new Refused(404, "That card isn't in your collection any more.");
+        const finish = oneOf(body.finish, row.finishes?.split(",") ?? [row.finish], "foil"), condition = oneOf(body.condition, CONDITIONS, "condition"), lang = oneOf(body.lang, LANGS, "language");
+        if (row.finish === finish && row.condition === condition && row.lang === lang) return { id, quantity: row.quantity };
+        const moved = Math.min(quantity, row.quantity);
+        if (moved === row.quantity) await db.run("DELETE FROM owned WHERE id = ?", id);
+        else await db.run("UPDATE owned SET quantity = quantity - ? WHERE id = ?", moved, id);
+        return db.get(`INSERT INTO owned (person, printing, finish, condition, lang, quantity, name, setcode, number, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT DO UPDATE SET quantity = quantity + excluded.quantity RETURNING id, quantity`, person.id, row.printing, finish, condition, lang, moved, row.name, row.setcode, row.number, row.added);
+      });
+      app.changed();
+      return got;
     },
     "POST order": async ({ person, body }) => {
       const { text } = readOrder(String(body.order));
@@ -96,6 +123,15 @@ export function makeWeb(app, { site, version }) {
     "POST panel": async ({ person, body }) => {
       await app.store.run("UPDATE people SET panel = ? WHERE id = ?", oneOf(body.panel, PANELS, "color"), person.id);
       return { panel: body.panel };
+    },
+    /** Sets as a short code, or with their full name. */
+    "POST sets": async ({ person, body }) => {
+      await app.store.run("UPDATE people SET sets = ? WHERE id = ?", oneOf(body.sets, ["code", "name"], "way to show sets"), person.id);
+      return { sets: body.sets };
+    },
+    "POST show": async ({ person, body }) => {
+      await app.store.run("UPDATE people SET show = ? WHERE id = ?", oneOf(body.show, ["side", "row"], "place for the card"), person.id);
+      return { show: body.show };
     },
     /** One or more extra copies of a card you already have. */
     "POST more": async ({ person, body }) => {
@@ -165,6 +201,13 @@ export function makeWeb(app, { site, version }) {
         const path = await app.space.picture(picture[1], row.picture);
         res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=604800", "Content-Length": statSync(path).size });
         return createReadStream(path).on("error", () => res.destroy()).pipe(res);
+      }
+      const symbol = url.pathname.match(/^\/api\/(?:symbol\/([0-9A-Z]{1,12})|set\/([0-9a-z]{1,10}))$/);
+      if (symbol && req.method === "GET") {
+        const drawing = await (symbol[1] ? app.space.symbol(symbol[1]) : app.space.setSymbol(symbol[2]));
+        // Someone else's drawing: it may only be looked at, never run anything.
+        res.writeHead(200, { "Content-Type": "image/svg+xml", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox", "Cache-Control": "private, max-age=2592000", "Content-Length": drawing.length });
+        return res.end(drawing);
       }
       if (!work) throw new Refused(404, "There is nothing here.");
       const set = [];

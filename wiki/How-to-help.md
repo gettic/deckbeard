@@ -11,12 +11,12 @@ It takes about 15 minutes. Stop whenever you like. Half a test helps too.
 
 ## 1. Add 20 cards
 
-Did someone give you an address, a name and a password? Open the address on your PC or your phone, and log in. You can change your password by clicking your name.
+Did someone give you an address, a name and a password? Open the address on your PC or your phone, and log in. You can change your password in **Settings**.
 
 Click **Add cards**, and add your 20 cards. Old cards, foils and cards from strange sets are the most useful ones.
 
 - Did you get the right version of each card? Which one was hard to find?
-- Is the total at **My cards** right?
+- Is the total at the top of **My cards** right?
 - Log in on your phone too. Is anything cut off, too small, or hard to read?
 
 Please don't share that address with others. It's someone's own server. And it's still early, so don't throw away any other list of your cards yet.

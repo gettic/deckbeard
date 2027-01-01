@@ -6,10 +6,10 @@ const one = (n, name, more = {}) => ({
   image_uris: { normal: `${process.env.PICTURES ?? "https://example.invalid"}/${n}.jpg` }, purchase_uris: { cardmarket: "https://www.cardmarket.com/x" }, ...more,
 });
 export const sample = [
-  one(1, "Sol Ring"), one(2, "Sol Ring", { of: 1, set: "c21", set_name: "Commander 2021", collector_number: "263", released_at: "2021-04-23", finishes: ["nonfoil"] }),
+  one(1, "Sol Ring"), one(2, "Sol Ring", { of: 1, set: "c21", set_name: "Commander 2021", collector_number: "263", released_at: "2021-04-23", border_color: "borderless", promo: true, finishes: ["nonfoil"] }),
   one(3, "Sol Ring", { of: 1, set: "ltc", set_name: "Tales of Middle-earth Commander", collector_number: "284", prices: {} }),
   one(4, "Sol Ring // Sol Ring", { of: 1, layout: "art_series" }),
-  one(5, "Jötun Grunt", { type_line: "Creature — Giant Soldier", cmc: 2, mana_cost: "{1}{W}", colors: ["W"] }),
+  one(5, "Jötun Grunt", { oracle_text: "Cumulative upkeep—Put two cards.", flavor_text: "Big.", power: "4", toughness: "4", type_line: "Creature — Giant Soldier", cmc: 2, mana_cost: "{1}{W}", colors: ["W"] }),
   one(6, "Command Tower", { type_line: "Land", cmc: 0 }),
   one(7, "Ajani, Nacatl Pariah // Ajani, Nacatl Avenger", { layout: "transform", colors: undefined, image_uris: undefined, type_line: "Legendary Creature — Cat Warrior // Legendary Planeswalker — Ajani",
     card_faces: [{ colors: ["W"], image_uris: { normal: `${process.env.PICTURES ?? "https://example.invalid"}/7.jpg` } }, { colors: ["R", "W"] }] }),

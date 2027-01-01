@@ -1,5 +1,5 @@
 // Keeps the settings folder under its limit (5 GB), and looks after the card pictures in it.
-import { createWriteStream, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, utimesSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { statfs } from "node:fs/promises";
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
@@ -14,7 +14,7 @@ function sizeOf(path) {
   } catch { return 0; }
 }
 
-export function makeSpace(config, { limit = 5120 * MB, reserve = 700 * MB, most = 3072 * MB, headers = {} } = {}) {
+export function makeSpace(config, { limit = 5120 * MB, reserve = 700 * MB, most = 3072 * MB, headers = {}, symbols = "https://svgs.scryfall.io/card-symbols", sets = "https://api.scryfall.com/sets" } = {}) {
   const folder = join(config, "pictures");
   rmSync(join(folder, "new"), { recursive: true, force: true });
   mkdirSync(join(folder, "new"), { recursive: true });
@@ -48,8 +48,47 @@ export function makeSpace(config, { limit = 5120 * MB, reserve = 700 * MB, most 
     } finally { rmSync(part, { force: true }); const next = line.shift(); if (next) next(); else busy--; }
   }
 
+  // The mana symbols are small drawings (SVG). There are about a hundred, so they stay in memory too.
+  const drawings = new Map(), sheet = join(config, "symbols");
+  async function fetchDrawing(file, url) {
+    const path = join(sheet, `${file}.svg`);
+    if (existsSync(path)) return readFileSync(path);
+    const answer = await fetch(typeof url === "string" ? url : await url(), { headers, signal: AbortSignal.timeout(20000) });
+    const text = answer.ok && /^image\/svg\+xml/.test(answer.headers.get("content-type")) ? await answer.text() : "";
+    if (!/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/.test(text) || text.length > 200000) throw new Error(`No picture (${answer.status})`);
+    mkdirSync(sheet, { recursive: true });
+    writeFileSync(`${path}.new`, text); renameSync(`${path}.new`, path);
+    return Buffer.from(text);
+  }
+
+  function drawing(file, url) {
+    if (!drawings.has(file)) { const found = fetchDrawing(file, url); drawings.set(file, found); found.catch(() => setTimeout(() => drawings.delete(file), 60000).unref()); }
+    return drawings.get(file);
+  }
+  // Scryfall has one list that says which symbol belongs to which set. New sets come, so an unknown set asks again, but not all the time.
+  let icons = null, asked = 0;
+  async function iconOf(code) {
+    icons ??= readSets();
+    if (!(await icons)[code] && Date.now() - asked > 36e5) { asked = Date.now(); icons = fetchSets(); icons.catch(() => { icons = null; }); }
+    const url = (await icons)[code];
+    if (!url || ![new URL(sets).host, "svgs.scryfall.io"].includes(new URL(url).host)) throw new Error("No picture of that set");
+    return url;
+  }
+  const readSets = async () => { try { return JSON.parse(readFileSync(join(sheet, "sets.json"), "utf8")); } catch { return {}; } };
+  async function fetchSets() {
+    const answer = await fetch(sets, { headers, signal: AbortSignal.timeout(20000) });
+    if (!answer.ok) throw new Error(`No picture (${answer.status})`);
+    const all = Object.fromEntries((await answer.json()).data.map((s) => [s.code, s.icon_svg_uri]));
+    mkdirSync(sheet, { recursive: true }); writeFileSync(join(sheet, "sets.json"), JSON.stringify(all));
+    return all;
+  }
+
   return {
     tidy,
+    /** A mana symbol, such as R or WU. */
+    symbol: (code) => drawing(code, `${symbols}/${code}.svg`),
+    /** The symbol of a set, such as m19. Several sets can share one. */
+    setSymbol: (code) => drawing(`set-${code}`, () => iconOf(code)),
     async picture(id, url) {
       const have = pictures.get(id);
       if (have && existsSync(place(id))) {

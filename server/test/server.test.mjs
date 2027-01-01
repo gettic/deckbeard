@@ -20,7 +20,7 @@ let child, log, url;
 async function start() {
   log = "";
   child = spawn(process.execPath, ["--no-warnings", fileURLToPath(new URL("../app/main.js", import.meta.url))], {
-    env: { ...process.env, DATA: data, CONFIG: config, PORT: "0", SCRYFALL: base, RATES: `${base}/rates`, DOOR: door, LEAST_CARDS: "5", LIST_MB: "1", OFTEN_MS: "300", VERSION: "9.9.9" } });
+    env: { ...process.env, DATA: data, CONFIG: config, PORT: "0", SCRYFALL: base, SYMBOLS: `${base}/symbols`, RATES: `${base}/rates`, DOOR: door, LEAST_CARDS: "5", LIST_MB: "1", OFTEN_MS: "300", VERSION: "9.9.9" } });
   child.stdout.on("data", (d) => { log += d; }); child.stderr.on("data", (d) => { log += d; });
   await until(() => /open on port (\d+)/.test(log));
   url = `http://127.0.0.1:${log.match(/open on port (\d+)/)[1]}`;
@@ -106,6 +106,21 @@ test("search, pick a version, add it, and take it back", async () => {
   assert.equal((await owner.go("more", { id: grunt.id, quantity: 2 })).body.quantity, 3); assert.equal((await owner.go("take", { id: grunt.id, quantity: 2 })).body.quantity, 1);
   assert.equal((await owner.go("more", { id: 99999, quantity: 1 })).status, 404); assert.equal((await owner.go("more", { id: grunt.id, quantity: -1 })).status, 400);
   assert.equal((await owner.go("panel", { panel: "ember" })).status, 200); assert.equal((await owner.go("state")).body.person.panel, "ember"); assert.equal((await owner.go("panel", { panel: "x" })).status, 400);
+  assert.equal((await owner.go("sets", { sets: "name" })).body.sets, "name"); assert.equal((await owner.go("state")).body.person.sets, "name"); assert.equal((await owner.go("sets", { sets: "x" })).status, 400);
+  assert.equal((await owner.go("show", { show: "row" })).body.show, "row"); assert.equal((await owner.go("state")).body.person.show, "row"); assert.equal((await owner.go("show", { show: "x" })).status, 400);
+  // One card, and saying that a copy is another kind. It joins the copies that are already that kind.
+  const one = async () => (await owner.go(`card?id=${grunt.printing}`)).body, { card } = await one();
+  assert.deepEqual([card.rules, card.flavor, card.stats, card.setname], ["Cumulative upkeep—Put two cards.", "Big.", "4/4", "Commander Masters"]);
+  await owner.go("more", { id: grunt.id, quantity: 2 });
+  const kind = { finish: "foil", condition: "PL", lang: "de" };
+  const split = (await owner.go("change", { id: grunt.id, quantity: 1, ...kind })).body;
+  assert.deepEqual((await one()).copies.map((c) => [c.finish, c.condition, c.lang, c.quantity]), [["nonfoil", "NM", "en", 2], ["foil", "PL", "de", 1]]);
+  assert.equal((await owner.go("change", { id: grunt.id, quantity: 9, ...kind })).body.quantity, 3);
+  assert.equal((await one()).copies.length, 1);
+  assert.equal((await owner.go("change", { id: split.id, quantity: 1, ...kind, finish: "etched" })).status, 400);
+  await owner.go("take", { id: split.id, quantity: 3 }); await add(owner, { printing: grunt.printing });
+  assert.equal((await owner.go("card?id=nothing")).status, 404);
+  for (const v of versions) assert.equal(v.variant, v.number === "263" ? "Borderless, Promo" : "");
   for (const key of ["color", "name", "set", "number", "type", "rarity", "mana", "price", "added", "copies", "condition", "foil", "language"]) for (const way of ["", "-"]) {
     const got = await by(way + key); assert.equal(got.rows.length, 6, key);
     if (got.parts.length) assert.deepEqual([...new Set(got.rows.map((r) => r.part))], got.parts.map((p) => p.part), `The headings of ${way}${key} are in another order than the cards`);
@@ -125,6 +140,12 @@ test("search, pick a version, add it, and take it back", async () => {
 test("a picture is fetched once", async () => {
   for (let i = 0; i < 3; i++) { const r = await owner.go(`picture/${id}`); assert.equal(r.status, 200); assert.equal(r.body.length, size); }
   assert.equal(asked.filter((u) => u === "/1.jpg").length, 1);
+});
+
+test("mana and set symbols are fetched once, and can't run anything", async () => {
+  for (let i = 0; i < 2; i++) for (const path of ["symbol/WU", "set/c21"]) { const r = await owner.go(path); assert.equal(r.status, 200, path); assert.match(r.headers.get("content-security-policy"), /default-src 'none'.*sandbox/); assert.match(r.body.toString(), /^<svg/); }
+  assert.equal(asked.filter((u) => u === "/symbols/WU.svg").length, 1); assert.equal(asked.filter((u) => u === "/sets").length, 1);
+  assert.equal((await owner.go("set/zzz")).status, 502); assert.equal((await owner.go("symbol/..%2fx")).status, 404); assert.equal((await stranger.go("symbol/R")).status, 401);
 });
 
 test("a friend has their own cards, and can't do what only the owner can", async () => {
@@ -204,5 +225,5 @@ test("starting over makes old logins worthless", async () => {
 });
 
 test("nothing but Deckbeard's own things in the folders", async () => {
-  assert.deepEqual(readdirSync(config).filter((f) => !/^(cards\.db|devices\.db(-journal)?|backups|pictures|collection.*|known.*|.*\.json)$/.test(f)), []);
+  assert.deepEqual(readdirSync(config).filter((f) => !/^(cards\.db|devices\.db(-journal)?|backups|pictures|symbols|collection.*|known.*|.*\.json)$/.test(f)), []);
 });

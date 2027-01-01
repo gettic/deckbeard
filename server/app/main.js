@@ -40,7 +40,7 @@ async function begin() {
   app.trouble = null;
   try {
     mkdirSync(config, { recursive: true });
-    app.space = makeSpace(config, { headers, ...(env.LIMIT_MB && { limit: env.LIMIT_MB * 1048576 }) });
+    app.space = makeSpace(config, { headers, sets: `${api}/sets`, ...(env.LIMIT_MB && { limit: env.LIMIT_MB * 1048576 }), ...(env.SYMBOLS && { symbols: env.SYMBOLS }) });
     app.store = openStore(data, config);
     // What changed after the last backup still needs one, also after a restart. Today's good one is never replaced.
     const last = newestBackup(data, config);

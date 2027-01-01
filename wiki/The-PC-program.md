@@ -8,9 +8,9 @@ The PC program is for people who prefer a program over the browser. It works on 
 2. Under **Assets**, click the file that ends with `-setup.exe`.
 3. Open the file when it's downloaded.
 
-If you already run Deckbeard on your own server, you can also get the installer from its website. Click the red button:
+If you already run Deckbeard on your own server, you can also get the installer from its website. Click **Download the PC program** at the bottom of the login page, or in **Settings**:
 
-<img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/website.png" width="640" alt="The Deckbeard website, with a red button that downloads the installer for Windows">
+<img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/website.jpg" width="640" alt="The login page of Deckbeard, with the wizard, and Download the PC program at the bottom">
 
 ## Install it
 
@@ -62,6 +62,8 @@ Don't trust it? No problem, just keep using the web version. Please don't turn o
 ## What you will see
 
 The first time, the program asks for the address of your Deckbeard server. It's the address you open in your browser, such as `192.168.1.5:21993`. Type it, and click **Open my cards**. Next time, your cards open by themselves.
+
+<img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/program.jpg" width="560" alt="The first window of the program, which asks for the address of your server">
 
 Click **Server and updates** at the top to go back to the small window. There you can:
 
