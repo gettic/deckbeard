@@ -689,10 +689,23 @@ Version 0.0.1 is done when:
 - it runs in Docker, and opens in the browser on PC and phone, in black and red
 - you can type a name, pick the right version, set quantity, foil, condition and language, and see it in your collection
 - each card shows its picture, its Cardmarket price in kroner with the euro price next to it, and a link to Cardmarket
-- there is a desktop program to download, with the warning text
+- there is a desktop program to download, with the warning text, and it can update itself
 - the automatic tests pass
 
-Before that, step one is to try Deck Lotus in a separate test copy, to see if it is good enough to build on.
+**Build order in 0.0.1 (Gettic, 1 January: the PC program and the Unraid part first, and self-update in the first release of the PC program):**
+1. Try Deck Lotus in a separate test copy, to see if it is good enough to build on. This comes first because both parts below need something to show.
+2. The Unraid version: a Docker container that Unraid can install and update, with the collection kept in its own folder so an update never touches it.
+3. The PC program: the same app in its own window, built on GitHub.
+4. Self-update in the PC program. Prove it with an update from one release to the next before sharing it.
+5. Looking up cards, adding them, and the collection.
+
+**How the self-update works:**
+- The program looks for a new version on our GitHub page when it starts, says what is new, and only updates after a click. It never installs anything in secret.
+- Every update is signed with our own free key, and the program refuses anything else. [Tauri's updater](https://v2.tauri.app/plugin/updater/) always requires this. It is not the paid Windows signature, so the warning stays.
+- The key is kept as a secret on GitHub, never in the code. If it is lost, people have to download the program again by hand, so it needs a safe backup.
+- On Windows the program closes while it updates.
+- Most changes arrive through the server, so the program itself rarely needs an update.
+- **Risk:** antivirus programs can be extra careful with an unsigned program that updates itself. Test that away from Gettic's PC first.
 
 ## Still to decide
 - Which Unraid server?

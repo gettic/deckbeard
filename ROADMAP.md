@@ -21,11 +21,14 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 | [Later](#ideas-for-later) | Ideas without a version yet |
 
 ## Version 0.0.1
-**The first small version.** Look up a card, add it, and see it in your collection.
+**The first small version.** First the Unraid version and the PC program. Then look up a card, add it, and see it in your collection.
+
+Made in this order:
 
 - 📝 Install it on your own Unraid server
-- 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
 - 📝 A real desktop program to download, for people who prefer that
+- 📝 The desktop program updates itself: it tells you about a new version, and you click to get it
+- 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
 - 📝 A modern dark look in black and red
 - 📝 Type a name, see suggestions as you type, and tap the right version
 - 📝 Set quantity, foil, condition and language
