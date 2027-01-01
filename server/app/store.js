@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { TABLES } from "./cards.js";
 
 const STEPS = [
   `CREATE TABLE about (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -92,14 +93,21 @@ export function openStore(data, config) {
       try { const answer = await work(ask); db.exec("COMMIT"); return answer; }
       catch (error) { if (db.isTransaction) db.exec("ROLLBACK"); throw error; }
     }),
-    /** Puts a new card list in use. Without a file, it only opens the one we have. */
+    /** Puts a new card list in use. Without a file, it opens the one we have, or an empty one. Says if there is a list. */
     useCards: (fresh) => turn(() => {
       const path = join(config, "cards.db");
       if (db.prepare("PRAGMA database_list").all().some((d) => d.name === "cards")) db.exec("DETACH cards");
       if (fresh) renameSync(fresh, path);
-      if (!existsSync(path)) return false;
-      db.exec(`ATTACH ${literal(path)} AS cards`);
-      return true;
+      if (existsSync(path)) {
+        try {
+          db.exec(`ATTACH ${literal(path)} AS cards`);
+          if (db.prepare("SELECT value FROM cards.facts WHERE key = 'count'").get()) return true;
+        } catch {}
+        if (db.prepare("PRAGMA database_list").all().some((d) => d.name === "cards")) db.exec("DETACH cards");
+        rmSync(path, { force: true }); // broken, and it can be downloaded again
+      }
+      db.exec(`ATTACH ':memory:' AS cards; ${TABLES("cards")}`);
+      return false;
     }),
     /** A checked copy of the collection. It only gets its real name when it is whole. */
     backup: (day = new Date().toISOString().slice(0, 10)) => turn(() => {
