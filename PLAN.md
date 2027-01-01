@@ -218,6 +218,12 @@ Sent by Gettic on 1 January. A free fan game: stories you play alone in the brow
 - A solo path: a map of matches against the computer, where wins open the next one. Ours could use your own decks.
 - Its computer player is partly made from Forge and runs in the browser. The code is GPL-3.0, which fits with ours, but you have to ask the maker by email to get it. The stories, pictures, sound and voices may not be used.
 
+### Scryfall MCP Server (https://mcpmarket.com/server/scryfall-2)
+Sent by Gettic on 1 January. Lets Claude look up cards on Scryfall (MIT). Description read, not installed. The MCP Market page blocked reading, so this comes from search results and the code page by the same maker.
+- We don't need to add it: the deck skills already look up cards, and our own connection for Claude will do it too.
+- Idea: a list of the cards you looked at last, which Claude can also see, so you can say "that card from just now".
+- A similar project, scryfall-mcp by bmurdock (https://github.com/bmurdock/scryfall-mcp, MIT), has more to borrow: it keeps its own copy of the official rules and answers with the exact rule number. Good for rules questions during a game.
+
 ### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
 | Project | What it does | License | Good for |
 |---|---|---|---|
