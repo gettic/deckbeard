@@ -7,7 +7,7 @@ mkdirSync("pictures", { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 for (const [name, width, height] of [["server-pc", 1280, 800], ["server-phone", 390, 844]]) {
   const page = await browser.newPage({ viewport: { width, height } });
-  const answer = await page.goto("http://127.0.0.1:8095/");
+  const answer = await page.goto("http://127.0.0.1:21993/");
   assert.equal(answer.status(), 200);
   const body = await page.locator("body").textContent();
   assert.match(body, /More is coming later/);
