@@ -775,7 +775,7 @@ The PC program doesn't have to talk to the server yet.
 
   - Pictures give way first: when it gets full, the ones not looked at for the longest time go. Before an update, the app checks that there is room, both under the limit and on the drive itself. If there isn't, it keeps the old list and says so.
   - Settings show how much is used, and for what.
-  - Every other language is a switch, off at the start.
+  - **Only the English card list for now (Gettic, 1 January):** nobody here uses other languages much. Scryfall's "default cards" file is that list, and it also has the few cards that were never printed in English, so nothing is missing. Other languages become an option in 0.12.0. Each card you own has a place for its language from 0.1.0, so nothing has to be rebuilt.
   - **Nothing of yours is only in `/config`.** Logins, people's settings and the collection are in `/data`, and so in the backups. In `/config` is also the secret that keeps people logged in. If the folder is deleted, everyone logs in again, and the card list and pictures are downloaded again. The extra copies of the collection there are gone too, but the real one is still in `/data`.
   - The program itself is in Unraid's Docker space, outside both folders: 32 MB to download and 72 MB on the server for 0.0.3.
 - The guide says which kinds of folders are best: a fast drive if you have room, a normal Unraid share is fine, never a network folder from another machine.
