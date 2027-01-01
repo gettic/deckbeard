@@ -105,7 +105,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 🧪 **You can test:** Load your own file from ManaBox or Moxfield, and add a ready-made deck by its name. Is anything missing?
 
 ## Version 0.5.0
-**A place for every card.** The storage part begins.
+**Storage.** A place for every card, in its own part of the menu: boxes, binders and deck boxes.
 
 - 📝 Every card has a place: a box, a binder or a deck box
 - 📝 Start setting: valuable cards in a binder, the rest in boxes by color, then A to Z
@@ -227,7 +227,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 🧪 **You can test:** Print one page and cut it. Do the cards fit in a sleeve?
 
 ## Version 0.16.0
-**Sleeves and deck boxes.** Know what you have left.
+**Sleeves and deck boxes, under Storage.** Know what you have left.
 
 - 📝 Keep count of your spare deck boxes and sleeves, by color, and get a warning before you run out
 - 📝 Ask "what if I buy 5 more decks?" and see which sleeves and boxes you need to buy
