@@ -224,6 +224,12 @@ Sent by Gettic on 1 January. Lets Claude look up cards on Scryfall (MIT). Descri
 - Idea: a list of the cards you looked at last, which Claude can also see, so you can say "that card from just now".
 - A similar project, scryfall-mcp by bmurdock (https://github.com/bmurdock/scryfall-mcp, MIT), has more to borrow: it keeps its own copy of the official rules and answers with the exact rule number. Good for rules questions during a game.
 
+### mtg-mcp by ericraio (https://github.com/ericraio/mtg-mcp)
+Sent by Gettic on 1 January. Lets Claude load a deck, draw hands and look up rules. Project page read, not installed. It has no real license and is made for Mac, so ideas only:
+- Practice your opening hand: you get seven cards from your own deck, choose to keep them or draw again, and Claude says what it would do and why.
+- A rules quiz: Claude asks about a rule and then shows the official text. Could go with the lessons for beginners.
+- Claude can draw and play cards from your deck during a talk about it. Our connection for Claude could use the practice table for that.
+
 ### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
 | Project | What it does | License | Good for |
 |---|---|---|---|
