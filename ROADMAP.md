@@ -194,6 +194,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 - 📝 See your collection without internet
 
 🧪 **You can test:** Take a card out of a deck and scan the rest. Does the app see what is missing?
+- 📝 Cards in other languages than English. You switch it on yourself, because the card list gets bigger
 
 ## Version 0.13.0
 **Easier deck building.** Small things that save time.
