@@ -37,7 +37,7 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - Every card has a place.
 
 ### 2. Storage
-- **Start setting:** valuable cards go in the binder, the rest in boxes by color, then A to Z (Gettic, voice chat, 1 January).
+- **Start setting:** valuable cards go in the binder, the rest in boxes by color, then A to Z (Gettic, 1 January).
 - **Everyone sorts their own way** (Gettic, 1 January). Pick a ready-made way, or stack your own steps, such as color, then card type, then A to Z:
   - by color, set and card number, card type, rarity, mana cost, value, name, or what the card does (ramp, removal, card draw)
   - choose what goes in the binder: above a price you set, rare cards, foils, or nothing
