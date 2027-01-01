@@ -50,11 +50,11 @@ const status = (page, part) =>
 execFileSync(oldSetup, ["/S"]);
 for (let i = 0; i < 60 && !existsSync(exe); i++) await sleep(1000);
 assert.ok(existsSync(exe), "The program was not installed");
-spawn(exe, {
-  detached: true,
-  stdio: "ignore",
-  env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" },
-}).unref();
+// Lets this test click in the window. Only for GitHub's throwaway machine, never for a real PC.
+assert.ok(process.env.GITHUB_ACTIONS, "Only run this on GitHub");
+execFileSync("reg", ["add", "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments",
+  "/v", "deckbeard.exe", "/t", "REG_SZ", "/d", "--remote-debugging-port=9222", "/f"]);
+spawn(exe, { detached: true, stdio: "ignore" }).unref();
 
 let { browser, page } = await connect();
 const oldText = await text(page, "version");
