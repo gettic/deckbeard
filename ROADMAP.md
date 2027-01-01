@@ -1,44 +1,129 @@
 # Roadmap
 
-What MTG Wizzard should be able to do. Nothing is built yet, and everything can still change.
+What MTG Wizzard should be able to do, one small version at a time. Nothing is built yet, and everything can still change.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/mtg-wizzard/issues/new/choose).
 
 💡 idea   📝 planned   🔨 being built   ✅ ready to use
 
-## 1. Your collection
-- 📝 Scan cards with your phone camera, or with a webcam on your PC
+| Version | What you get |
+|---|---|
+| [0.01](#version-001) | The first small version |
+| [0.02](#version-002) | Your cards in and out, safely |
+| [0.03](#version-003) | Scanning |
+| [0.04](#version-004) | Where every card goes |
+| [0.05](#version-005) | Decks |
+| [0.06](#version-006) | Printing and supplies |
+| [0.07](#version-007) | Your friends join |
+| [0.08](#version-008) | Claude helps |
+| [0.09](#version-009) | Practice and test matches |
+| [0.10](#version-010) | Play together |
+| [Later](#ideas-for-later) | Ideas without a version yet |
+
+## Version 0.01
+**The first small version.** Look up a card, add it, and see it in your collection.
+
+- 📝 Install it on your own Unraid server
+- 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
+- 📝 A real desktop program to download, for people who prefer that
+- 📝 A modern dark look in black and red
 - 📝 Type a name, see suggestions as you type, and tap the right version
-- 📝 Add a whole ready-made Commander deck by picking its name, without scanning
-- 📝 Mark a deck as still in its packaging, with its own place on the shelf
-- 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
 - 📝 Set quantity, foil, condition and language
 - 📝 See pictures, and Cardmarket prices with a link to buy the card
 - 📝 Prices in Danish kroner to start with, or pick another currency such as euros or dollars
-- 📝 Choose where your collection lives: this app, ManaBox or Moxfield
+- 📝 Automatic tests before every update
+
+## Version 0.02
+**Your cards in and out, safely.** So nothing you add can get lost.
+
+- 📝 Automatic backups, and an easy way to put one back
+- 📝 Download your own collection whenever you want
 - 📝 Load and save card files for ManaBox and Moxfield
+- 📝 Add a whole ready-made Commander deck by picking its name, without scanning
+- 📝 Mark a deck as still in its packaging, with its own place on the shelf
+- 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
+- 📝 A setup guide for beginners
+
+## Version 0.03
+**Scanning.** Add cards with the camera instead of typing.
+
+- 📝 Scan cards with your phone camera, or with a webcam on your PC
+
+## Version 0.04
+**Where every card goes.** The storage part.
+
+- 📝 Every card has a place: a box, a binder or a deck box
+- 📝 Start setting: valuable cards in a binder, the rest in boxes by color, then A to Z
+- 📝 Sort your own way: by color, set, card type, rarity, mana cost, value, name or what the card does, and combine them
+- 📝 Choose what goes in the binder, such as cards above a price you set
+- 📝 Scan one card and see where it goes, or scan a pile and get one sorted list
+- 📝 Search for a card and see where it is
+- 📝 When a box is full, get told how to split it without sorting everything again
+
+## Version 0.05
+**Decks.** Build and check decks with the cards you own.
+
+- 📝 Made for Commander and Jumpstart first
+- 📝 Load your deck lists
+- 📝 See which decks a card is in, and how many copies are still free
+- 📝 See which cards you own, which are missing and which are in another deck
+- 📝 See what the missing cards cost on Cardmarket, and get a list to buy them there
+- 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
+- 📝 Test a deck: mana curve, sample hands and draw odds
+- 📝 Jumpstart: keep each themed pack together, pick two for a game, and get a list to split them again afterwards
+- 📝 Jumpstart checklist: see which themes and versions of a set you have, and which are missing
+
+## Version 0.06
+**Printing and supplies.** Proxies, boxes, sleeves and deck boxes.
+
+- 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
+- 📝 Files for 3D printing boxes that fit your cards
+- 📝 Keep count of your spare deck boxes and sleeves, by color
+- 📝 Ask "what if I buy 5 more decks?" and see which sleeves and boxes you need to buy
+
+## Version 0.07
+**Your friends join.** Everyone gets their own login and collection.
+
+- 📝 Several people on one server, each with their own login and collection
+- 📝 A safe way for friends to get in from outside
+- 📝 Other themes to choose from, for each person
+- 📝 Choose where your collection lives: this app, ManaBox or Moxfield
+
+## Version 0.08
+**Claude helps.** Connect Claude to your collection.
+
+- 📝 Let Claude look at your collection and help you build decks
+
+## Version 0.09
+**Practice and test matches.** Find out how good a deck really is.
+
+- 📝 A practice table to play your deck alone, with undo
+- 📝 Let your deck play hundreds of test matches against other decks
+- 📝 Choose the opponents: your friends' decks, ready-made Commander decks, or other decks you search for
+- 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
+
+## Version 0.10
+**Play together.** With friends, near or far away.
+
+- 📝 Play against your friends
+- 📝 Play far apart with your real cards over webcam, and click a card to see what it is (no phone needed)
+- 📝 Play far apart with digital cards in the browser
+
+## Ideas for later
+Not promised, and not in a version yet. Tell us which ones you want most.
+
+### Your collection
 - 💡 The same for Archidekt, Deckbox and Dragon Shield
 - 💡 See your collection without internet, and undo a whole scan
 - 💡 A want list, with a message when a card gets cheaper
 - 💡 See what your collection is worth over time
-- 📝 See which decks a card is in, and how many copies are still free
 - 💡 Mark a stand-in card (proxy) in a deck, and see where the real one is
 - 💡 See only your spares, for trading
 - 💡 Mark cards as "bought, on its way" so you don't buy twice
 - 💡 Prices for sealed boxes and sleeves
 
-## 2. Storage
-- 📝 Every card has a place: a box, a binder or a deck box
-- 📝 Start setting: valuable cards in a binder, the rest in boxes by color, then A to Z
-- 📝 Sort your own way: by color, set, card type, rarity, mana cost, value, name or what the card does, and combine them
-- 📝 Choose what goes in the binder, such as cards above a price you set
+### Storage
 - 💡 See how many cards would move before you switch to another way
-- 📝 Scan one card and see where it goes, or scan a pile and get one sorted list
-- 📝 Search for a card and see where it is
-- 📝 When a box is full, get told how to split it without sorting everything again
-- 📝 Files for 3D printing boxes that fit your cards
-- 📝 Keep count of your spare deck boxes and sleeves, by color
-- 📝 Ask "what if I buy 5 more decks?" and see which sleeves and boxes you need to buy
 - 💡 Printed labels and dividers that match your boxes
 - 💡 Help with sorting a big pile in a few easy rounds
 - 💡 "No sorting" mode: put cards where there is room, and the app remembers the exact spot
@@ -48,24 +133,10 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Keep empty spaces in a binder for cards you still need
 - 💡 A "don't touch" mark for cards that should never be suggested
 
-## 3. Decks
-- 📝 Made for Commander and Jumpstart first
-- 📝 Jumpstart: keep each themed pack together, pick two for a game, and get a list to split them again afterwards
-- 📝 Jumpstart checklist: see which themes and versions of a set you have, and which are missing
+### Decks
 - 💡 Other formats later, such as Standard
-- 📝 Load your deck lists
-- 📝 See which cards you own, which are missing and which are in another deck
-- 📝 See what the missing cards cost on Cardmarket, and get a list to buy them there
 - 💡 A pick list per box when you put a deck together
-- 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
-- 📝 Test a deck: mana curve, sample hands and draw odds
-- 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
 - 💡 A small 3D-printed tool that rounds the corners of proxies, with the files free to download
-- 📝 A practice table to play your deck alone, with undo
-- 📝 Play against your friends
-- 📝 Let your deck play hundreds of test matches against other decks
-- 📝 Choose the opponents: your friends' decks, ready-made Commander decks, or other decks you search for
-- 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
 - 💡 See how often each card was drawn and played in the test matches
 - 💡 Notes per deck that Claude remembers, such as cards you never want to cut
 - 💡 A short guide per deck: how it wins and what each card is for
@@ -94,8 +165,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 New set out? See only the cards that fit your decks
 - 💡 A message when the banned list or the brackets change, with the decks it touches
 
-## 4. Playing with others
-- 📝 Several people on one server, each with their own login and collection
+### Playing with others
 - 💡 See what your friends own, if they allow it
 - 💡 A list of lent cards: who has what
 - 💡 Trade lists
@@ -103,8 +173,6 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Printable help pages for friends who are new to Magic
 - 💡 One phone on the table keeps life, commander damage and turns, and saves the game
 - 💡 Scores per player and per deck from your real games
-- 📝 Play far apart with your real cards over webcam, and click a card to see what it is (no phone needed)
-- 📝 Play far apart with digital cards in the browser
 - 💡 Mix them: real cards on camera and digital cards at the same table
 - 💡 No webcam? Use your phone as the table camera by scanning a code
 - 💡 Show your hand to just one player, and add digital tokens to your camera picture
@@ -116,20 +184,9 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Get a suggestion for a deck you haven't played for a while
 - 💡 Planechase and other extra ways to play on a shared screen
 
-## 5. Running it
-- 📝 Install it on your own Unraid server
-- 📝 A modern dark look in black and red
-- 📝 Other themes to choose from, for each person
+### Running it
 - 💡 Easy to use for colorblind people, and ready for more languages later
-- 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
-- 📝 A real desktop program to download, from the first version, for people who prefer that
-- 📝 Automatic backups, and an easy way to put one back
-- 📝 Download your own collection whenever you want
-- 📝 A safe way for friends to get in from outside
-- 📝 A setup guide for beginners
-- 📝 Automatic tests before every update
 - 💡 Updates that go back by themselves if something breaks
-- 📝 Let Claude look at your collection and help you build decks
 - 💡 Claude shows a preview before big changes, and you can undo them
 - 💡 Claude knows which copies are free and which are already in a deck
 - 💡 Pick your own shop, also for people in the US

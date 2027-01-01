@@ -682,17 +682,19 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - Wizards' Fan Content Policy (https://company.wizards.com/en/legal/fancontentpolicy, read 1 January): the app must be free and carry their "unofficial" note, and may not use their logos, trademarks or mana symbols. So we draw our own color marks.
 - The policy doesn't say if "MTG" in an app name is allowed. Decide on the name before the first version comes out.
 
-## Suggested order
-1. Collection, in Docker from the start
-2. Storage
-3. Decks and deck tests
-4. Box maker for the 3D printer
-5. Test matches with a report from Claude
-6. The connection for Claude (small, so it could also come right after the collection)
-7. Playing with friends: the life counter with scores can come early, then webcam and digital tables
+## Order: small versions (Gettic, 1 January)
+The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.01. Which feature goes in which version is a suggestion from Claude, and can change.
+
+Version 0.01 is done when:
+- it runs in Docker, and opens in the browser on PC and phone, in black and red
+- you can type a name, pick the right version, set quantity, foil, condition and language, and see it in your collection
+- each card shows its picture, its Cardmarket price in kroner with the euro price next to it, and a link to Cardmarket
+- there is a desktop program to download, with the warning text
+- the automatic tests pass
+
+Before that, step one is to try Deck Lotus in a separate test copy, to see if it is good enough to build on.
 
 ## Still to decide
-- What should the app do for me first?
 - Which Unraid server?
 - Which boxes and binders do I have now?
 
