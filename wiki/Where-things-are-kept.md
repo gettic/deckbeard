@@ -1,7 +1,5 @@
 Deckbeard uses two folders on your server. You choose both when you install it.
 
-**This starts in version 0.1.0.** The versions before that don't save any cards, so the folders are almost empty.
-
 ## Your collection (`/data`)
 
 Everything that is yours: your cards, your decks later on, the logins, and a backup from each day.
@@ -23,9 +21,9 @@ Things Deckbeard needs to be fast. Put it on your fast drive. On Unraid, that is
 | The list of all Magic cards | So a card shows up while you type its name |
 | Pictures of cards you have looked at | So they don't have to be downloaded again |
 | Extra copies of your collection | In case something happens to the other folder |
-| Logs | To find out what went wrong, if something does |
+| Which devices are logged in | So you don't have to log in every time |
 
-**It never uses more than 5 GB.** Deckbeard keeps to that by itself. When it gets full, it removes the card pictures you haven't looked at for the longest time. They come back when you need them.
+**It never uses more than 5 GB.** To see how much it uses now, click your name in Deckbeard. Deckbeard keeps to that by itself. When it gets full, it removes the card pictures you haven't looked at for the longest time. They come back when you need them.
 
 ## What if the settings folder is deleted?
 
@@ -33,4 +31,4 @@ You lose none of your cards. Everyone has to log in again, and Deckbeard downloa
 
 ## The program itself
 
-Deckbeard itself is in Unraid's own Docker space, not in these folders. It takes up less than 100 MB.
+Deckbeard itself is in Unraid's own Docker space, not in these folders. It takes up about 200 MB.

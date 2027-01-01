@@ -1,11 +1,13 @@
-Still two empty shells: they don't do anything yet, but from here on every version adds something.
+The first version that does something with your cards.
 
-**New:** the installer for the PC program now has the wizard and our black and red look, and you choose if Deckbeard is only for you or for everyone on the PC. An update keeps your choice. The program now also finds new versions while it stays open, and has a "Check for updates" button. The website and the program also have a small "Tell us if something is wrong" link, which opens a short form with your version filled in.
+**New:** everyone has their own login and their own cards. Look up a card by its name, choose the version you have, and add it. See your cards as pictures or as a list, search in them, and see about what they are worth. Deckbeard makes a backup every day, and you can put an older one back. The PC program asks for the address of your server once, and then opens your cards.
 
-**PC program (Windows):** download `Deckbeard-@VERSION@-setup.exe` below. It opens a black window that says more is coming. When there is a new version it tells you, and you click to get it.
+**Updating from an older version:** the first login needs a code from your server's log, so nobody else can take over your Deckbeard. [How to log in](https://github.com/gettic/deckbeard/wiki/Log-in)
+
+**PC program (Windows):** download `Deckbeard-@VERSION@-setup.exe` below. When there is a new version it tells you, and you click to get it.
 
 > This program isn't signed, so Windows or your antivirus may warn you about it. Don't trust it? No problem, just keep using the web version.
 
 It is built on GitHub from the public code, so everyone can see how it was made.
 
-**Server (Docker, for Unraid and others):** `ghcr.io/gettic/deckbeard:@VERSION@` runs a small website on port 21993, where you can download the PC program.
+**Server (Docker, for Unraid and others):** `ghcr.io/gettic/deckbeard:@VERSION@` runs on port 21993. [How to install it](https://github.com/gettic/deckbeard/wiki/Install-on-Unraid)

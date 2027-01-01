@@ -150,7 +150,7 @@ test("the backup, and an emptied or damaged collection", async () => {
   assert.equal((await owner.go("cards")).body.rows.length, before);
   await add(owner, { condition: "PO" });
   assert.equal((await owner.go("cards")).body.rows.length, before + 1);
-  // A backup from another day, because today's is made again after a change.
+  // A backup from another day.
   const day = "2026-12-31", kept = readdirSync(data).find((f) => f.startsWith("before-backup-"));
   assert.ok(kept, "the damaged file is kept");
   copyFileSync(older, join(data, "backups", `deckbeard-${day}.db`));

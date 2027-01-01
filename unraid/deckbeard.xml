@@ -8,7 +8,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/gettic/deckbeard/issues</Support>
   <Project>https://github.com/gettic/deckbeard</Project>
-  <Overview>For your Magic: The Gathering cards. This is a very early version, and it can't do anything with your cards yet: it shows a small website where you can download the PC program. The plan is to keep track of your cards, build and test decks, and find out which card goes in which box. Made with AI. Unofficial Fan Content, not approved or endorsed by Wizards of the Coast.</Overview>
+  <Overview>For your Magic: The Gathering cards. Look up your cards, add them, and see your collection, with a login for everyone. The log shows the code you need for the first login. This is still an early version: decks, boxes and scanning come later. Made with AI. Unofficial Fan Content, not approved or endorsed by Wizards of the Coast.</Overview>
   <Category>Tools:Utilities</Category>
   <Beta>true</Beta>
   <License>AGPL-3.0-only</License>
@@ -21,5 +21,5 @@
   <Icon>https://raw.githubusercontent.com/gettic/deckbeard/main/desktop/src-tauri/icons/icon.png</Icon>
   <Config Name="Web page" Target="21993" Default="21993" Mode="tcp" Description="The port you open in the browser" Type="Port" Display="always" Required="true" Mask="false">21993</Config>
   <Config Name="Your collection" Target="/data" Default="/mnt/user/appdata/deckbeard/data" Mode="rw" Description="Where your cards, decks and everything you add are kept. To pick another folder: empty this box, click somewhere else, and click the box again." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/deckbeard/data</Config>
-  <Config Name="Settings" Target="/config" Default="/mnt/user/appdata/deckbeard/config" Mode="rw" Description="Where Deckbeard keeps its own settings" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/deckbeard/config</Config>
+  <Config Name="Settings" Target="/config" Default="/mnt/user/appdata/deckbeard/config" Mode="rw" Description="The card list, card pictures and other things Deckbeard can make again. Best on your fast drive. It never uses more than 5 GB." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/deckbeard/config</Config>
 </Container>

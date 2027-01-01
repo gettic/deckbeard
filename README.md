@@ -18,7 +18,7 @@ An all-in-one app for your Magic: The Gathering cards, running on your own serve
 - build and test decks
 - find out which card goes in which box, binder or deck box
 
-**The first version is out, but it's only an empty shell.** You can install it and it updates itself, but it can't do anything with your cards yet. That starts in the next version.
+**The first version for your cards is out.** You can look up a card, add it, and see it in your collection, with a login for everyone. Decks, boxes and scanning come later.
 
 - **[The guide](https://github.com/gettic/deckbeard/wiki)**: how to install and use it, in plain words
 - **[Put it on your Unraid server](https://github.com/gettic/deckbeard/wiki/Install-on-Unraid)**

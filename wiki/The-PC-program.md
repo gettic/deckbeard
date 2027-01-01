@@ -1,6 +1,6 @@
 The PC program is for people who prefer a program over the browser. It works on Windows 10 and 11.
 
-**You don't need it.** The web version will do the same.
+**You don't need it.** The web version does the same.
 
 ## Get it
 
@@ -51,9 +51,17 @@ Don't trust it? No problem, just keep using the web version. Please don't turn o
 
 ## What you will see
 
-For now, a black window that says more is coming later. At the bottom it shows your version, and if there is a newer one. Click **Tell us if something is wrong** to open a short form in your browser.
+The first time, the program asks for the address of your Deckbeard server. It's the address you open in your browser, such as `192.168.1.5:21993`. Type it, and click **Open my cards**. Next time, your cards open by themselves.
 
-<img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/program.png" width="560" alt="A black window with the name Deckbeard, and the version at the bottom">
+Click **Server and updates** at the top to go back to the small window. There you can:
+
+- use another server
+- see your version, and if there is a newer one
+- click **Tell us if something is wrong**, which opens a short form in your browser
+
+**It says nothing answers?** Check that your server is on, and that the address also works in your browser.
+
+**It warns you that an address isn't safe?** Then it starts with http, and it isn't in your home. Use an address that starts with https, or others could read your password on the way.
 
 ## Remove it
 

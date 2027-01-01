@@ -5,6 +5,11 @@
 - [The PC program](The-PC-program)
 - [Updating](Updating)
 
+**Use it**
+- [Log in](Log-in)
+- [Your cards](Your-cards)
+- [Backups](Backups)
+
 **Good to know**
 - [What works now](What-works-now)
 - [Is it safe?](Is-it-safe)

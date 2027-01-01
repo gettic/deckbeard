@@ -10,5 +10,10 @@
 | GitHub | The website where the code, this guide and the downloads are |
 | Installer | The file you open to put a program on your PC |
 | Version | Each new edition gets a number. A higher number is newer |
-| Scryfall | A website that knows every Magic card. Deckbeard will get card names and pictures from there |
+| Scryfall | A website that knows every Magic card. Deckbeard gets the card names, pictures and prices from there |
+| Printing, or version | The same card can be printed in many sets. Each one is its own version, with its own price |
+| Set code | The short name of a set, such as CMM for Commander Masters |
+| Console | A black window on Unraid where you type something for one app |
+| Backup | A copy, in case something goes wrong |
+| https | A safe connection. Others can't read along, also not your password |
 | Proxy | A printed stand-in for a real card, for playing at home |

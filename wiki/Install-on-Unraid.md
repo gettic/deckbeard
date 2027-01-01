@@ -19,17 +19,22 @@ All it does is put one small file, our template, in the folder where Unraid keep
 2. Open the **Template** list at the top, and choose **Deckbeard**. All the boxes are filled in.
 3. Do you want your cards on another drive? Then change the folder at **Your collection**. Otherwise, leave everything as it is.
 4. Click **Apply**, wait until it's finished, and click **Done**.
-5. Open `http://YOUR-SERVER:21993` in your browser, with your server's own address in place of `YOUR-SERVER`. You should see the wizard.
+5. Open `http://YOUR-SERVER:21993` in your browser, with your server's own address in place of `YOUR-SERVER`. Deckbeard asks you to [make the first login](Log-in).
 
-   <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/website.png" width="640" alt="The Deckbeard website with the wizard on the left">
+Which folder is best for your collection? See [Where things are kept](Where-things-are-kept).
 
-This version doesn't save anything yet, so both folders stay empty for now. They are there from the start, so you don't have to change anything later.
+**Do you already have an older version?** Update it like below. The folders are already there, so you don't have to change anything.
 
 We also want to get Deckbeard into Unraid's **Apps** tab, so you can install it with a few clicks and skip the first part.
 
 ## Updating
 
 On the **Docker** page, click **Check for Updates**. If there is a new version, click **apply update** next to Deckbeard.
+
+## Open it from outside your home
+
+- **The easy and safe way:** switch on **Use Tailscale** in Deckbeard's settings on Unraid. Only devices you allow can reach it.
+- **With your own web address:** use a proxy, such as Nginx Proxy Manager, and make sure the address starts with **https**. Without it, others can read your password on the way. Don't open port 21993 to the internet by itself.
 
 ## Something unclear?
 

@@ -1,6 +1,6 @@
 // Starts Deckbeard, and does the daily work: the backup and the card list.
 import { spawn } from "node:child_process";
-import { chownSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { chownSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +42,10 @@ async function begin() {
     mkdirSync(config, { recursive: true });
     app.space = makeSpace(config, { headers, ...(env.LIMIT_MB && { limit: env.LIMIT_MB * 1048576 }) });
     app.store = openStore(data, config);
+    // What changed after the last backup still needs one, also after a restart. Today's good one is never replaced.
+    const last = newestBackup(data, config);
+    dirty = !last || statSync(join(data, "deckbeard.db")).mtimeMs > statSync(last.path).mtimeMs;
+    daily.backup = last?.day;
     app.logins = makeLogins(app.store, { log: console.log });
     await useCards();
     await app.logins.start();

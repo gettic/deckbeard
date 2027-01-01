@@ -1,18 +1,26 @@
-## Version 0.0.4
+## Version 0.1.0
 
-- Deckbeard runs on your own Unraid server, and shows a small website.
+- Everyone has their own login and their own cards. [How to log in](Log-in)
+- Look up a card, choose the version you have, and [add it to your cards](Your-cards).
+- See your cards as pictures or as a list, search in them, and see about what they are worth.
+- Deckbeard makes a [backup every day](Backups), and you can put an older one back.
+- The PC program asks for the address of your server once, and then opens your cards.
+
+## It already could
+
+- Deckbeard runs on your own Unraid server.
 - You can download the PC program from that website.
 - The PC program opens, and can update itself when you click. You can install it only for you, or for everyone on the PC.
 - On Unraid, you can switch on **Use Tailscale** to open Deckbeard safely from outside your home.
 - The website and the PC program have a link to tell us when something is wrong.
 
-It can't keep track of cards yet.
+It can't do decks, boxes or scanning yet.
 
 ## What comes next
 
-- **0.1.0:** log in, look up a card, add it, and see it in your collection
 - **0.2.0:** add cards by showing them to your webcam
 - **0.3.0:** a copy of your collection on Google Drive or MEGA
 - **0.4.0:** move your cards in and out, and add ready-made decks
+- **0.5.0:** know which box or binder every card is in
 
 See the whole list on the [roadmap](https://github.com/gettic/deckbeard/blob/main/ROADMAP.md). Plans can change, and there are no dates.

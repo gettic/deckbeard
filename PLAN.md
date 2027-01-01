@@ -777,7 +777,7 @@ On a phone, Cards, Decks, Add, Places and More are at the bottom, where a thumb 
 - The server may already be open to the internet when it updates, so "the first one to open the page is the owner" isn't safe. The first time, Deckbeard writes a short code in its log on Unraid, and the page asks for it. Only someone who can open your Unraid can read it. The page and the wiki explain where to find it.
 - The code is random, works once, and a new one is made at every start until there is an owner. Wrong codes are slowed down just like wrong passwords.
 - We don't trust "this looks like a home address", because a proxy can make everyone look local.
-- Wrong passwords: after a few, you have to wait, longer each time. Counted per login name and per address, and never a lock that lasts, or a stranger could keep you out.
+- Wrong passwords: after a few, you have to wait, longer each time. Counted per login name, and never a lock that lasts, or a stranger could keep you out. A device you logged in with before has its own count. Not counted per address, because behind a proxy everyone seems to have the same one. Made-up names are counted apart, so a flood of them can't reset the count of a real one.
 - **Forgot the password?** An owner can make a new one for a friend. An owner who forgot their own gets back in from the server itself: one command in the container's console on Unraid, which gives a new code for the login page. Nothing else changes, and everyone logged in as that person is logged out.
 - Passwords are saved only as a scrambled version (a slow hash) that can't be turned back.
 - My collection is sorted by color, then A to Z, because that is Gettic's own order. "Newest first" and others are a choice.

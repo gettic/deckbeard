@@ -6,12 +6,14 @@ You don't have to be good with computers to use this guide. If something is hard
 
 ## Where are we now?
 
-**Version 0.0.4 is out, and Deckbeard is still only an empty shell.** You can install it and it can update itself, but it can't do anything with your cards yet. That starts in version 0.1.0. See [What works now](What-works-now).
+**Version 0.1.0 is out, and it's the first one that can do something with your cards.** You can look up a card, add it, and see it in your collection. Decks and boxes come later. See [What works now](What-works-now).
 
 ## What do you want to do?
 
 - [Put Deckbeard on my Unraid server](Install-on-Unraid)
 - [Get the program for my Windows PC](The-PC-program)
+- [Log in, or let a friend in](Log-in)
+- [Add my cards](Your-cards)
 - [Get the newest version](Updating)
 - [See what works now, and what comes next](What-works-now)
 - [Know if it's safe](Is-it-safe)

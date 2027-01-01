@@ -1,0 +1,27 @@
+## Add a card
+
+1. Click **Add cards**.
+2. Type a part of the name, and choose the card from the list.
+3. Choose the version you have. Is there a long list? Type the set or the number from your card. On newer cards, both are at the bottom left, such as `CMM` and `410`.
+4. Say how many you have, if it's foil, which condition it's in and which language.
+5. Click **Add to my cards**.
+
+Made a mistake? Click **Undo** next to the card under **Just added**.
+
+**Faster with the keyboard:** type the name, press Enter, type the number, and press Enter twice. Then type the next name right away.
+
+## Look at your cards
+
+Click **My cards**. You can search, change the order, and choose between pictures and a list. With **Color, then A to Z**, click a color to see only those cards.
+
+Clicked **Add** once too often? **Take one away** takes one copy out of your collection.
+
+## Prices
+
+The prices come from Cardmarket, by way of Scryfall, and are updated once a day. They are in Danish kroner to start with. To change that, click your name and choose another currency under **Prices**.
+
+A price is only a guess of what the card is worth. Condition and language aren't counted yet. Some cards have no price, and Deckbeard tells you how many.
+
+## On your phone
+
+Open the same address on your phone. You can put Deckbeard on your home screen: open the menu of your browser, and choose **Add to Home screen**.

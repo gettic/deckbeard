@@ -4,11 +4,15 @@ No. Deckbeard is free, and the code is open, so anyone can look at how it works.
 
 ## Where are my cards saved?
 
-In version 0.0.1, nothing is saved yet. Later, your collection is kept on the server you choose, in a folder you pick yourself. It isn't kept by us.
+On the server you choose, in a folder you pick yourself. We don't keep them, and we can't see them. [Where things are kept](Where-things-are-kept)
 
 ## Does it send anything about me?
 
-Version 0.0.1 has no tracking and no ads. The PC program only asks GitHub if there is a new version.
+There is no tracking and there are no ads. This is all it asks others for:
+
+- your server gets the card list and the pictures from Scryfall. So Scryfall can see which pictures your server asks for, but not who you are or how many cards you have
+- your server gets the exchange rates from the European Central Bank
+- the PC program asks GitHub if there is a new version
 
 ## Why is there a warning when I install the PC program?
 
@@ -20,4 +24,4 @@ We want to be open about it. Every version is tested automatically before it com
 
 ## Should I open it to the internet?
 
-Not in version 0.0.1. It has no login yet, so keep it on your home network.
+Only with an address that starts with **https**, or with Tailscale. See [Install on Unraid](Install-on-Unraid#open-it-from-outside-your-home). Everyone needs a login, and your server slows down people who guess passwords. But this is still an early version, so staying at home is always the safest.
