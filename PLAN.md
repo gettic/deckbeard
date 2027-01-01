@@ -115,7 +115,7 @@ Rough Claude usage (guesses, to be measured):
 - **Warn about the tokens first (Gettic, 1 January).** Before the match starts, the app says about how many tokens it will use and that it counts on your own Claude plan or bill, and you have to click yes. During the match you see how many are used so far. You can set a limit, and when it is reached the free computer player takes over, so the match isn't lost. The same warning comes before every other thing in the app that uses a lot of tokens, such as the test reports.
 - Each Claude player may only see what that player would see, so never your hand or the other hands.
 - The rules program decides what is allowed, so Claude cannot make up a move. Claude can take a while to think, so a fast mode is needed.
-- mage-bench (see the list of programs further down) already lets Claude play whole Commander games, so look there first. Needs the test matches (0.0.10) and a table to play at (0.0.11).
+- mage-bench (see the list of programs further down) already lets Claude play whole Commander games, so look there first. Needs the test matches (0.9.0) and a table to play at (1.0.0).
 
 Comparing two versions with 1,600 matches each is 3,200 matches. Forge plays them all, and our app adds up the results, so the report costs about the same for 200 matches as for 3,200. What grows is the time the server needs.
 
@@ -677,7 +677,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
   - An automatic backup every day, keeping several older ones, in a folder the owner picks. Best on another disk or machine.
   - An extra backup before every update of the app.
   - Putting a backup back is tested too, not only making one.
-  - **A copy outside the house (Gettic, 1 January), in 0.0.3:** everything in Deckbeard is also saved somewhere else, such as Google Drive, so the collection is safe if the server breaks. Other places to choose from too, since not everyone uses Google. Locked with a password before it leaves the server, because it can hold friends' collections. The app warns if the last copy is too old. "Done" means: put the copy back on a new, empty server, and everything is there.
+  - **A copy outside the house (Gettic, 1 January), in 0.2.0:** everything in Deckbeard is also saved somewhere else, such as Google Drive, so the collection is safe if the server breaks. Other places to choose from too, since not everyone uses Google. Locked with a password before it leaves the server, because it can hold friends' collections. The app warns if the last copy is too old. "Done" means: put the copy back on a new, empty server, and everything is there.
     - **Google Drive and MEGA first (Gettic, 1 January)**, and the others are added later, one at a time.
     - **As many places as possible (Gettic, 1 January), so people have choices.** rclone (https://rclone.org, MIT, version 1.76.1 from December 2026) already connects to over 100 storage places, so we use that instead of building each one ourselves. It can also lock the files with a password (its "crypt" part).
     - Easy buttons with step-by-step help for the common ones: Google Drive, OneDrive, Dropbox, iCloud Drive, Proton Drive, MEGA, pCloud, Box, Jottacloud, Koofr, Nextcloud, Backblaze B2, Amazon S3, Cloudflare R2, Hetzner Storage Box, and your own second server or NAS (SFTP, SMB or WebDAV). Everything else rclone knows sits under "More places".
@@ -700,6 +700,8 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - The policy doesn't say if "MTG" in an app name is allowed. Decide on the name before the first version comes out.
 
 ## Order: small versions (Gettic, 1 January)
+**Version numbers (Gettic, 1 January):** the roadmap leads up to 1.0.0. 0.0.1 is the two empty shells, each big step after that is 0.1.0, 0.2.0 and so on, and 1.0.0 has all the main parts. Small fixes change the last number, such as 0.1.1.
+
 The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which feature goes in which version is a suggestion from Claude, and can change.
 
 **Version 0.0.1 is two empty shells** (Gettic, 1 January: "just so we have it and we can start adding stuff from the start"). It is done when:
@@ -712,12 +714,12 @@ The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which fe
 The PC program doesn't have to talk to the server yet.
 
 **Your own place for the collection (Gettic, 1 January):** the Unraid version has two folders from the first version. `/data` holds the cards, decks and everything people add, and can be put on any drive. `/config` holds Deckbeard's own settings and stays in appdata. In 0.0.1 both are empty.
-- For 0.0.2: nothing people add may ever be saved outside `/data`, and a test checks that. The app needs permission to write in both folders on Unraid (user 99, group 100). If the folder is missing or can't be written to, the app says so clearly and doesn't quietly start with an empty collection, for example when a drive isn't ready.
+- For 0.1.0: nothing people add may ever be saved outside `/data`, and a test checks that. The app needs permission to write in both folders on Unraid (user 99, group 100). If the folder is missing or can't be written to, the app says so clearly and doesn't quietly start with an empty collection, for example when a drive isn't ready.
 
 **One installer, nothing else (Gettic, 1 January):** people who use the PC program never have to install anything besides it. It needs Microsoft's WebView2, which is already in Windows 11 and most Windows 10 PCs. If it is missing, our installer gets it by itself.
 - Idea, not decided: let the program also work on its own, without a server, for people who don't have one. The collection would then be on that PC only.
 
-**Version 0.0.2 is the first real one.** First try Deck Lotus in a separate test copy, to see if it is good enough to build on. Then it is done when:
+**Version 0.1.0 is the first real one.** First try Deck Lotus in a separate test copy, to see if it is good enough to build on. Then it is done when:
 - it opens in the browser on PC and phone, and in the PC program, in black and red
 - you can type a name, pick the right version, set quantity, foil, condition and language, and see it in your collection
 - each card shows its picture, its Cardmarket price in kroner with the euro price next to it, and a link to Cardmarket
