@@ -1,5 +1,3 @@
-# Put Deckbeard on your Unraid server
-
 It only takes a few minutes, and you don't need to type any commands.
 
 1. Open your Unraid page, go to **Docker**, and click **Add Container** at the bottom.
