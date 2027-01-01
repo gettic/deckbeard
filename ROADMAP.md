@@ -11,6 +11,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Type a name, see suggestions as you type, and tap the right version
 - 📝 Add a whole ready-made Commander deck by picking its name, without scanning
 - 📝 Mark a deck as still in its packaging, with its own place on the shelf
+- 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
 - 📝 Set quantity, foil, condition and language
 - 📝 See pictures and prices
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
