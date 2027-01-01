@@ -148,7 +148,7 @@ Suggestion: a simple flat practice table first. A 3D table is a lot of work and 
 | Project | What it does | License | Good for |
 |---|---|---|---|
 | Forge (https://github.com/Card-Forge/forge) | The oldest and most used. Computer player, online play, and a test mode without a screen for any number of matches, also Commander | GPL-3.0 | Test matches. Safest choice |
-| phase (https://github.com/phase-rs/phase) | New (March 2026), still an early version. Runs in the browser, has a computer player, play against others, a ready Docker server, and tools for computer-against-computer matches. Says it covers 84% of cards, 89% for Commander | Apache-2.0 | Playing alone or with friends in the browser. Maybe test matches later |
+| phase (https://github.com/phase-rs/phase) | New (March 2026), still an early version. Runs in the browser, has a computer player, play against others, a ready Docker server, and tools for computer-against-computer matches. Says it covers 84% of cards, 89% for Commander | Apache-2.0 | Playing alone or with friends in the browser, and possibly test matches |
 | XMage (https://github.com/magefree/mage) | Full rules, 28,000+ cards, computer player, online play | MIT | Backup for Forge |
 | mage-bench (https://github.com/GregorStocks/mage-bench) | Built on XMage. Lets Claude and other AIs play whole games, also Commander, and keeps replays and costs | Based on XMage, to be checked | The few matches Claude plays itself |
 | Argentum (https://github.com/wingedsheep/argentum-engine) | Plays in the browser, with a computer player. Still missing cards | MIT | Keep an eye on |
@@ -157,6 +157,7 @@ Suggestion: a simple flat practice table first. A 3D table is a lot of work and 
 | Cockatrice (https://github.com/Cockatrice/Cockatrice) | A table for playing online where players follow the rules themselves | GPL-2.0 | Ideas only |
 
 - Suggestion: Forge for the test matches, and try phase first for playing in the browser. Both can run next to our app.
+- phase has tools we would otherwise have to make (its `ai_commander` and `ai_duel` tools): many four-player Commander games in one go, the same shuffles again for a fair before-and-after comparison, and a count of how often a card was drawn and played. Using the same shuffles for both versions could lower the number of matches needed.
 - Before choosing: run the same decks in both and see which cards are missing, how long a match takes and how sensible the computer plays.
 - Forge's notes on its computer player and test mode: https://github.com/Card-Forge/forge/blob/master/docs/AI.md
 - Forge warns that matches can get very slow when the computer has a lot to think about. How long 200 Commander matches take on an Unraid server has to be measured.
