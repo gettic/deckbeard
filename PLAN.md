@@ -188,6 +188,35 @@ One person's folders for building MTG Arena decks with Claude. Last changed Augu
 - Keep numbered versions of a deck, so you can go back and compare. This fits the test matches well.
 - Copy a deck in the form MTG Arena accepts.
 
+### Apps that already do a lot of this (wide search, 1 January 2027, read about only, none tried)
+| App | What it already has | License |
+|---|---|---|
+| Bindarr (https://github.com/thenotoriousJeremy/bindarr, demo: https://bindarr.dev/demo/) | Docker, own logins, phone scanning, binders by page and pocket, boxes by row and divider, decks, trades, ManaBox and Moxfield files, Android app. Most used of these | MIT |
+| PakTrak (https://github.com/Addison16/PakTrak) | Unraid guide, scans a binder page or a stack, binders and boxes, decks that show where each card is, friends, works offline, dark mode. Started September 2026 | AGPL-3.0 |
+| OpenMTG (https://github.com/DredBaron/OpenMTG) | Docker, own logins, live Scryfall search, decks, trades, lent cards, locations | AGPL-3.0 |
+| Scrybox (https://github.com/Brenttime/scrybox) | Magic-only version of Bindarr, syncs decks from Moxfield. Storage places were removed | MIT |
+| MTG Library (https://github.com/daveSoupy/MTG-Card-Library) | Warns when two decks want the same card, and makes a pick list per box. One user, no login | MIT |
+| SortR (https://github.com/OutMyFocus/SortR) | Sorting rules by price, color, type or deck, and "sort in passes": how to sort a big pile with few piles on the table. Also runs a 3D-printed sorting machine | MIT |
+
+- None of their descriptions mention these parts of our plan: working out the whole storage setup for you, files for boxes that fit, Claude connected to your collection, and test matches with a report.
+- Choice to make before building: start from Bindarr (MIT lets us change and share it if we keep its license text), or make everything ourselves and borrow ideas. Suggestion: try Bindarr and PakTrak in a test copy first, and lean towards building on Bindarr so the time goes into the new parts.
+- PakTrak and OpenMTG are AGPL: using their code means ours must be AGPL too.
+- Ideas to borrow: pick list per box when building a deck, sorting a pile in passes, the same card wanted by two decks, working offline, undo a whole scan, lent cards.
+
+### Skills and connections for Claude (wide search, 1 January 2027, not installed)
+| Project | What it does | License |
+|---|---|---|
+| mtg-skills (https://github.com/dan-blanchard/mtg-skills) | Skills to build and tune decks, answer rules questions with the exact rule, and write a guide on how to play a deck. Active | 0BSD (free to use) |
+| mtg-mcp (https://github.com/nathanmartins/mtg-mcp) | Gives Claude card data, rules, combos and deck checks. Also reads EDHREC and Moxfield, which have their own terms | MIT |
+| mtg-brain (https://github.com/brunocmattos/mtg-brain) | Cards, rules and combos in one database, searchable by meaning, with a web app. In Portuguese | MIT |
+
+Read any skill fully before installing it, as was done with mtg-master.
+
+### Other useful pieces
+- MtgCsvHelper (https://github.com/StepKie/MtgCsvHelper, Apache-2.0): converts card files between ManaBox, Moxfield, Archidekt, Deckbox, Dragon Shield and more. Its list of what gets lost between them is useful too.
+- 3D boxes: adjustable designs on Printables (https://www.printables.com/model/204052-parametric-expandable-card-storage-system) and MakerWorld (https://makerworld.com/en/models/2369919-customizable-deck-box-scad). Their licenses could not be read, so check before using.
+- Closed apps that remember where a card is: ManaArchive (https://www.manaarchive.com), Mythic Tools (https://mythic.tools), Spellstash (https://spellstash.com). Ideas only.
+
 ### Scanning with the camera (looked up 1 January 2027, from project descriptions, nothing tried)
 Two ways to recognise a card:
 - **By its picture:** works without readable text. Reprints with the same art can look the same.
@@ -266,6 +295,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 6. The connection for Claude (small, so it could also come right after the collection)
 
 ## Still to decide
+- Build on Bindarr, or make everything ourselves?
 - What should the app do for me first?
 - Which Unraid server?
 - How friends reach the server safely from outside.

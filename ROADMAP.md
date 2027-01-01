@@ -14,6 +14,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
 - 📝 Load and save card files for ManaBox and Moxfield
 - 💡 The same for Archidekt, Deckbox and Dragon Shield
+- 💡 See your collection without internet, and undo a whole scan
 
 ## 2. Storage
 - 📝 Every card has a place: a box, a binder or a deck box
@@ -26,10 +27,12 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 When a box is full, get told how to split it without sorting everything again
 - 📝 Files for 3D printing boxes that fit your cards
 - 💡 Printed labels and dividers that match your boxes
+- 💡 Help with sorting a big pile in a few easy rounds
 
 ## 3. Decks
 - 📝 Load your deck lists
 - 📝 See which cards you own, which are missing and which are in another deck
+- 💡 A pick list per box when you put a deck together
 - 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
 - 📝 Test a deck: mana curve, sample hands and draw odds
 - 📝 A practice table to play your deck alone, with undo
