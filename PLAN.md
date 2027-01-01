@@ -14,7 +14,7 @@ One app that:
 | Where it runs | A Docker container on an Unraid server, opened in the browser on PC and phone | Gettic, 1 January |
 | Code | Its own GitHub repository that Unraid servers can install from | Gettic, 1 January |
 | Starting point | No complete collection today, only bits and pieces. Gettic wants to start all over | Gettic, 1 January |
-| Adding cards | Mainly with the phone camera (Android). Also by typing, with the card looked up while typing, and always ending on the right version | Gettic, 1 January |
+| Adding cards | With the phone camera (Android) or a webcam on the PC. Also by typing, with the card looked up while typing, and always ending on the right version | Gettic, 1 January |
 | ManaBox and Moxfield | Integrate with both as much as possible | Gettic, 1 January |
 | Decks | Many Commander decks, each in its own deck box | first brief, December |
 | Formats | Commander first. More formats later, so deck rules must be easy to add to | Gettic, 1 January |
@@ -22,6 +22,7 @@ One app that:
 | Where the collection lives | Each person chooses: our app, ManaBox, Moxfield or others | Gettic, 1 January |
 | Who uses it | Gettic and friends on Gettic's server, and others who run their own copy | Gettic, 1 January |
 | Sharing | Everything goes on GitHub | Gettic, 1 January |
+| Playing far apart | Both: real cards over webcam, and digital cards. Cards on the webcam are recognized on the PC, without a phone | Gettic, 1 January |
 | Look | Dark mode with a black and red theme as the default, nice and modern. Each person can pick another theme, so colors must be easy to swap from the start. Warnings need more than red alone, such as an icon or a word, because red is also the theme color | Gettic, 1 January |
 
 ### Added on 1 January, with Gettic's yes
@@ -325,7 +326,18 @@ The camera can't tell foil from normal (CollectorVision's fork says so too), so 
 |---|---|---|
 | CollectorVision (https://github.com/HanClinto/CollectorVision) | Recognises by picture, also in a phone browser, without uploading the photo. Strongest candidate | AGPL: an app using it has to share its code under the same terms |
 | mtg-scanner (https://github.com/peterdc201/mtg-scanner) | Recognises by picture with a webcam; adds sure matches by itself | GPL-3.0 |
+| Oracle (https://github.com/cfbender/oracle) | The recognition behind The Gathering (click a card on the webcam table) and ManaVault (scanning single cards). Runs inside the browser and knows over 52,000 pictures. New sets come in with updates | MPL-2.0 |
 | MTGCards (https://github.com/mrnickel/MTGCards) | Reads set code and card number in the phone browser | None found: ideas only, no code |
+
+**With a webcam on the PC, no phone needed (Gettic, 1 January).** Everything happens in the browser on the PC, so no picture has to be sent away. Two different jobs:
+1. *During a game:* the webcam hangs above the table. Click a card in anyone's picture and the app shows which card it is, with its text. Best match: Oracle with The Gathering. Their notes say about a tenth of a second per click on a desktop PC.
+   - If the player's deck is in the app, it looks in that deck first, which makes mistakes less likely.
+   - Clicking comes first. Following every card by itself, all the time, is much harder: cards overlap, get tapped or are turned over. Keep it as a later idea.
+2. *Adding cards to the collection:* hold or lay cards under the webcam one by one. A sure match is added by itself, and an unsure one shows versions to choose from. mtg-scanner works this way and can do a stack without the keyboard.
+- Same limits as with a phone: reprints with the same picture need the small print or a choice by hand, and foil is a button. The small print may be too small for a webcam above a whole playmat, but during a game the card's name is enough.
+- Needed: a 1080p webcam, straight above, light from the side.
+- The phone stays possible for people without a webcam.
+- Not tried yet. Test with real photos before choosing between Oracle and CollectorVision.
 
 - A phone browser only gives camera access to a page with a secure (https) address, so the app needs one even at home.
 
@@ -409,7 +421,6 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 
 ## Still to decide
 - Build on Deck Lotus or Bindarr, or make everything ourselves?
-- Playing far apart: webcam with real cards, digital cards, or both? Suggestion: both, at the same table.
 - What should the app do for me first?
 - Which Unraid server?
 - Which boxes and binders do I have now, and roughly how many cards?
