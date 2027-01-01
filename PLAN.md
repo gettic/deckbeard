@@ -24,6 +24,9 @@ One app that:
 | Sharing | Everything goes on GitHub | Gettic, 1 January |
 | Look | Dark mode with a black and red theme as the default, nice and modern. Each person can pick another theme, so colors must be easy to swap from the start. Warnings need more than red alone, such as an icon or a word, because red is also the theme color | Gettic, 1 January |
 
+### Added on 1 January, with Gettic's yes
+Backups, safe access from outside, Scryfall's rules, automatic tests and a setup guide are worked out further down. Also: one web app that fits the phone screen and can be put on the home screen like a normal app, instead of a separate Android app. The camera works in the browser when the address is secure (https). A separate Android app is only worth it if scanning in the browser turns out too slow.
+
 The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. Its sorting rules still count as the starting point.
 
 ## The parts
@@ -279,6 +282,13 @@ The camera can't tell foil from normal (CollectorVision's fork says so too), so 
 ### Card lookup
 - Scryfall: free, has pictures, prices and every version, and ManaBox accepts its card IDs. Suggested as the main source.
 - MTGJSON (https://mtgjson.com): free card data as files. Possible backup if Scryfall is down.
+- Scryfall's rules, read 1 January (https://scryfall.com/docs/api and https://scryfall.com/docs/api/rate-limits):
+  - Keep our own copy of the card data: they offer a daily file (about 54 MB packed) and want apps to use it for fast name lookups. Prices change once a day, so one download a day is enough. Typing a name then searches our copy, which is also quicker.
+  - Keep downloaded card pictures too, instead of fetching them each time.
+  - Live questions: at most 2 per second for searches and 10 per second for most others. Slow down when Scryfall says so, or the app can be blocked.
+  - The app must say its own name in every request.
+  - Card data must stay free to see, and the app must add something of its own, not just pass their data on.
+  - Card pictures: never cover or cut off the artist name or copyright, stretch, recolor or stamp them. So themes color the app, never the cards.
 
 ### How far ManaBox and Moxfield can be integrated (checked 1 January 2027)
 | | ManaBox | Moxfield |
@@ -316,19 +326,27 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - Everyone has their own login, cards, decks and boxes. Nobody sees or changes another person's collection unless it is shared.
 - Gettic is the admin and invites people. No open sign-up.
 - Friends are not on the home network, so the app needs a safe way in from outside: a secure (https) address. The phone camera needs that too.
-- Backups matter more, since it holds other people's collections.
+  - Option 1, Tailscale: a private network. Nothing is open to the internet, but every friend has to install an app and join.
+  - Option 2, a reverse proxy: a normal web address that friends just open. Easier for them, but the login page is on the internet, so logins and updates have to be strong.
+  - The app should work with both, so people who run their own copy can choose too.
+- Backups matter more, since it holds other people's collections:
+  - An automatic backup every day, keeping several older ones, in a folder the owner picks. Best on another disk or machine.
+  - An extra backup before every update of the app.
+  - Putting a backup back is tested too, not only making one.
+  - Each person can download their own collection as a file at any time.
 - Ideas: see what a friend owns (only if they allow it), lend cards, trade lists.
 
 ### Others running their own copy
 - GitHub holds the code, a guide, the license and a list of changes for each version.
 - It also holds the ready-made Docker image, so an Unraid user can install and update it from the Unraid page.
+- Clear setup guide: install on Unraid, let friends in safely, make and restore a backup, and update. Written for people who have never done it.
+- Automatic tests on GitHub for every change, so an update can't quietly break someone's collection. Most important: adding cards, sorting, loading and saving files, logins, and backups.
 - No personal data, passwords or card lists ever go on GitHub.
 - The license is AGPL version 3 (Gettic, 1 January). Others may use, change and even sell the app, but must share the source code of their version under the same license, also when people only use it as a website.
 - Code we borrow must fit with that. Fits: MIT, 0BSD, Apache-2.0, GPL-3.0 and AGPL-3.0, with credit and the original license text kept. Does not fit: no license, "personal use only" or non-commercial. GPL-2.0, such as Cockatrice, has to be checked first.
 - The GitHub is public from the start, with `ROADMAP.md` for friends to read and an idea form for their input (Gettic, 1 January). The roadmap is updated with every change to this plan.
 - Wizards' Fan Content Policy (https://company.wizards.com/en/legal/fancontentpolicy, read 1 January): the app must be free and carry their "unofficial" note, and may not use their logos, trademarks or mana symbols. So we draw our own color marks.
 - The policy doesn't say if "MTG" in an app name is allowed. Decide on the name before the first version comes out.
-- Still to check: Scryfall's rules for apps.
 
 ## Suggested order
 1. Collection, in Docker from the start
@@ -342,7 +360,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - Build on Bindarr, or make everything ourselves?
 - What should the app do for me first?
 - Which Unraid server?
-- How friends reach the server safely from outside.
+- How friends reach the server safely from outside: Tailscale or a normal web address.
 - Which boxes and binders do I have now, and roughly how many cards?
 
 ## Ideas to spitball

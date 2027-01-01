@@ -63,5 +63,10 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Install it on your own Unraid server
 - 📝 A modern dark look in black and red
 - 📝 Other themes to choose from, for each person
-- 📝 Works in the browser on phone and PC
+- 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
+- 📝 Automatic backups, and an easy way to put one back
+- 📝 Download your own collection whenever you want
+- 📝 A safe way for friends to get in from outside
+- 📝 A setup guide for beginners
+- 📝 Automatic tests before every update
 - 📝 Let Claude look at your collection and help you build decks
