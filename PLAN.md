@@ -715,6 +715,8 @@ The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which fe
 
 The PC program doesn't have to talk to the server yet.
 
+**Unraid's Apps tab (Gettic, 1 January: wait until 0.1.0):** the files are ready (`ca_profile.xml` and `unraid/deckbeard.xml`). When 0.1.0 can show cards: update the text about Deckbeard, tell Gettic it's time, and Gettic sends it in at https://ca.unraid.net/submit/new. It needs two-step login on GitHub, and the name can't change afterwards.
+
 **To do for the next version:** the installer still has the old standard look with a blue picture. Give it the wizard and our colors.
 
 **Your own place for the collection (Gettic, 1 January):** the Unraid version has two folders from the first version. `/data` holds the cards, decks and everything people add, and can be put on any drive. `/config` holds Deckbeard's own settings and stays in appdata. In 0.0.1 both are empty.
