@@ -1,6 +1,8 @@
 ## The PC program
 
-The program looks for a new version each time you open it. If there is one, you see it at the bottom of the window.
+The program looks for a new version when you open it, every hour while it's open, and when you come back to it after a while. If there is one, you see it at the bottom of the window. You can also click **Check for updates** there.
+
+Do you still have version 0.0.3 or older? Then close the program and open it again, because it only looks when it opens.
 
 1. Click **Update now**.
 

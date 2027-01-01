@@ -5,7 +5,7 @@ Thank you for helping! You don't have to know anything about computers. It's mos
 
 **What is Deckbeard?** A free app for Magic: The Gathering cards. It will keep track of your cards, help you build and test decks, and tell you which card goes in which box. Right now it's **an empty shell**: you can open it, but it can't do anything with cards yet. We want to know that it works on other people's PCs and phones before we fill it.
 
-**What to test now: version 0.0.3.** Everything in the steps below. We haven't tried it on other people's PCs yet, so all of it is new.
+**What to test now: version 0.0.4.** The installer is new: it has the wizard, and it asks if Deckbeard is only for you or for everyone on the PC. Do you already have 0.0.3? Then close it, open it again, click **Update now**, and tell us if that worked.
 
 It takes about 10 minutes. Stop whenever you like. Half a test helps too.
 

@@ -1,6 +1,6 @@
 [package]
 name = "deckbeard"
-version = "0.0.3"
+version = "0.0.4"
 description = "Deckbeard, the PC program"
 license = "AGPL-3.0-only"
 repository = "https://github.com/gettic/deckbeard"
@@ -13,6 +13,7 @@ tauri-build = "2.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = "2.13"
+tauri-plugin-opener = "2"
 tauri-plugin-updater = "2.14"
 
 [profile.release]

@@ -22,6 +22,8 @@ button {
   font: inherit; font-weight: 600; cursor: pointer;
 }
 button:hover { background: #d3202f; }
+.quiet { padding: 8px 0; background: none; color: #b5aeb0; font-weight: 400; text-decoration: underline; }
+.quiet:hover { background: none; color: #fff; }
 button:disabled { opacity: 0.6; cursor: default; }
 button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 [hidden] { display: none; }

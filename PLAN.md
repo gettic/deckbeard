@@ -2,7 +2,7 @@
 
 **The name:** Deckbeard, chosen by Gettic on 1 January 2027: a wizard with a big beard, and a joke on "neckbeard", because Magic players are big nerds. Until then it was called MTG Wizzard. "Cardkeeper" was dropped because 62 GitHub projects already use it.
 
-**Building since 1 January 2027, when Gettic said go.** Version 0.0.1 is out. New ideas still go in here first.
+**Building since 1 January 2027, when Gettic said go.** The empty shells are out, and Gettic said go for 0.1.0 the same day. New ideas still go in here first.
 
 **The guide:** the [wiki](https://github.com/gettic/deckbeard/wiki) is for people who are not tech nerds (Gettic, 1 January). Every change people can see is written there too, in the same go. The pages are in the `wiki` folder and are copied to the wiki by themselves.
 
@@ -741,18 +741,44 @@ The PC program doesn't have to talk to the server yet.
 
 **Unraid's Apps tab (Gettic, 1 January: wait until 0.1.0):** the files are ready (`ca_profile.xml` and `unraid/deckbeard.xml`). When 0.1.0 can show cards: update the text about Deckbeard, tell Gettic it's time, and Gettic sends it in at https://ca.unraid.net/submit/new. It needs two-step login on GitHub, and the name can't change afterwards.
 
-**To do for the next version:** the installer still has the old standard look with a blue picture. Give it the wizard and our colors.
-
 **Your own place for the collection (Gettic, 1 January):** the Unraid version has two folders from the first version. `/data` holds the cards, decks and everything people add, and can be put on any drive. `/config` holds Deckbeard's own settings and stays in appdata. In 0.0.1 both are empty.
-- For 0.1.0: nothing people add may ever be saved only outside `/data`, and a test checks that (see "Where the cards are kept"). The app needs permission to write in both folders on Unraid (user 99, group 100). If the folder is missing or can't be written to, the app says so clearly and doesn't quietly start with an empty collection, for example when a drive isn't ready.
+- For 0.1.0: nothing people add may ever be saved outside `/data`, except in backups, and a test checks that. The app needs permission to write in both folders on Unraid (user 99, group 100). If the folder is missing or can't be written to, the app says so clearly and doesn't quietly start with an empty collection, for example when a drive isn't ready.
+- **For 0.1.0, how the PC program knows it's on the right server (Gettic, 1 January):**
+  - The first time, the program asks for the server's address, such as `http://192.168.1.10:21993` or `https://cards.example.com`. It checks that a Deckbeard answers there, remembers it, and then you log in.
+  - Every Deckbeard server gets its own number the first time it starts, kept in `/data`. The program remembers that number, so it notices if the same address suddenly leads to another server.
+  - It always shows which server it's on, and you can switch.
+  - If the server can't be reached, or it's another one than before, the program says so clearly. It never shows an empty collection instead.
+  - If the address is plain http and not on the home network, it warns before you log in.
 
 **Where the cards are kept (Gettic asked, 1 January):** in SQLite, a database that is one file inside Deckbeard. No MySQL needed: nothing to install, no password, easy to back up, and plenty fast for a group of friends. Deck Lotus uses it too.
-- **Which folder (proposal, needs Gettic's yes before 0.1.0):** the database that is in use sits in `/config`, and a full copy goes to `/data` shortly after every change and every night. So `/data` still holds everything, on the drive you chose.
-  - Why: the folder for the collection is often on a big hard disk that sleeps. Then every look-up would wait for it to start. Unraid also puts an extra layer between programs and its shares, and people have reported damaged databases there, mostly with older versions. We found no official word that it is safe or unsafe. `/config` is normally on the fast drive.
-  - If `/config` is lost, Deckbeard offers to start from the newest copy in `/data`. At most the last few minutes are gone.
-  - People who know what they are doing can still choose another place for it, but never a network folder.
-- **Safe settings:** only one program uses the file, without the faster "WAL" mode, because that mode needs shared memory that such a layer may not handle well. Copies are made with SQLite's own way (`VACUUM INTO`), never by copying a file in use, and get their final name only when they are complete. Check the file at every start, and say so clearly if it is damaged.
-- Card data from Scryfall goes in a second file. It can always be downloaded again, so the real collection stays small and quick to copy.
+- **Which folder (Gettic, 1 January): the collection lives in `/data`,** the folder you chose. We had proposed `/config`, and Gettic said no, because then there is no reason to have a data folder.
+- **Made as safe as possible there.** Unraid puts an extra layer between programs and its shares, and people have reported damaged databases there, mostly with older versions. We found no official word that it is safe or unsafe. So:
+  - Only one program uses the file, and it keeps the file for itself the whole time. Then it doesn't depend on that layer to keep others out.
+  - Not the faster "WAL" mode, because that needs shared memory that such a layer may not handle well. The older way (a rollback journal) with the strictest saving setting.
+  - Check the file at every start. If it is damaged, say so clearly, change nothing, and offer the newest good backup.
+  - A backup every day, made with SQLite's own way (`VACUUM INTO`), never by copying a file in use. It gets its final name only when it is complete and checked. One set in `/data`, and one in `/config`, which is normally on another drive.
+  - Tests stop the container in the middle of saving, many times, also on a folder with such an extra layer. Nothing that was saved may be lost, and the file must be whole.
+- **Fast anyway:** the list of all cards from Scryfall and the pictures are not the collection and can always be downloaded again, so they are in `/config`. Looking up a card doesn't wake a sleeping disk. The collection is small, so it is kept in memory after the first look. Only saving has to wait for the disk.
+- **How we keep Deck Lotus as the base (small test done, 1 January):** it has cards and collection in one file. SQLite can open a second file next to the first and finds the tables in both, so most of its code stays as it is. To change: the links from people's cards to the card list (SQLite can't check links between files), the numbers of cards and printings (made from their fixed ID, so they stay the same when the card list is downloaded again), and its importer, backup and saving mode. A card that is gone from the list must still show in the collection, so name, set and number are saved with it.
+- **Rule (Gettic, 1 January): Deckbeard uses at most 5 GB in `/config`,** the fast drive. Maybe more later. We choose what goes there, and the wiki explains it. The app keeps to it by itself, and a test checks it with a small limit.
+  - Measured on 1 January 2027 with Scryfall's real files: 120,387 printings of 39,559 cards. Scryfall's file is 56 MB packed and 659 MB unpacked, but what we keep of it, with the search index, is about 130 MB. With every language: 552,458 printings, 219 MB packed, 3 GB unpacked, and about 330 MB for us. 15 card pictures were 110 KB on average.
+  - The update reads the packed file while it downloads, so the unpacked list is never saved. It builds a new list next to the old one and switches when it is complete.
+
+  | In `/config` | At most |
+  |---|---|
+  | Card list with search, old and new at the same time during an update | 1 GB |
+  | Extra copies of the collection | 0.5 GB |
+  | Logs | 50 MB |
+  | Settings and small files | a few MB |
+  | Pictures of cards you have looked at | 3 GB, about 27,000 pictures |
+  | Kept free | about 0.4 GB |
+
+  - Pictures give way first: when it gets full, the ones not looked at for the longest time go. Before an update, the app checks that there is room, both under the limit and on the drive itself. If there isn't, it keeps the old list and says so.
+  - Settings show how much is used, and for what.
+  - **Only the English card list for now (Gettic, 1 January):** nobody here uses other languages much. Scryfall's "default cards" file is that list, and it also has the few cards that were never printed in English, so nothing is missing. Other languages become an option in 0.12.0. Each card you own has a place for its language from 0.1.0, so nothing has to be rebuilt.
+  - **Nothing of yours is only in `/config`.** Logins, people's settings and the collection are in `/data`, and so in the backups. In `/config` is also the secret that keeps people logged in. If the folder is deleted, everyone logs in again, and the card list and pictures are downloaded again. The extra copies of the collection there are gone too, but the real one is still in `/data`.
+  - The program itself is in Unraid's Docker space, outside both folders: 32 MB to download and 72 MB on the server for 0.0.3.
+- The guide says which kinds of folders are best: a fast drive if you have room, a normal Unraid share is fine, never a network folder from another machine.
 - **Your own database (Gettic, 1 January), in 0.18.0:** MySQL, MariaDB or PostgreSQL as a choice. With a connection test, a move that counts everything before and after and keeps the old copy, and backups in our own format, so they can be put back in any of them.
   - From 0.1.0, all reading and writing goes through one part of the code, which is ready to wait for an answer from another machine, and our tests can run against every kind of database.
   - Deck Lotus talks to SQLite directly in roughly 50 files, and never waits, while MySQL and PostgreSQL always need that. Changing all of it at once would make 0.1.0 much bigger. So we take over its parts one version at a time, and change each part when we take it. For 0.1.0 that is only logins, cards and the collection. To be confirmed in the test copy.
@@ -777,7 +803,7 @@ The PC program doesn't have to talk to the server yet.
 - the collection is kept in its own folder, so an update never touches it
 
 **How the self-update works:**
-- The program looks for a new version on our GitHub page when it starts, says what is new, and only updates after a click. It never installs anything in secret.
+- The program looks for a new version on our GitHub page when it starts, every hour, and when you come back to it (from 0.0.4, after Gettic's test on 1 January), says what is new, and only updates after a click. It never installs anything in secret.
 - Every update is signed with our own free key, and the program refuses anything else. [Tauri's updater](https://v2.tauri.app/plugin/updater/) always requires this. It is not the paid Windows signature, so the warning stays.
 - The key is kept as a secret on GitHub, never in the code. If it is lost, people have to download the program again by hand, so it needs a safe backup.
 - On Windows the program closes while it updates.

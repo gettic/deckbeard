@@ -1,6 +1,7 @@
 // Installs an older version, opens it, clicks "Update now" and checks that the new version opens.
 // node update.mjs <old setup.exe> <new version> [folder with latest.json and the new setup.exe]
 // With a folder, updates come from this computer. Without it, they come from GitHub.
+// FOR=everyone tests the install in Program Files. Otherwise it's only for this user.
 import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
@@ -10,17 +11,38 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
 const [oldSetup, newVersion, feed] = process.argv.slice(2);
-const exe = join(process.env.LOCALAPPDATA, "Deckbeard", "deckbeard.exe");
+const everyone = process.env.FOR === "everyone";
+const mine = join(process.env.LOCALAPPDATA, "Deckbeard", "deckbeard.exe");
+const shared = join(process.env.ProgramFiles, "Deckbeard", "deckbeard.exe");
+const exe = everyone ? shared : mine;
+
+// The version Windows knows for this user (HKCU) or for everyone (HKLM).
+function installed(root) {
+  try {
+    const out = execFileSync("reg", ["query", `${root}\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Deckbeard`, "/v", "DisplayVersion", "/reg:64"], { stdio: "pipe" }).toString();
+    return out.match(/DisplayVersion\s+REG_SZ\s+(\S+)/)?.[1];
+  } catch { return undefined; }
+}
+function onlyOne(version) {
+  assert.equal(installed(everyone ? "HKLM" : "HKCU"), version);
+  assert.equal(installed(everyone ? "HKCU" : "HKLM"), undefined, "Installed twice");
+  assert.ok(!existsSync(everyone ? mine : shared), "Installed twice");
+}
 mkdirSync("pictures", { recursive: true });
 
 let damaged = false;
+let released = false;
+let looks = 0;
 let downloads = 0;
 if (feed) {
   const setup = readdirSync(feed).find((f) => f.endsWith("-setup.exe"));
   const latest = JSON.parse(readFileSync(join(feed, "latest.json"), "utf8"));
   latest.platforms["windows-x86_64"].url = "http://127.0.0.1:8787/setup.exe";
   createServer((req, res) => {
-    if (req.url === "/latest.json") return res.end(JSON.stringify(latest));
+    if (req.url === "/latest.json") {
+      looks++;
+      return res.end(JSON.stringify(released ? latest : { ...latest, version: "0.0.0" }));
+    }
     downloads++;
     const file = readFileSync(join(feed, setup));
     if (damaged) file[file.length >> 1] ^= 255;
@@ -47,7 +69,7 @@ const text = (page, id) => page.locator(`#${id}`).textContent();
 const status = (page, part) =>
   page.waitForFunction((p) => document.getElementById("status").textContent.includes(p), part, { timeout: 60000 });
 
-execFileSync(oldSetup, ["/S"]);
+execFileSync(oldSetup, everyone ? ["/S", "/ALLUSERS"] : ["/S"]);
 for (let i = 0; i < 60 && !existsSync(exe); i++) await sleep(1000);
 assert.ok(existsSync(exe), "The program was not installed");
 // Lets this test click in the window. Only for GitHub's throwaway machine, never for a real PC.
@@ -61,6 +83,25 @@ const oldText = await text(page, "version");
 console.log("Opened:", oldText);
 assert.notEqual(oldText, `Version ${newVersion}`);
 assert.match(await page.locator("main").textContent(), /More is coming later/);
+
+if (feed) {
+  // The new version comes out while the program is open. Only the clock is moved, the rest is real.
+  const later = (minutes) => page.evaluate((m) => { const now = Date.now; Date.now = () => now() + m * 60000; }, minutes);
+  await status(page, "You have the newest version. Last checked at");
+  await later(11);
+  const before = looks;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  for (let i = 0; i < 20 && looks === before; i++) await sleep(500);
+  assert.equal(looks, before + 1, "It did not look when the window came back");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await sleep(2000);
+  assert.equal(looks, before + 1, "It looks too often");
+  released = true;
+  await later(61);
+  await page.waitForFunction(() => !document.getElementById("update").hidden, null, { timeout: 90000 });
+  assert.equal(await text(page, "version"), oldText);
+  console.log("It finds a new version while it stays open");
+}
 await status(page, `Version ${newVersion} is ready`);
 await page.screenshot({ path: "pictures/before-update.png" });
 
@@ -77,7 +118,7 @@ if (feed) {
   assert.equal(await text(page, "version"), oldText);
   damaged = false;
   console.log("A damaged update is refused");
-  await page.click("#again");
+  await page.click("#check");
   await status(page, `Version ${newVersion} is ready`);
 }
 
@@ -101,4 +142,21 @@ console.log("It says:", last);
 assert.ok(last.startsWith("You have the newest version") || (feed && last.startsWith("Couldn't look for a new version")), last);
 await page.screenshot({ path: "pictures/after-update.png" });
 console.log("Updated by itself to:", now);
+await page.click("#tell");
+const opened = () => execFileSync("powershell", ["-NoProfile", "-Command",
+  "(Get-CimInstance Win32_Process | Where-Object { $_.Name -ne 'powershell.exe' }).CommandLine"]).toString();
+for (let i = 0; i < 20 && !opened().includes("2-problem.yml"); i++) await sleep(1000);
+assert.ok(opened().includes(`&version=${newVersion}`), "The form did not open in the browser");
+console.log("Tell us opens the form, with the version filled in");
+onlyOne(newVersion);
+console.log("Installed once,", everyone ? "for everyone" : "only for this user");
+
+await browser.close().catch(() => {});
+execFileSync("taskkill", ["/IM", "deckbeard.exe", "/F"]);
+await sleep(2000);
+execFileSync(join(exe, "..", "uninstall.exe"), ["/S"]);
+for (let i = 0; i < 30 && (existsSync(exe) || installed("HKLM") || installed("HKCU")); i++) await sleep(1000);
+assert.ok(!existsSync(exe) && !installed("HKLM") && !installed("HKCU"), "Something is left after uninstalling");
+for (const place of [process.env.PUBLIC, process.env.USERPROFILE]) assert.ok(!existsSync(join(place, "Desktop", "Deckbeard.lnk")), "The shortcut is still there");
+console.log("Uninstalled, and nothing is left");
 process.exit(0);

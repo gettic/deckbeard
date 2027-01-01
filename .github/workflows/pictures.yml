@@ -2,8 +2,12 @@ name: Pictures for the guide
 # Run by hand when the installer changes, then put the new pictures in wiki/pictures.
 on:
   workflow_dispatch:
+    inputs:
+      run:
+        description: Number of a "Build and test" run, to see an installer that isn't released yet
 permissions:
   contents: read
+  actions: read
 jobs:
   installer:
     runs-on: windows-latest
@@ -14,7 +18,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo gettic/deckbeard --pattern "*-setup.exe"
+          if ("${{ inputs.run }}") { gh run download "${{ inputs.run }}" --repo gettic/deckbeard -n desktop -D built; Move-Item built\new\*-setup.exe . }
+          else { gh release download --repo gettic/deckbeard --pattern "*-setup.exe" }
           New-Item -ItemType Directory shots | Out-Null
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           Add-Type 'using System; using System.Runtime.InteropServices; public class Win { [StructLayout(LayoutKind.Sequential)] public struct R { public int L,T,Ri,B; } [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h,int a,out R r,int s); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }'

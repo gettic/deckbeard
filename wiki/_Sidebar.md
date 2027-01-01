@@ -8,6 +8,7 @@
 **Good to know**
 - [What works now](What-works-now)
 - [Is it safe?](Is-it-safe)
+- [Where things are kept](Where-things-are-kept)
 - [Words explained](Words-explained)
 - [How to help](How-to-help)
 - [Get help](Get-help)

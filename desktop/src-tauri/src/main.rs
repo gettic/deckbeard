@@ -1,6 +1,7 @@
 // No extra console window next to the program.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::UpdaterExt;
 
 #[derive(serde::Serialize)]
@@ -12,6 +13,16 @@ struct NewVersion {
 #[tauri::command]
 fn app_version(app: tauri::AppHandle) -> String {
     app.package_info().version.to_string()
+}
+
+/// Opens our form in the browser, with the version filled in. It can't open anything else.
+#[tauri::command]
+fn tell_us(app: tauri::AppHandle) -> Result<(), String> {
+    let url = format!(
+        "https://github.com/gettic/deckbeard/issues/new?template=2-problem.yml&where=The+PC+program&version={}",
+        app.package_info().version
+    );
+    app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
 
 /// Looks for a new version. Downloads nothing.
@@ -48,9 +59,11 @@ async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             app_version,
+            tell_us,
             check_for_update,
             install_update
         ])

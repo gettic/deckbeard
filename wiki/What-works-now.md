@@ -1,8 +1,10 @@
-## Version 0.0.1
+## Version 0.0.4
 
 - Deckbeard runs on your own Unraid server, and shows a small website.
 - You can download the PC program from that website.
-- The PC program opens, and can update itself when you click.
+- The PC program opens, and can update itself when you click. You can install it only for you, or for everyone on the PC.
+- On Unraid, you can switch on **Use Tailscale** to open Deckbeard safely from outside your home.
+- The website and the PC program have a link to tell us when something is wrong.
 
 It can't keep track of cards yet.
 

@@ -83,6 +83,7 @@ jobs:
           cat > old.json <<'J'
           {"version":"0.0.0","plugins":{"updater":{"dangerousInsecureTransportProtocol":true,"endpoints":["http://127.0.0.1:8787/latest.json","https://github.com/gettic/deckbeard/releases/latest/download/latest.json"]}}}
           J
+          rm -rf src-tauri/target/release/bundle   # The saved files can hold an older installer
           npx --yes $TAURI build --config old.json
           mkdir -p old new
           mv src-tauri/target/release/bundle/nsis/*-setup.exe old/old-setup.exe
@@ -105,6 +106,15 @@ jobs:
           npm install --no-save --no-package-lock $PLAYWRIGHT
           v=$(jq -r .version ../src-tauri/tauri.conf.json)
           node update.mjs "$(cygpath -w ../old/old-setup.exe)" "$v" ../new
+          mkdir -p pictures-me && mv pictures/* pictures-me/
+          FOR=everyone node update.mjs "$(cygpath -w ../old/old-setup.exe)" "$v" ../new
+          mv pictures-me/* pictures/
+      - name: The installer's windows, and updating the version people have now
+        timeout-minutes: 5
+        shell: pwsh
+        run: ./test/installer.ps1
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
