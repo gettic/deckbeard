@@ -1,3 +1,6 @@
+- Something is wrong? [Use this form](https://github.com/gettic/deckbeard/issues/new?template=2-problem.yml).
+- Do you have an idea? [Use this one](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
+
 Thank you for helping! You don't have to know anything about computers. It's most useful for us to see where you get stuck.
 
 **What is Deckbeard?** A free app for Magic: The Gathering cards. It will keep track of your cards, help you build and test decks, and tell you which card goes in which box. Right now it's **an empty shell**: you can open it, but it can't do anything with cards yet. We want to know that it works on other people's PCs and phones before we fill it.
@@ -38,9 +41,6 @@ Done testing? You can remove the program in **Settings**, under **Apps** and **I
 ## Tell us how it went
 
 **[Click here to tell us](https://github.com/gettic/deckbeard/issues/new?template=1-test.yml)**. It's a short form, and only one question has to be answered. Press the green button at the bottom when you're done.
-
-- Something is wrong? [Use this form](https://github.com/gettic/deckbeard/issues/new?template=2-problem.yml).
-- Do you have an idea? [Use this one](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
 **You need a free GitHub account.** Don't have one?
 
