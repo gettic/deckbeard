@@ -430,6 +430,14 @@ The camera can't tell foil from normal (CollectorVision's fork says so too), so 
 - We can ask Moxfield for permission to read decks from a link. Its terms still have to be read directly; I only have this second-hand.
 - Sources: https://manabox.app/guides/collection/import-export/ , https://manabox.app/guides/decks/import-export/ , https://manabox.app/guides/sync/cloud-sync/ , https://github.com/jirissman/sld-vault/issues/18 , https://github.com/Cockatrice/Cockatrice/issues/4068
 
+**Ready-made Commander decks (precons): no scanning needed.** Checked on 1 January: MTGJSON's free list (https://mtgjson.com/api/v5/DeckList.json) has 206 Commander decks from the shops, from 2011 to now. In the one opened as a sample, all 100 cards were there, with the exact version and foil or not.
+- Pick a deck by name and all its cards are added at once, with the deck box as their place. Many decks can be ticked in one go, to add them together.
+- Changed some cards? Tick what came out and add what went in. The cards that came out get a place among the loose cards.
+- Special editions of the same deck are listed separately, so the app shows both and asks which one it is.
+- Not sure a deck is still complete? Lay it out and scan it, and the app shows what is missing or extra.
+- So start with the decks, then scan only the loose cards, pile by pile. Cards from ready-made decks are never mixed into the sorting, unless a deck is taken apart.
+- Many deck boxes need a place too: each gets a label and a spot on a shelf, so the app can say where a deck is.
+
 **Idea for starting over, in small piles:**
 1. Scan a pile with the camera in our app.
 2. The app says where each card goes: after every card, or as one sorted list for the whole pile (both offered, the list as start setting).
@@ -488,7 +496,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 ## Still to decide
 - What should the app do for me first?
 - Which Unraid server?
-- Which boxes and binders do I have now, and roughly how many cards?
+- Which boxes and binders do I have now?
 
 ## Ideas to spitball
 - Scan mode on the phone: big text showing only where the next card goes.

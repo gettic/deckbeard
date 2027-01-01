@@ -9,6 +9,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 ## 1. Your collection
 - 📝 Scan cards with your phone camera, or with a webcam on your PC
 - 📝 Type a name, see suggestions as you type, and tap the right version
+- 📝 Add a whole ready-made Commander deck by picking its name, without scanning
 - 📝 Set quantity, foil, condition and language
 - 📝 See pictures and prices
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
