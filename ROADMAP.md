@@ -1,14 +1,14 @@
 # Roadmap
 
-What MTG Wizzard should be able to do, one small version at a time. Nothing is built yet, and everything can still change.
+What Deckbeard should be able to do, one small version at a time. Nothing is built yet, and everything can still change.
 
-**Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/mtg-wizzard/issues/new/choose).
+**Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new/choose).
 
 💡 idea   📝 planned   🔨 being built   ✅ ready to use
 
 | Version | What you get |
 |---|---|
-| [0.0.1](#version-001) | Two empty shells: the PC program and the Unraid version |
+| [0.0.1](#version-001) | Two empty shells: the Unraid version with a website, and the PC program |
 | [0.0.2](#version-002) | Your first cards |
 | [0.0.3](#version-003) | Your cards in and out, safely |
 | [0.0.4](#version-004) | Scanning |
@@ -22,11 +22,11 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 | [Later](#ideas-for-later) | Ideas without a version yet |
 
 ## Version 0.0.1
-**Two empty shells.** They don't do anything yet. The PC program opens a black window that says more is coming, and the Unraid version shows a simple page. From here on, every new version adds something to both.
+**Two empty shells.** First the Unraid version: a small website where you download the installer for the PC program. Then the PC program, which opens a black window that says more is coming. From here on, every new version adds something to both.
 
-- 📝 A real desktop program to download, for people who prefer that
-- 📝 The desktop program updates itself: it tells you about a new version, and you click to get it
 - 📝 Install it on your own Unraid server
+- 📝 Download the PC program from its website: one installer, nothing else to install, for people who prefer that
+- 📝 The desktop program updates itself: it tells you about a new version, and you click to get it
 - 📝 Automatic tests before every update
 
 ## Version 0.0.2

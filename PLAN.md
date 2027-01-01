@@ -1,4 +1,6 @@
-# MTG Wizzard: the plan (draft 1, 1 January 2027)
+# Deckbeard: the plan (draft 1, 1 January 2027)
+
+**The name:** Deckbeard, chosen by Gettic on 1 January 2027: a wizard with a big beard, and a joke on "neckbeard", because Magic players are big nerds. Until then it was called MTG Wizzard. "Cardkeeper" was dropped because 62 GitHub projects already use it.
 
 We are only collecting inputs. Nothing gets built until Gettic says so.
 
@@ -686,12 +688,16 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which feature goes in which version is a suggestion from Claude, and can change.
 
 **Version 0.0.1 is two empty shells** (Gettic, 1 January: "just so we have it and we can start adding stuff from the start"). It is done when:
-- the PC program can be downloaded from our GitHub page, with the warning text, and opens a black window that says more is coming
+- the Unraid version starts as a Docker container and shows a small website, and can be updated from Unraid. This part comes first
+- the installer for the PC program can be downloaded from that website, with the warning text. The installer is packed inside the container, so it always fits the server's version. It is on our GitHub page too, where the self-update gets new versions
+- the PC program opens a black window that says more is coming
 - the PC program can update itself, proved with a real update from one release to the next
-- the Unraid version starts as a Docker container and shows a simple page in the browser, and can be updated from Unraid
 - both are built on GitHub, and the automatic tests pass
 
 The PC program doesn't have to talk to the server yet.
+
+**One installer, nothing else (Gettic, 1 January):** people who use the PC program never have to install anything besides it. It needs Microsoft's WebView2, which is already in Windows 11 and most Windows 10 PCs. If it is missing, our installer gets it by itself.
+- Idea, not decided: let the program also work on its own, without a server, for people who don't have one. The collection would then be on that PC only.
 
 **Version 0.0.2 is the first real one.** First try Deck Lotus in a separate test copy, to see if it is good enough to build on. Then it is done when:
 - it opens in the browser on PC and phone, and in the PC program, in black and red

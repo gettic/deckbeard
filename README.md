@@ -1,8 +1,15 @@
-<p align="center">
-  <img src="art/made-with-ai.png" width="800" alt="Made with AI, by a player, not a programmer. Everything here, the code, the plans and the artwork, is made with AI (Claude and free image tools). I'm no programmer. I'm just an old-school nerd who loves playing Magic, so I wanted to make this.">
-</p>
+<div align="center">
 
-<h1 align="center">MTG Wizzard</h1>
+# $\color{#D29A00}{\text{𝗠𝗮𝗱𝗲 𝘄𝗶𝘁𝗵 𝗔𝗜}}$
+
+### $\color{#F0383B}{\text{𝗯𝘆 𝗮 𝗽𝗹𝗮𝘆𝗲𝗿,}}$ $\color{#F0383B}{\text{𝗻𝗼𝘁 𝗮 𝗽𝗿𝗼𝗴𝗿𝗮𝗺𝗺𝗲𝗿}}$
+
+**Everything here, the code, the plans and the artwork, is** $\color{#D29A00}{\text{𝗺𝗮𝗱𝗲 𝘄𝗶𝘁𝗵 𝗔𝗜}}$ **(Claude and free image tools).**<br>
+$\color{#F0383B}{\text{𝗜'𝗺 𝗻𝗼 𝗽𝗿𝗼𝗴𝗿𝗮𝗺𝗺𝗲𝗿.}}$ **I'm just an** $\color{#D29A00}{\text{𝗼𝗹𝗱-𝘀𝗰𝗵𝗼𝗼𝗹 𝗻𝗲𝗿𝗱}}$ **who loves playing** $\color{#F0383B}{\text{𝗠𝗮𝗴𝗶𝗰}}$**, so I wanted to make this.**
+
+</div>
+
+<h1 align="center">Deckbeard</h1>
 
 <p align="center">
   <img src="art/mascot.jpg" width="420" alt="An old wizard with cards flying around him in red fire">
@@ -17,7 +24,7 @@ An all-in-one app for your Magic: The Gathering cards, running on your own serve
 **We are still planning. There is no app to try yet.**
 
 - **[See the roadmap](ROADMAP.md)**: everything we want it to do
-- **[Share an idea](https://github.com/gettic/mtg-wizzard/issues/new/choose)**: tell us what you would want (needs a free GitHub account)
+- **[Share an idea](https://github.com/gettic/deckbeard/issues/new/choose)**: tell us what you would want (needs a free GitHub account)
 - [The full plan](PLAN.md): our working notes, with sources
 - [Everything we found](FINDS.md): programs, sites and ideas, sorted by what they are for
 
@@ -25,4 +32,4 @@ An all-in-one app for your Magic: The Gathering cards, running on your own serve
 
 Copyright (C) 2027 Gettic. Free and open source under the [GNU AGPL, version 3](LICENSE). You may use, change and share it. If you share a changed version, or let others use one over a network, you must offer them its source code under the same license.
 
-MTG Wizzard is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
+Deckbeard is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
