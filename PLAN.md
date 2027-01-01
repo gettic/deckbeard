@@ -201,7 +201,7 @@ One person's folders for building MTG Arena decks with Claude. Last changed Augu
 
 - None of their descriptions mention these parts of our plan: working out the whole storage setup for you, files for boxes that fit, Claude connected to your collection, and test matches with a report.
 - Choice to make before building: start from Bindarr (MIT lets us change and share it if we keep its license text), or make everything ourselves and borrow ideas. Suggestion: try Bindarr and PakTrak in a test copy first, and lean towards building on Bindarr so the time goes into the new parts.
-- PakTrak and OpenMTG are AGPL: using their code means ours must be AGPL too.
+- PakTrak and OpenMTG are AGPL, the same as ours, so their code may be used with credit.
 - Ideas to borrow: pick list per box when building a deck, sorting a pile in passes, the same card wanted by two decks, working offline, undo a whole scan, lent cards.
 
 ### Skills and connections for Claude (wide search, 1 January 2027, not installed)
@@ -322,7 +322,8 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - GitHub holds the code, a guide, the license and a list of changes for each version.
 - It also holds the ready-made Docker image, so an Unraid user can install and update it from the Unraid page.
 - No personal data, passwords or card lists ever go on GitHub.
-- Since the code is shared anyway, an AGPL license would fit and lets us use the CollectorVision scanner. The mtg-master code (MIT) can be used too, with credit.
+- The license is AGPL version 3 (Gettic, 1 January). Others may use, change and even sell the app, but must share the source code of their version under the same license, also when people only use it as a website.
+- Code we borrow must fit with that. Fits: MIT, 0BSD, Apache-2.0, GPL-3.0 and AGPL-3.0, with credit and the original license text kept. Does not fit: no license, "personal use only" or non-commercial. GPL-2.0, such as Cockatrice, has to be checked first.
 - The GitHub is public from the start, with `ROADMAP.md` for friends to read and an idea form for their input (Gettic, 1 January). The roadmap is updated with every change to this plan.
 - Wizards' Fan Content Policy (https://company.wizards.com/en/legal/fancontentpolicy, read 1 January): the app must be free and carry their "unofficial" note, and may not use their logos, trademarks or mana symbols. So we draw our own color marks.
 - The policy doesn't say if "MTG" in an app name is allowed. Decide on the name before the first version comes out.
@@ -341,7 +342,6 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - What should the app do for me first?
 - Which Unraid server?
 - How friends reach the server safely from outside.
-- Which license the code gets (AGPL is the suggestion). Until then others can read it but not reuse it.
 - Which boxes and binders do I have now, and roughly how many cards?
 
 ## Ideas to spitball
