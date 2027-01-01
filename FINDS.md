@@ -145,7 +145,9 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 🔁 | [oil-ui](https://github.com/oil-oil/oil-ui) | Compare different looks side by side | MIT |
 | 🔁 | [mtg-mcp](https://github.com/nathanmartins/mtg-mcp) | Card data, rules and combos for Claude. Also reads EDHREC and Moxfield: leave that out | MIT |
 | 🔁 | [Urza](https://github.com/dreliq9/urza) | Suggestions from cards you own, and how well cards work together | MIT |
-| 💡 | [Savecraft](https://savecraft.gg/magic) | A game companion for 14 games, also Magic. Commander deck review, one cut at a time, and it remembers your decks between chats. Free to try, then $10 a month. It needs its own program for MTG Arena and uses EDHREC, so not for us as a whole. [Old code](https://github.com/joshsymonds/savecraft.gg), stopped in July 2026, and the [PC program](https://github.com/joshsymonds/savecraft-client) | website closed, that code Apache-2.0 |
+| 💡 | [Savecraft](https://savecraft.gg/magic) | A game companion for 14 games, also Magic. Commander deck review, one cut at a time, and it remembers your decks between chats. Free to try, then $10 a month | closed |
+| 🔁 | [Savecraft, old code](https://github.com/joshsymonds/savecraft.gg) | The whole project as it was in July 2026, with its Magic tools for Claude: rules search, deck review, lands check, combos, ready-made decks. No longer updated. Leave out the parts that use EDHREC | Apache-2.0 |
+| 👀 | [Savecraft PC program](https://github.com/joshsymonds/savecraft-client) | Only the part that runs on a PC. Reads MTG Arena's log: decks and matches, not the cards you own. Could help if we add Arena later, and as an example of an installer and updater for our desktop program. Sends what it reads to their service, so never install it as it is | Apache-2.0 |
 | 👀 | [mtg-brain](https://github.com/brunocmattos/mtg-brain) | Search cards and rules by meaning. In Portuguese | MIT |
 | 💡 | [mtg-rules-judge](https://github.com/simonboudreault/mtg-rules-judge) | Rules answers with the exact rule quoted | none found |
 | ⛔ | claude-mtg-skills by guuse | | Reads the memory of MTG Arena, which antivirus programs may flag |

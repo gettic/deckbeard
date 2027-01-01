@@ -207,6 +207,7 @@ Sent by Gettic on 1 January. A paid companion for 14 games, also Magic. Website 
 - Short answers with one cut at a time and the reason.
 - Check the rules, the banned list and prices fresh before advising, and say how old the data is.
 - "Can you cast it on turn three?": the odds of having the right lands in time. Deck Lotus already has something like this.
+- Code (https://github.com/joshsymonds/savecraft-client, sent by Gettic): only the PC part is still open. The newest deck advice is closed, but the version from July 2026 is still public in the old repository (https://github.com/joshsymonds/savecraft.gg). Both are Apache-2.0, so we may reuse them with credit. Most useful for us: its rules search and lands check as examples for our connection for Claude. File names and descriptions read, code not read in full.
 - Its Commander advice leans on EDHREC, which we can't read automatically, and the program for the PC reads MTG Arena's log. We don't need either.
 
 ### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
