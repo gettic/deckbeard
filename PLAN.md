@@ -47,7 +47,8 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - For both: quantity, foil, condition and language, with the last choice remembered for a whole pile.
 - Files from ManaBox and Moxfield also work.
 - Show a check before anything changes: what is new, what is gone, what might be counted twice.
-- Prices, colours and pictures from Scryfall.
+- Colours and pictures from Scryfall.
+- **Cardmarket (Gettic, 1 January):** a euro price on every card, and a link that opens it on Cardmarket. Both come with Scryfall's card data. The prices are refreshed once a day, and are an average or trend, not a real offer.
 - Every card has a place.
 
 ### 2. Storage
@@ -65,6 +66,7 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 ### 3. Decks
 - Import deck lists. Each deck box is also a place.
 - See which cards I own, which are missing, and which sit in another deck.
+- **Cardmarket in deck building (Gettic, 1 January):** what the missing cards cost together, a link per card, and a list to paste into a Cardmarket Wants list.
 - Checks: 100 cards, no doubles, colours, banned cards, bracket.
 - Tests: mana curve, mix of lands, ramp, draw and removal, sample hands, draw odds.
 
@@ -369,7 +371,7 @@ Read any skill fully before installing it, as was done with mtg-master.
 
 **Card data**
 - Scryfall has a free daily file that says what each card does, such as removal, ramp or card draw (https://scryfall.com/docs/api/tags). Useful for sorting by what a card does and for deck checks. Seen in search results, the page itself could not be opened.
-- Cardmarket publishes a daily price file for Europe. Its own terms could not be read, so Scryfall's euro prices come first.
+- Cardmarket publishes a daily price file for Europe. More about it under "Last deep dive". Scryfall's euro prices come first.
 - Keyrune (https://github.com/andrewgioia/keyrune): set symbols as a font. The symbols belong to Wizards, so check before using.
 
 **Building decks from your own cards**

@@ -13,7 +13,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Mark a deck as still in its packaging, with its own place on the shelf
 - 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
 - 📝 Set quantity, foil, condition and language
-- 📝 See pictures and prices
+- 📝 See pictures, and Cardmarket prices in euros with a link to buy the card
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
 - 📝 Load and save card files for ManaBox and Moxfield
 - 💡 The same for Archidekt, Deckbox and Dragon Shield
@@ -23,7 +23,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 See at once how many copies of a card are free and which decks use the others
 - 💡 Mark a stand-in card (proxy) in a deck, and see where the real one is
 - 💡 See only your spares, for trading
-- 💡 A buying list for the cards you miss, and "bought, on its way" so you don't buy twice
+- 💡 Mark cards as "bought, on its way" so you don't buy twice
 - 💡 Prices for sealed boxes and sleeves
 
 ## 2. Storage
@@ -54,6 +54,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Other formats later, such as Standard
 - 📝 Load your deck lists
 - 📝 See which cards you own, which are missing and which are in another deck
+- 📝 See what the missing cards cost on Cardmarket, and get a list to buy them there
 - 💡 A pick list per box when you put a deck together
 - 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
 - 📝 Test a deck: mana curve, sample hands and draw odds
