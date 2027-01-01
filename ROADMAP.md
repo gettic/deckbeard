@@ -1,27 +1,48 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Version 0.0.1 is out, and 0.1.0 is next. Everything can still change.
+What Deckbeard should be able to do, one small version at a time. The first empty shells are out, and 0.1.0 is next. Everything can still change, also the order.
 
-**Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new/choose).
+**Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
-**The road to 1.0.0:** each big step gets its own number, from 0.1.0 to 0.9.0. In version 1.0.0, all the main parts are there. Small fixes in between change the last number, such as 0.1.1.
+**How the numbers work:** every version is small, so you can try it properly before the next one. After 0.9.0 comes 0.10.0, then 0.11.0, and so on. Small fixes change the last number, such as 0.1.1. Version 1.0.0 comes when everything up to there is in and tested. If a version turns out too big, we split it, and the numbers after it move.
 
-💡 idea   📝 planned   🔨 being built   ✅ ready to use
+**Want to help test?** Every version says what you can try. See [How to help](https://github.com/gettic/deckbeard/wiki/How-to-help).
+
+💡 idea   📝 planned   🔨 being built   ✅ ready to use   🧪 what you can test
 
 | Version | What you get |
 |---|---|
 | [0.0.1](#version-001) | Two empty shells: the Unraid version with a website, and the PC program |
 | [0.1.0](#version-010) | Your first cards |
-| [0.2.0](#version-020) | Your cards in and out, safely |
-| [0.3.0](#version-030) | Scanning |
-| [0.4.0](#version-040) | Where every card goes |
-| [0.5.0](#version-050) | Decks |
-| [0.6.0](#version-060) | Printing and supplies |
-| [0.7.0](#version-070) | Your friends join |
-| [0.8.0](#version-080) | Claude helps |
-| [0.9.0](#version-090) | Practice and test matches |
-| [1.0.0](#version-100) | Play together, and all the main parts are there |
-| [Later](#ideas-for-later) | Ideas without a version yet |
+| [0.2.0](#version-020) | Nothing gets lost |
+| [0.3.0](#version-030) | Cards in and out |
+| [0.4.0](#version-040) | Scanning |
+| [0.5.0](#version-050) | A place for every card |
+| [0.6.0](#version-060) | Your decks |
+| [0.7.0](#version-070) | Jumpstart |
+| [0.8.0](#version-080) | Check and test a deck |
+| [0.9.0](#version-090) | Sorting made easy |
+| [0.10.0](#version-0100) | Labels and box check-up |
+| [0.11.0](#version-0110) | Know what you have |
+| [0.12.0](#version-0120) | More with the camera |
+| [0.13.0](#version-0130) | Easier deck building |
+| [0.14.0](#version-0140) | Find the right card |
+| [0.15.0](#version-0150) | Print proxies |
+| [0.16.0](#version-0160) | Sleeves and deck boxes |
+| [0.17.0](#version-0170) | Make your own boxes |
+| [0.18.0](#version-0180) | Share with your friends |
+| [0.19.0](#version-0190) | Borrow and trade |
+| [0.20.0](#version-0200) | Around the table |
+| [0.21.0](#version-0210) | Claude can look |
+| [0.22.0](#version-0220) | Claude can help with changes |
+| [0.23.0](#version-0230) | Practice alone |
+| [0.24.0](#version-0240) | Test matches |
+| [0.25.0](#version-0250) | Play against the computer |
+| [0.26.0](#version-0260) | Play with a webcam |
+| [0.27.0](#version-0270) | Play with digital cards |
+| [0.28.0](#version-0280) | More ways to play |
+| [1.0.0](#version-100) | Everything above is in, and tested |
+| [Later](#ideas-for-later) | Ideas that have to wait, and why |
 
 ## Version 0.0.1
 **Two empty shells.** First the Unraid version: a small website where you download the installer for the PC program. Then the PC program, which opens a black window that says more is coming. From here on, every new version adds something to both.
@@ -32,10 +53,11 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - ✅ Automatic tests before every update
 
 ## Version 0.1.0
-**Your first cards.** Look up a card, add it, and see it in your collection.
+**Your first cards.** Look up a card, add it, and see it in your collection. Kept small on purpose, so it comes soon.
 
+- 📝 A simple login for each person, each with their own collection, so you can invite a few testers. The owner makes the logins
 - 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
-- 📝 A modern dark look in black and red
+- 📝 A modern dark look in black and red. Never only a color to tell you something, so it works for colorblind people too
 - 📝 Type a name, see suggestions as you type, and tap the right version
 - 📝 Set quantity, foil, condition and language
 - 📝 See pictures, and Cardmarket prices with a link to buy the card
@@ -43,25 +65,41 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 💡 The PC program asks which server to use, remembers it, and tells you if it can't reach it
 - 📝 Find Deckbeard in Unraid's Apps tab, when Unraid has approved it
 
-## Version 0.2.0
-**Your cards in and out, safely.** So nothing you add can get lost.
+🧪 **You can test:** Log in on your PC and your phone, and add 20 cards. Did you get the right version of each card?
 
-- 📝 Automatic backups, and an easy way to put one back
+## Version 0.2.0
+**Nothing gets lost.** Backups, and a way back.
+
+- 📝 Automatic backups, also before every update, and an easy way to put one back
 - 📝 A copy of your collection outside your house, so it is safe even if your server breaks. Google Drive and MEGA first
 - 📝 Download your own collection whenever you want
-- 📝 Load and save card files for ManaBox and Moxfield
+- 📝 Undo your last changes
+- 📝 A second login step, such as a code from your phone
+- 📝 A setup guide for beginners
+
+🧪 **You can test:** Add some cards, make a backup, delete the cards, and put the backup back.
+
+## Version 0.3.0
+**Cards in and out.** Files from other apps, and ready-made decks without scanning.
+
+- 📝 Load and save card files for ManaBox and Moxfield, and then Archidekt, Deckbox and Dragon Shield
 - 📝 Add a whole ready-made Commander deck by picking its name, without scanning
 - 📝 Mark a deck as still in its packaging, with its own place on the shelf
 - 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
-- 📝 A setup guide for beginners
 
-## Version 0.3.0
+🧪 **You can test:** Load your own file from ManaBox or Moxfield, and add a ready-made deck by its name. Is anything missing?
+
+## Version 0.4.0
 **Scanning.** Add cards with the camera instead of typing.
 
 - 📝 Scan cards with your phone camera, or with a webcam on your PC
+- 📝 It asks you when it isn't sure which version it is, and never counts the same card twice by mistake
+- 📝 Undo a whole scan
 
-## Version 0.4.0
-**Where every card goes.** The storage part.
+🧪 **You can test:** Scan a pile of 50 cards. How many did it get wrong, and was it fast enough?
+
+## Version 0.5.0
+**A place for every card.** The storage part begins.
 
 - 📝 Every card has a place: a box, a binder or a deck box
 - 📝 Start setting: valuable cards in a binder, the rest in boxes by color, then A to Z
@@ -69,137 +107,258 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 📝 Choose what goes in the binder, such as cards above a price you set
 - 📝 Scan one card and see where it goes, or scan a pile and get one sorted list
 - 📝 Search for a card and see where it is
-- 📝 When a box is full, get told how to split it without sorting everything again
 
-## Version 0.5.0
-**Decks.** Build and check decks with the cards you own.
-
-- 📝 Made for Commander and Jumpstart first
-- 📝 Load your deck lists
-- 📝 See which decks a card is in, and how many copies are still free
-- 📝 See which cards you own, which are missing and which are in another deck
-- 📝 See what the missing cards cost on Cardmarket, and get a list to buy them there
-- 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
-- 📝 Test a deck: mana curve, sample hands and draw odds
-- 📝 Jumpstart: keep each themed pack together, pick two for a game, and get a list to split them again afterwards
-- 📝 Jumpstart checklist: see which themes and versions of a set you have, and which are missing
+🧪 **You can test:** Set up one box and one binder, and sort a small pile. Can you find a card again?
 
 ## Version 0.6.0
-**Printing and supplies.** Proxies, boxes, sleeves and deck boxes.
+**Your decks.** Made for Commander and Jumpstart first.
 
-- 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
-- 📝 Files for 3D printing boxes that fit your cards
-- 📝 Keep count of your spare deck boxes and sleeves, by color
-- 📝 Ask "what if I buy 5 more decks?" and see which sleeves and boxes you need to buy
+- 📝 Load your deck lists
+- 📝 Mark a deck as built, still an idea, or taken apart
+- 📝 See which decks a card is in, and how many copies are still free
+- 📝 See which cards you own, which are missing and which are in another deck. Also if you own that exact version, or another one
+- 📝 Mark a stand-in card (proxy) in a deck, and see where the real one is
+- 📝 See what the missing cards cost on Cardmarket, and get a list to buy them there
+- 📝 A pick list per box when you put a deck together
+- 📝 Put a ready-made deck back to how you bought it
+
+🧪 **You can test:** Load two of your decks. Does the app know which cards are free, and where they are?
 
 ## Version 0.7.0
-**Your friends join.** Everyone gets their own login and collection.
+**Jumpstart.** Your themed packs.
 
-- 📝 Several people on one server, each with their own login and collection
-- 📝 A safe way for friends to get in from outside
-- 📝 Other themes to choose from, for each person
-- 📝 Choose where your collection lives: this app, ManaBox or Moxfield
+- 📝 Keep each themed pack together, pick two for a game, and get a list to split them again afterwards
+- 📝 A checklist: see which themes and versions of a set you have, and which are missing
+- 📝 Make your own themed packs from loose cards
+
+🧪 **You can test:** Play a game with two packs, and split them again with the list.
 
 ## Version 0.8.0
-**Claude helps.** Connect Claude to your collection.
+**Check and test a deck.** Find out if a deck follows the rules, and if it runs well.
 
-- 📝 Let Claude look at your collection and help you build decks
+- 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
+- 📝 Test a deck: mana curve, sample hands and draw odds
+- 📝 Live counts while you build: lands, ramp, card draw, removal and board wipes
+- 📝 Practice your opening hand: keep it or draw again
+- 📝 See the known card combos in your deck
+- 📝 See which tokens a deck needs, and if you own them
+- 📝 A message when the banned list or the brackets change, with the decks it touches
+
+🧪 **You can test:** Check a deck you know well. Do you agree with the app?
 
 ## Version 0.9.0
-**Practice and test matches.** Find out how good a deck really is.
+**Sorting made easy.** For big piles and full boxes.
+
+- 📝 When a box is full, get told how to split it without sorting everything again
+- 📝 See how many cards would move before you switch to another way
+- 📝 Help with sorting a big pile in a few easy rounds
+- 📝 "No sorting" mode: put cards where there is room, and the app remembers the exact spot
+- 📝 Keep empty spaces in a binder for cards you still need
+- 📝 A "don't touch" mark for cards that should never be suggested
+
+🧪 **You can test:** Sort a big pile with the help of the app. Was it quicker than without?
+
+## Version 0.10.0
+**Labels and box check-up.** Find out what is in a box without opening it.
+
+- 📝 Printed labels and dividers that match your boxes
+- 📝 Scan the code on a box or a deck to see what should be inside
+- 📝 Box check-up: scan a box and see what is missing or in the wrong place
+
+🧪 **You can test:** Print a label, put it on a box, and scan it with your phone.
+
+## Version 0.11.0
+**Know what you have.** What it is worth, what you want, and what is on its way.
+
+- 📝 See what your collection is worth over time, and save a list with values, for example for your insurance
+- 📝 Prices for sealed boxes
+- 📝 A want list, with a message when a card gets cheaper
+- 📝 Mark cards as "bought, on its way" so you don't buy twice
+- 📝 See only your spares, for trading
+- 📝 More places for the copy outside your house: OneDrive, Dropbox, Proton Drive, your own second server and many more
+
+🧪 **You can test:** Put a few cards on your want list. Do the values look right?
+
+## Version 0.12.0
+**More with the camera.** Whole decks, and no internet.
+
+- 📝 Scan a whole deck, and see what is missing or extra
+- 📝 See your collection without internet
+
+🧪 **You can test:** Take a card out of a deck and scan the rest. Does the app see what is missing?
+
+## Version 0.13.0
+**Easier deck building.** Small things that save time.
+
+- 📝 A "maybe" list next to each deck
+- 📝 Your own tags on cards, for one deck or for all decks
+- 📝 Save a group of cards you often use together, and add them in one go
+- 📝 Keep older versions of a deck, so you can compare them or go back
+
+🧪 **You can test:** Change a deck, and go back to the older version.
+
+## Version 0.14.0
+**Find the right card.** Ideas from the cards you already own.
+
+- 📝 Suggestions for cards you already own, with the box they are in
+- 📝 Search by meaning: type "cards that reward me for sacrificing creatures" and see cards that fit, also among your own
+- 📝 "This new card fits in one of your decks"
+- 📝 "Which decks can I nearly build?"
+- 📝 New set out? See only the cards that fit your decks
+- 📝 One buying list for all your decks: which card helps the most
+
+🧪 **You can test:** Ask for cards for one of your decks. Are they any good?
+
+## Version 0.15.0
+**Print proxies.** Stand-in cards for playing at home.
+
+- 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
+- 📝 Choose how the page is laid out, for scissors or a paper cutter
+
+🧪 **You can test:** Print one page and cut it. Do the cards fit in a sleeve?
+
+## Version 0.16.0
+**Sleeves and deck boxes.** Know what you have left.
+
+- 📝 Keep count of your spare deck boxes and sleeves, by color, and get a warning before you run out
+- 📝 Ask "what if I buy 5 more decks?" and see which sleeves and boxes you need to buy
+- 📝 Prices for sleeves and deck boxes
+
+🧪 **You can test:** Count your spare sleeves and deck boxes, and ask what five more decks would need.
+
+## Version 0.17.0
+**Make your own boxes.** For 3D printers and laser cutters.
+
+- 📝 Files for 3D printing boxes that fit your cards, and a rack for your deck boxes
+- 📝 Print a small test piece first to check that your cards fit
+- 📝 Files for laser-cut boxes, for people without a 3D printer
+
+🧪 **You can test:** Print the small test piece. Do your cards fit?
+
+## Version 0.18.0
+**Share with your friends.** You choose what they can see.
+
+- 📝 Choose what your friends can see: nothing, your decks, or your collection too
+- 📝 See what your friends own, if they allow it
+- 📝 Make a deck private, public, or only for people with the link
+- 📝 Copy a friend's deck and make your own version
+- 📝 Other themes to choose from, for each person
+- 📝 Choose where your collection lives: this app, ManaBox or Moxfield
+- 📝 Pick your own shop, also for people in the US
+
+🧪 **You can test:** Look at a friend's page. Can you see only what they wanted to show?
+
+## Version 0.19.0
+**Borrow and trade.** Know who has your cards.
+
+- 📝 Ask a friend for a card you want to borrow
+- 📝 A list of lent cards: who has what
+- 📝 Trade lists: what you look for, and what your friends can spare
+
+🧪 **You can test:** Lend a card to a friend, and get it back.
+
+## Version 0.20.0
+**Around the table.** For game night.
+
+- 📝 One phone on the table keeps life, commander damage and turns, and saves the game
+- 📝 Scores per player and per deck from your real games, also for Jumpstart themes
+- 📝 See the bracket of each deck before you start, so the decks fit together
+- 📝 Get a suggestion for a deck you haven't played for a while
+- 📝 Plan a game night, send an invite link, and let guests join without an account
+- 📝 Planechase and other extra ways to play on a shared screen
+- 📝 Printable help pages for friends who are new to Magic
+
+🧪 **You can test:** Use it for one real game night.
+
+## Version 0.21.0
+**Claude can look.** Connect your own Claude to your collection. This is a choice, and everything else works without it.
+
+- 📝 Let Claude look at your collection and help you build decks
+- 📝 Claude knows which copies are free and which are already in a deck
+- 📝 Ask a rules question, also during a game, and see the exact rule
+
+🧪 **You can test:** Ask Claude where a card is, and for ideas for a deck.
+
+## Version 0.22.0
+**Claude can help with changes.** Always with your yes first.
+
+- 📝 Claude shows a preview before big changes, and you can undo them
+- 📝 Build within a budget, using cards you already own first
+- 📝 Notes per deck that Claude remembers, such as cards you never want to cut
+- 📝 A short guide per deck: how it wins and what each card is for
+- 📝 Hear what Claude would do with your opening hand
+
+🧪 **You can test:** Let Claude change a deck, and undo it.
+
+## Version 0.23.0
+**Practice alone.** Try your deck without other players.
 
 - 📝 A practice table to play your deck alone, with undo
+- 📝 Save a practice game, watch it again and share it with a link
+
+🧪 **You can test:** Play a few turns alone, and take one back.
+
+## Version 0.24.0
+**Test matches.** Find out how good a deck really is.
+
 - 📝 Let your deck play hundreds of test matches against other decks
 - 📝 Choose the opponents: your friends' decks, ready-made Commander decks, or other decks you search for
-- 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
+- 📝 See how often each card was drawn and played in the test matches
+- 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse. You see about how many tokens it uses first
+
+🧪 **You can test:** Let a deck play 200 matches. Does the report fit with what you know about the deck?
+
+## Version 0.25.0
+**Play against the computer.** For practice, and for learning Magic.
+
+- 📝 Play your own deck against the computer
+- 📝 Learn Magic in short practice matches, one new thing at a time
+- 📝 A solo path: win matches against the computer to open the next one
+- 📝 Practice puzzles: start in the middle of a game and find the way to win
+
+🧪 **You can test:** Play one game. Did the computer do anything that isn't allowed?
+
+## Version 0.26.0
+**Play with a webcam.** With your real cards and your friends, far apart.
+
+- 📝 Play far apart with your real cards over webcam, and click a card to see what it is (no phone needed)
+- 📝 No webcam? Use your phone as the table camera by scanning a code
+- 📝 Show your hand to just one player, and add digital tokens to your camera picture
+
+🧪 **You can test:** Play one game with a friend. Can you see and click the cards?
+
+## Version 0.27.0
+**Play with digital cards.** In the browser, with your friends.
+
+- 📝 Play far apart with digital cards in the browser
+- 📝 Mix them: real cards on camera and digital cards at the same table
+
+🧪 **You can test:** Play one game with a friend. Did anything stop or get stuck?
+
+## Version 0.28.0
+**More ways to play.** Together against zombies, or against Claude.
+
+- 📝 Team up with your friends against a zombie deck that plays itself (Horde)
+- 📝 Play your deck against Claude, who plays the other three players at a Commander table, with a clear warning first about how many tokens it uses
+
+🧪 **You can test:** Play against the zombies together. Was it too easy or too hard?
 
 ## Version 1.0.0
-**Play together.** With friends, near or far away. This is the last of the big steps, so now all the main parts are there.
+**Everything above is in.** No new things here, only making sure it all works.
 
-- 📝 Play against your friends
-- 📝 Play far apart with your real cards over webcam, and click a card to see what it is (no phone needed)
-- 📝 Play far apart with digital cards in the browser
+- 📝 The mistakes our testers found are fixed
+- 📝 The guide explains every part, with pictures
+- 📝 Putting a whole collection back from a backup is tested once more, on a new and empty server
 
 ## Ideas for later
-Not promised, and not in a version yet. Tell us which ones you want most.
+Not in a version yet, and why.
 
-### Your collection
-- 💡 The same for Archidekt, Deckbox and Dragon Shield
-- 💡 See your collection without internet, and undo a whole scan
-- 💡 A want list, with a message when a card gets cheaper
-- 💡 See what your collection is worth over time
-- 💡 Mark a stand-in card (proxy) in a deck, and see where the real one is
-- 💡 See only your spares, for trading
-- 💡 Mark cards as "bought, on its way" so you don't buy twice
-- 💡 Prices for sealed boxes and sleeves
-- 💡 More places for the copy outside your house: OneDrive, Dropbox, Proton Drive, your own second server and many more
-
-### Storage
-- 💡 See how many cards would move before you switch to another way
-- 💡 Printed labels and dividers that match your boxes
-- 💡 Help with sorting a big pile in a few easy rounds
-- 💡 "No sorting" mode: put cards where there is room, and the app remembers the exact spot
-- 💡 Print a small test piece first to check that your cards fit
-- 💡 Scan the code on a box to see what should be inside
-- 💡 Box check-up: scan a box and see what is missing or in the wrong place
-- 💡 Keep empty spaces in a binder for cards you still need
-- 💡 A "don't touch" mark for cards that should never be suggested
-
-### Decks
-- 💡 Other formats later, such as Standard
-- 💡 A pick list per box when you put a deck together
-- 💡 A small 3D-printed tool that rounds the corners of proxies, with the files free to download
-- 💡 See how often each card was drawn and played in the test matches
-- 💡 Notes per deck that Claude remembers, such as cards you never want to cut
-- 💡 A short guide per deck: how it wins and what each card is for
-- 💡 Build within a budget, using cards you already own first
-- 💡 See which tokens a deck needs, and if you own them
-- 💡 Keep older versions of a deck, so you can compare them or go back
-- 💡 See the known card combos in your deck
-- 💡 Copy a deck to MTG Arena (later, with the other formats)
-- 💡 Practice your opening hand: keep it or draw again, and hear what Claude would do
-- 💡 Learn Magic in short practice matches, one new thing at a time
-- 💡 A solo path: win matches against the computer to open the next one
-- 💡 Play your deck against Claude, who plays the other three players at a Commander table, with a clear warning first about how many tokens it uses
-- 💡 Practice puzzles: start in the middle of a game and find the way to win
-- 💡 Save a practice game, watch it again and share it with a link
-- 💡 Suggestions for cards you already own, with the box they are in
-- 💡 "This new card fits in one of your decks"
-- 💡 Search by meaning: type "cards that reward me for sacrificing creatures" and see cards that fit, also among your own
-- 💡 Mark a deck as built, still an idea, or taken apart
-- 💡 See on every card in a deck if you own that exact version, another version, or none
-- 💡 Save a group of cards you often use together, and add them in one go
-- 💡 Your own tags on cards, for one deck or for all decks
-- 💡 A "maybe" list next to each deck
-- 💡 Make a deck private, public, or only for people with the link
-- 💡 Copy a friend's deck and make your own version
-- 💡 "Which decks can I nearly build?"
-- 💡 Put a ready-made deck back to how you bought it
-- 💡 New set out? See only the cards that fit your decks
-- 💡 A message when the banned list or the brackets change, with the decks it touches
-
-### Playing with others
-- 💡 See what your friends own, if they allow it
-- 💡 A list of lent cards: who has what
-- 💡 Trade lists
-- 💡 Ask a friend for a card you want to borrow
-- 💡 Printable help pages for friends who are new to Magic
-- 💡 One phone on the table keeps life, commander damage and turns, and saves the game
-- 💡 Scores per player and per deck from your real games
-- 💡 Mix them: real cards on camera and digital cards at the same table
-- 💡 No webcam? Use your phone as the table camera by scanning a code
-- 💡 Show your hand to just one player, and add digital tokens to your camera picture
-- 💡 Team up with your friends against a zombie deck that plays itself (Horde)
-- 💡 Plan a game night, send an invite link, and let guests join without an account
-- 💡 See the bracket of each deck before you start, so the decks fit together
-- 💡 Ask a rules question during a game
-- 💡 Choose what your friends can see: nothing, your decks, or your collection too
-- 💡 Get a suggestion for a deck you haven't played for a while
-- 💡 Planechase and other extra ways to play on a shared screen
-
-### Running it
-- 💡 Easy to use for colorblind people, and ready for more languages later
-- 💡 Updates that go back by themselves if something breaks
-- 💡 Claude shows a preview before big changes, and you can undo them
-- 💡 Claude knows which copies are free and which are already in a deck
-- 💡 Pick your own shop, also for people in the US
+- 💡 **Other formats, such as Standard, and copying a deck to MTG Arena.** We do Commander and Jumpstart well first
+- 💡 **A small 3D-printed tool that rounds the corners of proxies, and two more page layouts.** They have to be tried with real paper first
+- 💡 **Which cards people play most with your commander, from EDHREC.** Needs their permission
+- 💡 **Load a deck from a Moxfield link.** Needs their permission. Pasting the list works without it
+- 💡 **The PC program without a server,** with the collection on that one PC. Not decided yet
+- 💡 **More languages.** The app is made ready for it from the start, but someone has to check every text
+- 💡 **Draft with your friends online.** Needs the table for digital cards first
+- 💡 **The webcam follows every card by itself,** without a click. Too hard for now, because cards overlap and get turned over
+- 💡 **A machine that sorts your cards.** Our sorting rules could steer one some day, but it has to be built first
