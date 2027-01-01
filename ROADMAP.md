@@ -18,7 +18,9 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 ## 2. Storage
 - 📝 Every card has a place: a box, a binder or a deck box
 - 📝 Start setting: valuable cards in a binder, the rest in boxes by color, then A to Z
-- 📝 Choose your own way to sort, such as by set
+- 📝 Sort your own way: by color, set, card type, rarity, mana cost, value, name or what the card does, and combine them
+- 📝 Choose what goes in the binder, such as cards above a price you set
+- 💡 See how many cards would move before you switch to another way
 - 📝 Scan one card and see where it goes, or scan a pile and get one sorted list
 - 📝 Search for a card and see where it is
 - 📝 When a box is full, get told how to split it without sorting everything again

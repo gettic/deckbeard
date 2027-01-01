@@ -37,7 +37,12 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - Every card has a place.
 
 ### 2. Storage
-- **Start setting:** valuable cards go in the binder, the rest in boxes by color, then A to Z (Gettic, voice chat, 1 January). Each person can change it, for example to sorting by set or by what the cards do.
+- **Start setting:** valuable cards go in the binder, the rest in boxes by color, then A to Z (Gettic, voice chat, 1 January).
+- **Everyone sorts their own way** (Gettic, 1 January). Pick a ready-made way, or stack your own steps, such as color, then card type, then A to Z:
+  - by color, set and card number, card type, rarity, mana cost, value, name, or what the card does (ramp, removal, card draw)
+  - choose what goes in the binder: above a price you set, rare cards, foils, or nothing
+  - keep some cards apart, such as lands, tokens or cards for trading
+  - before switching to another way, the app shows how many cards would have to move
 - After an import: a to-do list such as "Lightning Bolt: box D1, after Lava Spike".
 - A full box is split in two, so the whole collection is never reshuffled.
 - Find a card: type a name, see the box, binder or deck it is in.
