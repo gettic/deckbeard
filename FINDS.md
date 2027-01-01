@@ -224,7 +224,7 @@ Nothing here is tried. Our app should never buy by itself.
 | 🔁 | [Tailscale](https://tailscale.com) | Private network, if a web address turns out too risky |
 | ⭐ | [Tauri](https://tauri.app) | The desktop program around the web app |
 | 🔁 | [MTG Collector](https://github.com/Exe64/mtg-collector) (AGPL-3.0) | Updates that go back if something breaks, tested backups, logins with a second step, price alerts |
-| ✅ | [rclone](https://github.com/rclone/rclone) (MIT) | Copies the backup to over 100 storage places (Google Drive, OneDrive, Dropbox and many more) and can lock it with a password. Not tried yet |
+| ⭐ | [rclone](https://github.com/rclone/rclone) (MIT) | Copies the backup to over 100 storage places (Google Drive, OneDrive, Dropbox and many more) and can lock it with a password. Not tried yet |
 | ⭐ | [Rules of Unraid's app store](https://ca.unraid.net/submit/help) | What our app needs to get in: public repository, open license, profile file, valid template |
 
 ## Tried or checked
