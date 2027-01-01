@@ -48,7 +48,8 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - Files from ManaBox and Moxfield also work.
 - Show a check before anything changes: what is new, what is gone, what might be counted twice.
 - Colours and pictures from Scryfall.
-- **Cardmarket (Gettic, 1 January), the standard shop in the app:** a euro price on every card, and a link that opens it on Cardmarket. Both come with Scryfall's card data. The prices are refreshed once a day, and are an average or trend, not a real offer.
+- **Cardmarket (Gettic, 1 January), the standard shop in the app:** Cardmarket prices for single cards, sealed products and sleeves. Every card shows its Cardmarket price, with a link that opens it on Cardmarket. For single cards, both arrive through Scryfall's card data. Sealed products and sleeves come from Cardmarket's own daily file. The prices are refreshed once a day, and are an average or trend, not a real offer.
+  - **Idea, not tested yet:** Cardmarket's daily file could also add the lowest price and the averages of the last 1, 7 and 30 days for single cards, so you can see if a card is getting cheaper. Cards are matched by the Cardmarket product number that Scryfall lists. We haven't opened the real file yet.
 - **Currencies (Gettic, 1 January):** Danish kroner is the start setting, and each person can pick another, such as euros or dollars. Cardmarket's prices are in euros, so the app converts them with the European Central Bank's free [daily rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html). The euro price stays visible next to it, because that is what you pay on Cardmarket. Price limits, such as "above this goes in the binder", use your own currency.
 - Every card has a place.
 - **"This card is in that deck" (Gettic, 1 January):** every card shows how many you own, how many are free and where, and the name of each deck that uses the others. Tap a deck to open it. It also works the other way: in a deck, each card shows if your copy is free, in another deck, or missing.
@@ -406,7 +407,7 @@ Read any skill fully before installing it, as was done with mtg-master.
 
 **Card data**
 - Scryfall has a free daily file that says what each card does, such as removal, ramp or card draw (https://scryfall.com/docs/api/tags). Useful for sorting by what a card does and for deck checks. Seen in search results, the page itself could not be opened.
-- Cardmarket publishes a daily price file for Europe. More about it under "Last deep dive". Scryfall's euro prices come first.
+- Cardmarket publishes a daily price file for Europe. More about it under "Last deep dive". For single cards, the Cardmarket price that comes with Scryfall's data is used first.
 - Keyrune (https://github.com/andrewgioia/keyrune): set symbols as a font. The symbols belong to Wizards, so check before using.
 
 **Building decks from your own cards**
@@ -501,7 +502,7 @@ From [Wizards' announcement](https://magic.wizards.com/en/news/announcements/com
 - **"Is this card free, or is it in a deck?"** as a main feature: "Sol Ring: 6 owned, 4 in decks, 2 free in box C2".
 - **Mark a deck as built, still an idea, or taken apart.** Only built decks use up cards.
 - **Stand-in cards (proxies):** one real Sol Ring, stand-ins in the other decks, and the app knows where the real one is. Printing them is described under "Proxies". Wizards [shut down the card maker Card Conjurer](https://techraptor.net/tabletop/news/wizards-cds-card-conjurer-causing-closure) over logos, card text and art.
-- **Cardmarket's daily price file,** also for sealed boxes and sleeves. **Decided (Gettic, 1 January): we use it.** Cardmarket's own page says [the file may be used in other apps](https://insight.cardmarket.com/en/Articles/scryfall-x-cardmarket). One unclear line: their [general terms](https://help.cardmarket.com/en/general-terms-and-conditions) ask for a written agreement to show prices on other sites, in the part about their API.
+- **Cardmarket's daily price file,** for sealed products and sleeves, and maybe extra prices for single cards. **Decided (Gettic, 1 January): we use it.** Cardmarket's own page says [the file may be used in other apps](https://insight.cardmarket.com/en/Articles/scryfall-x-cardmarket). One unclear line: their [general terms](https://help.cardmarket.com/en/general-terms-and-conditions) ask for a written agreement to show prices on other sites, in the part about their API.
 
 **What players ask for**
 
