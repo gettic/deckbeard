@@ -750,6 +750,15 @@ The PC program doesn't have to talk to the server yet.
   - If the server can't be reached, or it's another one than before, the program says so clearly. It never shows an empty collection instead.
   - If the address is plain http and not on the home network, it warns before you log in.
 
+**Logins in 0.1.0, made so a stranger can't take over:**
+- The server may already be open to the internet when it updates, so "the first one to open the page is the owner" isn't safe. The first time, Deckbeard writes a short code in its log on Unraid, and the page asks for it. Only someone who can open your Unraid can read it. The page and the wiki explain where to find it.
+- The code is random, works once, and a new one is made at every start until there is an owner. Wrong codes are slowed down just like wrong passwords.
+- We don't trust "this looks like a home address", because a proxy can make everyone look local.
+- Wrong passwords: after a few, you have to wait, longer each time. Counted per login name and per address, and never a lock that lasts, or a stranger could keep you out.
+- **Forgot the password?** An owner can make a new one for a friend. An owner who forgot their own gets back in from the server itself: one command in the container's console on Unraid, which gives a new code for the login page. Nothing else changes, and everyone logged in as that person is logged out.
+- Passwords are saved only as a scrambled version (a slow hash) that can't be turned back.
+- My collection is sorted by color, then A to Z, because that is Gettic's own order. "Newest first" and others are a choice.
+
 **Where the cards are kept (Gettic asked, 1 January):** in SQLite, a database that is one file inside Deckbeard. No MySQL needed: nothing to install, no password, easy to back up, and plenty fast for a group of friends. Deck Lotus uses it too.
 - **Which folder (Gettic, 1 January): the collection lives in `/data`,** the folder you chose. We had proposed `/config`, and Gettic said no, because then there is no reason to have a data folder.
 - **Made as safe as possible there.** Unraid puts an extra layer between programs and its shares, and people have reported damaged databases there, mostly with older versions. We found no official word that it is safe or unsafe. So:
