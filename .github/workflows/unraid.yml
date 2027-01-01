@@ -1,0 +1,22 @@
+# Tries the Unraid template and Unraid's Tailscale switch, with Unraid's own code.
+name: Unraid
+on:
+  push:
+    paths: [server/**, unraid/**, .github/workflows/unraid.yml]
+  workflow_dispatch:
+    inputs:
+      image:
+        description: A published image to test, instead of building one
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          image=${{ inputs.image || 'deckbeard:test' }}
+          [ "$image" != deckbeard:test ] || docker build -q -t "$image" server
+          docker image inspect "$image" > /dev/null 2>&1 || docker pull -q "$image"
+          bash unraid/test.sh "$image"
