@@ -1,4 +1,6 @@
-The first version: two empty shells. They don't do anything yet, but from here on every version adds something.
+Still two empty shells: they don't do anything yet, but from here on every version adds something.
+
+**New:** the server now uses port 8095 instead of 8080, which many other programs use. If you installed version 0.0.1 on your server, change **Container Port** to 8095.
 
 **PC program (Windows):** download `Deckbeard-@VERSION@-setup.exe` below. It opens a black window that says more is coming. When there is a new version it tells you, and you click to get it.
 
