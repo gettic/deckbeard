@@ -212,6 +212,7 @@ Nothing here is tried. Our app should never buy by itself.
 | | What | Why |
 |---|---|---|
 | 💡 | [3D-printed corner cutting jigs](https://ibookbinding.com/tools/corner-cutting-jig/corner-cutting-jigs-find) by iBookBinding | Shows how a printed guide holds the paper while a metal blade cuts the round corner. Made for books; the license is not checked |
+| 💡 | [Mushroom hole punch, fully printed](https://makerworld.com/en/models/1797912-mushroom-hole-punch-for-notepads-fully-printed), also [for four holes](https://makerworld.com/en/models/3096088-4-hole-mushroom-disc-binding-punch-fully-printed) | Shows that a printed punch without metal can cut paper. The maker reports clean cuts. License not checked |
 | 💡 | [3 mm corner punches](https://tabletop-companion-astro.pages.dev/mtg/proxy/paper-cutters) | The size players use for Magic cards. 2.5 mm is a little closer to some, but costs more |
 
 ## Running it
