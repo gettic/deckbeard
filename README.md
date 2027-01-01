@@ -1,6 +1,13 @@
-<p align="center">
-  <img src="art/made-with-ai.png" width="800" alt="Made with AI, by a player, not a programmer. Everything here, the code, the plans and the artwork, is made with AI (Claude and free image tools). I'm no programmer. I'm just an old-school nerd who loves playing Magic, so I wanted to make this.">
-</p>
+<div align="center">
+
+# $\color{#BF8700}{\textsf{\textbf{Made with AI}}}$
+
+### $\color{#E5383B}{\textsf{\textbf{by a player,}}}$ $\color{#E5383B}{\textsf{\textbf{not a programmer}}}$
+
+**Everything here, the code, the plans and the artwork, is** $\color{#BF8700}{\textsf{\textbf{made with AI}}}$ **(Claude and free image tools).**<br>
+$\color{#E5383B}{\textsf{\textbf{I'm no programmer.}}}$ **I'm just an** $\color{#BF8700}{\textsf{\textbf{old-school nerd}}}$ **who loves playing** $\color{#E5383B}{\textsf{\textbf{Magic}}}$**, so I wanted to make this.**
+
+</div>
 
 <h1 align="center">MTG Wizzard</h1>
 
