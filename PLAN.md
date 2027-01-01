@@ -715,6 +715,8 @@ The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which fe
 
 The PC program doesn't have to talk to the server yet.
 
+**To do for the next version:** the installer still has the old standard look with a blue picture. Give it the wizard and our colors.
+
 **Your own place for the collection (Gettic, 1 January):** the Unraid version has two folders from the first version. `/data` holds the cards, decks and everything people add, and can be put on any drive. `/config` holds Deckbeard's own settings and stays in appdata. In 0.0.1 both are empty.
 - For 0.1.0: nothing people add may ever be saved outside `/data`, and a test checks that. The app needs permission to write in both folders on Unraid (user 99, group 100). If the folder is missing or can't be written to, the app says so clearly and doesn't quietly start with an empty collection, for example when a drive isn't ready.
 

@@ -3,6 +3,9 @@
 The program looks for a new version each time you open it. If there is one, you see it at the bottom of the window.
 
 1. Click **Update now**.
+
+   <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/update.png" width="560" alt="The program says a new version is ready, with a red Update now button">
+
 2. Wait a moment. The program closes, and opens again in the new version.
 
 Nothing is downloaded before you click. The program only accepts updates that really come from us.

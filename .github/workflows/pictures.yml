@@ -1,0 +1,45 @@
+name: Pictures for the guide
+# Run by hand when the installer changes, then put the new pictures in wiki/pictures.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Walk through the installer and take a picture of each step
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo gettic/deckbeard --pattern "*-setup.exe"
+          New-Item -ItemType Directory shots | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type 'using System; using System.Runtime.InteropServices; public class Win { [StructLayout(LayoutKind.Sequential)] public struct R { public int L,T,Ri,B; } [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h,int a,out R r,int s); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }'
+          function Get-Win { Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*Deckbeard*' } | Select-Object -First 1 }
+          function Save-Shot($name) {
+            $p = Get-Win; if (-not $p) { "no window for $name"; return }
+            [Win]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 700
+            $r = New-Object Win+R; [Win]::DwmGetWindowAttribute($p.MainWindowHandle, 9, [ref]$r, 16) | Out-Null
+            $b = New-Object System.Drawing.Bitmap ($r.Ri - $r.L), ($r.B - $r.T)
+            [System.Drawing.Graphics]::FromImage($b).CopyFromScreen($r.L, $r.T, 0, 0, $b.Size)
+            $b.Save("$PWD\shots\$name.png"); "$name : $($p.ProcessName) '$($p.MainWindowTitle)' $($b.Width)x$($b.Height)"
+          }
+          # 1 is the number of the Next, Install or Finish button in this kind of installer.
+          function Push-Button { $p = Get-Win; if ($p) { [Win]::PostMessage($p.MainWindowHandle, 0x111, [IntPtr]1, [IntPtr]0) | Out-Null } }
+          Start-Process (Get-ChildItem *-setup.exe).FullName
+          for ($i = 0; $i -lt 30 -and -not (Get-Win); $i++) { Start-Sleep 1 }
+          Start-Sleep 2
+          foreach ($n in 1..6) {
+            Save-Shot "step$n"
+            if ((Get-Win).ProcessName -eq 'deckbeard') { break }
+            Push-Button; Start-Sleep 4
+          }
+          Start-Sleep 3; Save-Shot "last"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots
+          path: shots
