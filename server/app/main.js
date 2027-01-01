@@ -129,6 +129,11 @@ const WORDS = {
     const made = await app.logins.forgot(name);
     return made ? `\n  Open Deckbeard, click "I forgot my password", and type this code:\n\n      ${made.code}\n\n  It is for ${made.name}, works once, and for 15 minutes.\n` : "There is no login with that name.";
   },
+  async "2fa-off"([name]) {
+    if (app.trouble) return "Deckbeard can't open your collection right now.";
+    const who = await app.logins.twoStepLost(name);
+    return who ? `Two-step login (2FA) is off for ${who}, and every device is logged out. ${who} can log in with only the password now, and turn it on again with another phone.` : "There is no login with that name.";
+  },
   async backups() {
     const days = allBackups(data, config);
     return days.length ? `There are good backups from these days:\n  ${days.join("\n  ")}\n\nTo put one back, type for example: deckbeard use-backup ${days[0]}\nYour cards then go back to how they were at that day.` : "There are no backups yet.";
@@ -152,7 +157,7 @@ const inner = createServer((c) => {
   c.setEncoding("utf8"); c.on("error", () => {});
   c.once("data", async (line) => {
     const [word, ...rest] = line.trim().split(" ");
-    try { c.end(`${Object.hasOwn(WORDS, word) ? await WORDS[word]([rest.join(" ")].filter(Boolean)) : "You can type:\n  deckbeard new-password [name]   when someone forgot theirs (no name: the owner)\n  deckbeard backups               shows which backups there are\n  deckbeard use-backup [day]      puts a backup back\n  deckbeard start-fresh           to begin again with an empty collection"}\n`); }
+    try { c.end(`${Object.hasOwn(WORDS, word) ? await WORDS[word]([rest.join(" ")].filter(Boolean)) : "You can type:\n  deckbeard new-password [name]   when someone forgot theirs (no name: the owner)\n  deckbeard 2fa-off [name]        when someone lost the phone for their two-step login (no name: the owner)\n  deckbeard backups               shows which backups there are\n  deckbeard use-backup [day]      puts a backup back\n  deckbeard start-fresh           to begin again with an empty collection"}\n`); }
     catch (error) { c.end(`That didn't work: ${error.message}\n`); }
   });
 }).listen(door);

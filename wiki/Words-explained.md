@@ -5,6 +5,7 @@
 | Docker | A way to run an app in its own closed box, so it doesn't mess with anything else |
 | Container | One app running in such a box |
 | Port | A number that tells your browser which app on the server you want. Each app needs its own |
+| 2FA | Two-step login. After your password, you also type 6 digits from an app on your phone |
 | Appdata | The folder where Unraid apps normally keep their settings |
 | Open source | Everyone can read the code, and use and change it under its license |
 | GitHub | The website where the code, this guide and the downloads are |

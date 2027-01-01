@@ -44,6 +44,7 @@ export function makeWeb(app, { site, version }) {
       : { version, id: app.store.id, person, first: !(await app.logins.hasOwner()), cards: app.cards, rate: app.rate() },
     "POST first": async ({ body, enter }) => enter(await app.logins.first(body)),
     "POST login": async ({ body, known, enter }) => enter(await app.logins.login(body, known)),
+    "POST code": async ({ body, known, enter }) => enter(await app.logins.code(body, known)),
     "POST forgotten": async ({ body, enter }) => enter(await app.logins.useForgotten(body)),
   };
   const inside = {
@@ -51,6 +52,13 @@ export function makeWeb(app, { site, version }) {
     "GET people": async ({ person }) => person.owner ? app.logins.people() : [person],
     "POST people": async ({ person, body }) => { onlyOwner(person); return app.logins.addFriend(body); },
     "POST password": async ({ person, body, enter }) => { const again = await app.logins.newPassword(person, body); return again ? enter(again) : {}; },
+    "GET 2fa": ({ person }) => app.logins.twoStep(person),
+    "POST 2fa/start": ({ person, body }) => app.logins.twoStepStart(person, body),
+    "POST 2fa/on": ({ person, body, token }) => app.logins.twoStepOn(person, body, token),
+    "POST 2fa/codes": ({ person, body }) => app.logins.twoStepCodes(person, body),
+    "POST 2fa/off": ({ person, body }) => app.logins.twoStepOff(person, body),
+    "POST 2fa/reset": ({ person, body }) => app.logins.twoStepReset(person, body),
+    "POST 2fa/everyone": ({ person, body }) => app.logins.twoStepEveryone(person, body),
     "POST currency": async ({ person, body }) => {
       if (body.currency !== "DKK" && !Object.hasOwn(app.rate(), String(body.currency))) throw new Refused(400, "Choose the currency again.");
       await app.store.run("UPDATE people SET currency = ? WHERE id = ?", body.currency, person.id);
@@ -156,6 +164,8 @@ export function makeWeb(app, { site, version }) {
       return { quantity: left };
     },
   };
+  // All you can do until your two-step login is on, when the owner wants everyone to use it.
+  const SETUP = ["POST logout", "GET 2fa", "POST 2fa/start", "POST 2fa/on"];
   const onlyOwner = (person) => { if (!person.owner) throw new Refused(403, "Only the owner can do that."); };
 
   async function readBody(req) {
@@ -200,6 +210,7 @@ export function makeWeb(app, { site, version }) {
       if (person?.stay && person.again) { cookie("deckbeard", token, YEAR); res.setHeader("Set-Cookie", set.splice(0)); }
       const picture = url.pathname.match(/^\/api\/picture\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/);
       if (!Object.hasOwn(open, name) && !person) throw new Refused(401, "Log in first.");
+      if (!Object.hasOwn(open, name) && person.must && !SETUP.includes(name)) return say(403, { error: "Set up two-step login first.", must: true });
       if (picture && req.method === "GET") {
         const row = await app.store.get("SELECT picture FROM printings WHERE id = ?", picture[1]);
         if (!row?.picture) throw new Refused(404, "There is no picture of this card.");
@@ -218,7 +229,8 @@ export function makeWeb(app, { site, version }) {
       const result = await work({
         person, token, query: url.searchParams, known: cookies.deckbeard_known,
         body: req.method === "POST" ? await readBody(req) : {},
-        enter: async ({ token: fresh, stay, person: who }) => {
+        enter: async ({ ticket, token: fresh, stay, person: who }) => {
+          if (ticket) return { ticket }; // only half logged in
           cookie("deckbeard", fresh, stay ? YEAR : null); cookie("deckbeard_known", await app.logins.markFor(who.id), YEAR);
           return { person: who };
         },

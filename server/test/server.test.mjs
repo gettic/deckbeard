@@ -41,6 +41,7 @@ function browser() {
 }
 test.after(async () => { await stop(); close(); rmSync(folder, { recursive: true, force: true }); });
 
+import { digits } from "./digits.mjs";
 const owner = browser(), friend = browser(), stranger = browser();
 const secret = "a long enough password";
 const sol = sample[0], id = sol.id;
@@ -159,6 +160,31 @@ test("a friend has their own cards, and can't do what only the owner can", async
   assert.deepEqual((await friend.go("people")).body.map((p) => p.name), ["Morgana"]);
   assert.equal((await friend.go("logout", {})).status, 200);
   assert.equal((await friend.go("cards")).status, 401);
+});
+
+test("when everyone has to use two-step login, nothing opens without it", async () => {
+  const fresh = browser(), on = async (who) => { const { key } = (await who.go("2fa/start", { password: secret })).body; const r = await who.go("2fa/on", { code: digits(key) }); assert.equal(r.status, 200); return { key, codes: r.body.codes }; };
+  assert.equal((await friend.go("login", { name: "Morgana", password: secret, stay: true })).status, 200);
+  const mine = await on(owner);
+  assert.equal((await owner.go("2fa/everyone", { on: true })).status, 200);
+  const closed = ["cards", "names?q=sol", "people", "space", "versions?card=x", `card?id=${id}`, `picture/${id}`, "symbol/R", "set/c21"];
+  for (const path of closed) { const r = await friend.go(path); assert.equal(r.status, 403, path); assert.equal(r.body.must, true); }
+  for (const path of ["cards", "password", "currency", "people", "2fa/off", "2fa/everyone", "2fa/reset", "2fa/codes", "nothing"]) assert.equal((await friend.go(path, {})).status, 403, path);
+  assert.equal((await friend.go("state")).body.person.must, true);
+  await on(friend); for (const path of ["cards", `picture/${id}`]) assert.equal((await friend.go(path)).status, 200, path);
+  // The next login asks for the code, and gives nothing before that.
+  const half = await fresh.go("login", { name: "Merlin", password: secret }); assert.deepEqual(Object.keys(half.body), ["ticket"]); assert.deepEqual(half.headers.getSetCookie(), []);
+  assert.equal((await fresh.go("state")).body.person, null); assert.equal((await fresh.go("cards")).status, 401);
+  assert.equal((await fresh.go("code", { ticket: half.body.ticket, code: mine.codes[0] })).status, 200); assert.equal((await fresh.go("cards")).status, 200);
+  assert.ok(!JSON.stringify((await owner.go("people")).body).includes(mine.key)); assert.ok(!JSON.stringify((await owner.go("state")).body).includes(mine.key));
+  // The way back in, from the server's console
+  await owner.go("2fa/everyone", { on: false }); assert.match(await consoleSays("2fa-off Morgana"), /off for Morgana/); assert.match(await consoleSays("2fa-off"), /off for Merlin/); assert.match(await consoleSays("2fa-off Nobody"), /no login/);
+  assert.equal((await owner.go("2fa")).status, 401, "a lost phone is still logged in"); assert.equal((await owner.go("login", { name: "Merlin", password: secret, stay: true })).status, 200); assert.equal((await owner.go("2fa")).body.on, false);
+});
+
+test("without Stay logged in, the browser forgets the login when it closes", async () => {
+  const cookie = async (stay) => (await browser().go("login", { name: "Morgana", password: secret, stay })).headers.getSetCookie().find((c) => c.startsWith("deckbeard="));
+  assert.doesNotMatch(await cookie(false), /Max-Age|Expires/i); assert.match(await cookie(true), /Max-Age=34560000/);
 });
 
 test("everything is still there after it was stopped hard", async () => {

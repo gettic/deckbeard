@@ -1,3 +1,9 @@
+# The two small libraries for two-step login, exactly the versions in package-lock.json.
+FROM node:24-alpine AS parts
+WORKDIR /parts
+COPY app/package.json app/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
 FROM node:24-alpine
 ARG VERSION=dev
 LABEL org.opencontainers.image.source="https://github.com/gettic/deckbeard" \
@@ -9,6 +15,7 @@ RUN apk add --no-cache nano \
   && printf '#!/bin/sh\nexec node /deckbeard/app/console.js "$@"\n' > /usr/local/bin/deckbeard \
   && chmod 755 /usr/local/bin/deckbeard
 COPY app/ /deckbeard/app/
+COPY --from=parts /parts/node_modules /deckbeard/app/node_modules
 COPY site/ /deckbeard/site/
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -q -O /dev/null http://127.0.0.1:21993/health || exit 1
 EXPOSE 21993

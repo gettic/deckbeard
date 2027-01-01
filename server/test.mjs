@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { digits } from "./test/digits.mjs";
 
 const [version, code, installer] = process.argv.slice(2);
 const home = process.env.SERVER || "http://127.0.0.1:21993/";
@@ -206,6 +207,46 @@ assert.equal(await phone.getByLabel("Their name").count(), 0);
 await phone.getByRole("link", { name: "Settings" }).first().tap(); await groups.first().waitFor();
 await phone.goto(new URL("#me/server", phone.url()).href); await groups.first().waitFor(); assert.equal(await phone.getByText(/GB used/).count(), 0);
 await phone.goto(new URL("#me/accounts", phone.url()).href); await phone.getByRole("button", { name: "Log out" }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
+
+// Two-step login: on with the app, backup codes, in with a code, and then for everyone.
+await page.getByLabel("Name", { exact: true }).fill("Merlin"); await logIn(); await page.getByRole("link", { name: "Settings" }).first().click(); await group("Accounts");
+const everyone = page.getByLabel("Everyone must use two-step login"); await everyone.waitFor(); assert.ok(await everyone.isDisabled());
+await page.getByRole("button", { name: "Turn it on" }).press("Enter");
+await page.getByLabel("Your password").fill(password); await page.keyboard.press("Enter");
+await page.getByRole("img", { name: "QR code" }).waitFor();
+const key = (await page.locator(".key code").innerText()).replaceAll(" ", "");
+await look(page, "two-step-scan");
+await page.getByLabel("Code from the app").fill("000000"); await page.keyboard.press("Enter"); await page.getByText("That code is wrong").waitFor();
+let used = Date.now(); await page.getByLabel("Code from the app").fill(digits(key, used)); await page.keyboard.press("Enter");
+await page.getByRole("heading", { name: "Save your backup codes" }).waitFor();
+const backups = await page.locator(".backups li").allInnerTexts(); assert.equal(backups.length, 10);
+await look(page, "two-step-codes");
+await page.getByRole("button", { name: "Copy" }).click(); await page.getByText("Copied").first().waitFor();
+await page.getByRole("button", { name: "I have saved them" }).click(); await page.getByText("10 backup codes left.").waitFor();
+await everyone.and(page.locator(":enabled")).check(); await page.getByText("Everyone has to use it here.").waitFor();
+await look(page, "two-step-on");
+await logOut(); await page.getByLabel("Name", { exact: true }).fill("Merlin"); await page.getByLabel("Password").fill(password); await page.keyboard.press("Enter");
+await page.getByLabel("Code from the app").waitFor(); await look(page, "two-step-log-in");
+await page.getByLabel("Code from the app").fill(digits(key, used)); await page.keyboard.press("Enter"); await page.getByText("That code is already used").waitFor();
+await page.getByRole("button", { name: "I don't have my phone" }).click(); await page.getByLabel("Backup code").fill(backups[3].toLowerCase()); await page.keyboard.press("Enter");
+await page.getByText(/worth about/).waitFor();
+// A friend has to set it up right after the password, and sees nothing else before that.
+await phone.getByLabel("Name", { exact: true }).fill("Morgana"); await phone.getByLabel("Password").fill(password); await phone.getByRole("button", { name: "Log in" }).tap();
+await phone.getByRole("heading", { name: "Turn on two-step login" }).waitFor(); await phone.getByRole("img", { name: "QR code" }).waitFor();
+assert.equal(await phone.getByRole("link", { name: "Cards", exact: true }).count(), 0); assert.match(await phone.getByRole("link", { name: "Open my app" }).getAttribute("href"), /^otpauth:\/\/totp\//);
+await look(phone, "phone-two-step");
+await phone.reload(); await phone.getByLabel("Your password").fill(password); await phone.getByRole("button", { name: "Go on" }).tap();
+await phone.getByLabel("Code from the app").fill(digits((await phone.locator(".key code").innerText()).replaceAll(" ", ""))); await phone.getByRole("button", { name: "Turn it on" }).tap();
+await look(phone, "phone-two-step-codes");
+await phone.getByRole("button", { name: "I have saved them" }).tap(); await phone.getByText(/^1 card, worth about/).waitFor();
+// She lost her phone: the owner turns it off for her, and her phone is logged out at once.
+await page.getByRole("link", { name: "Settings" }).first().click(); await group("Accounts");
+const reset = page.getByRole("button", { name: "Turn off 2FA for Morgana" }); await reset.click(); await reset.click(); await reset.waitFor({ state: "detached" });
+await phone.getByRole("link", { name: "Settings" }).last().tap(); await phone.getByRole("link", { name: /^Accounts/ }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
+// Off for everyone, and then for yourself. That takes the password and a code.
+await everyone.uncheck(); await page.getByRole("button", { name: "Turn it off", exact: true }).click();
+await page.getByLabel("Your password").fill(password); await page.getByLabel("Code from the app, or a backup code").fill(backups[4]); await page.keyboard.press("Enter");
+await page.getByRole("button", { name: "Turn it on" }).waitFor();
 
 await browser.close();
 assert.deepEqual(problems, [], "The browser complained");

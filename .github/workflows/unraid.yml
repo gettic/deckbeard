@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - run: npm ci --prefix server/app --ignore-scripts --no-audit --no-fund
       - run: cd server && node --no-warnings --test test/*.test.mjs
       - run: docker build -q --build-arg VERSION=9.9.9 -t deckbeard:test server
       - run: npm install --prefix server --no-save --no-package-lock playwright-core@1.66.1

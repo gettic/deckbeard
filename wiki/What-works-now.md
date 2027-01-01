@@ -1,6 +1,7 @@
 ## Version 0.1.0
 
 - Everyone has their own login and their own cards. [How to log in](Log-in)
+- You can protect your login with [6 digits from your phone](Log-in#two-step-login-2fa) (2FA), and the owner can ask that of everyone.
 - Look up a card, choose the version you have, and [add it to your cards](Your-cards).
 - See your cards as pictures or as a list, search in them, and see about what they are worth.
 - Deckbeard makes a [backup every day](Backups), and you can put an older one back.

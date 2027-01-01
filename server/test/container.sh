@@ -31,7 +31,8 @@ curl -fsS http://127.0.0.1:21994/api/state | grep '"kind":"busy"'; docker rm -f 
 say "Stopped hard 12 times while it saves: nothing that was saved is gone"
 node test/hammer.mjs Cards
 
-say "A forgotten password, in the console"
+say "A lost phone and a forgotten password, in the console"
+docker exec Cards deckbeard 2fa-off | grep "off for Merlin"
 docker exec Cards deckbeard new-password Merlin | grep -E '[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}'
 
 say "A new container (an update) keeps everything"

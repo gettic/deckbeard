@@ -26,4 +26,4 @@ body:
     id: version
     attributes:
       label: Version
-      description: It's at the bottom of the page or the window. Skip it if you don't know.
+      description: It's at the bottom of the login page or the PC program's window, and in Settings under About. Skip it if you don't know.

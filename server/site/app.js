@@ -25,6 +25,7 @@ async function ask(path, body) {
   const result = await answer.json().catch(() => ({}));
   if (answer.ok) return result;
   if (answer.status === 401 && state.person) { state.person = null; show(); }
+  if (result.must && state.person && !state.person.must) { state.person.must = true; show(); } // the owner just asked everyone for two-step login
   throw new Error(result.error ?? "Something went wrong. Try again.");
 }
 
@@ -106,7 +107,13 @@ const codeBox = () => el("input", { class: "code", autocomplete: "one-time-code"
 /** Something you can turn on or off. This device remembers it. */
 function tick(name, text) { const box = el("input", { type: "checkbox", class: "tick", checked: kept(name, "") === "yes" }); box.row = el("label", { class: "check" }, box, text); return box; }
 const stayBox = () => tick("stay", "Stay logged in");
-async function enter(path, body, stay) { await ask(path, { ...body, stay: stay.checked }); keep("stay", stay.checked ? "yes" : ""); state = await ask("state"); location.hash = "#cards"; show(); }
+/** Another address opens the page by itself, so it must not be opened twice. */
+const toCards = () => { if (location.hash === "#cards") show(); else location.hash = "#cards"; };
+let typed = null; // the password, only until the next page, for who has to set up two-step login right away
+async function enter(path, body, stay) {
+  const { ticket } = await ask(path, { ...body, ...(stay && { stay: stay.checked }) }); if (stay) keep("stay", stay.checked ? "yes" : "");
+  if (ticket) return codePage(ticket);
+  typed = body.password ?? null; state = await ask("state"); toCards(); }
 
 function door(title, ...inside) {
   document.body.className = "out";
@@ -132,10 +139,65 @@ function loginPage() {
   if (remember.checked) name.value = kept("name", "");
   door("Log in", form("Log in", [field("Name", name), field("Password", pass), el("div", { class: "checks" }, remember.row, stay.row)], async () => {
     await enter("login", { name: name.value, password: pass.value }, stay);
-    keep("remember", remember.checked ? "yes" : ""); keep("name", remember.checked ? state.person.name : ""); // only ever the name
+    keep("remember", remember.checked ? "yes" : ""); keep("name", remember.checked ? name.value.trim() : ""); // only ever the name
   }), el("div", {}, el("a", { class: "link", href: "#forgot" }, "I forgot my password")), getProgram());
   if (name.value && !phone) pass.focus();
 }
+// Two-step login (2FA)
+const digitBox = () => el("input", { class: "code", inputMode: "numeric", autocomplete: "one-time-code", required: true, maxLength: 7, pattern: "[0-9 ]{6,7}", title: "The 6 digits from the app", spellcheck: false, placeholder: "123 456" });
+/** After the password. With a backup code for who doesn't have the phone. */
+function codePage(ticket, backup) {
+  const code = backup ? codeBox() : digitBox();
+  door("One more step", el("p", {}, backup ? "Type one of the backup codes you saved. Each one works once." : "Open the authenticator app on your phone, and type the 6 digits it shows for Deckbeard."),
+    form("Log in", [field(backup ? "Backup code" : "Code from the app", code)], () => enter("code", { ticket, code: code.value })),
+    el("div", { class: "checks" }, el("button", { class: "link", type: "button", onclick: () => codePage(ticket, !backup) }, backup ? "Use the app instead" : "I don't have my phone"), el("button", { class: "link", type: "button", onclick: () => loginPage() }, "Start over")),
+    backup && el("p", {}, "No backup codes either? Whoever runs this Deckbeard can turn two-step login off for you."));
+  code.focus();
+}
+/** Draws a QR code from rows of 0 and 1. Always dark on white, or a phone can't read it. */
+function qr(rows) {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rows.flatMap((row, y) => [...row.matchAll(/1+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join(""));
+  for (const [k, v] of Object.entries({ viewBox: `0 0 ${rows.length} ${rows.length}`, class: "qr", role: "img", "aria-label": "QR code for your authenticator app", "shape-rendering": "crispEdges" })) svg.setAttribute(k, v);
+  svg.append(path); return svg;
+}
+/** Also works on a page without https, where a browser doesn't allow the newer way. */
+function copyButton(text) {
+  const b = el("button", { class: "btn", type: "button", async onclick() {
+    let ok = true;
+    try { await navigator.clipboard.writeText(text); } catch { const t = el("textarea", { class: "hide", value: text }); b.after(t); t.select(); ok = document.execCommand("copy"); t.remove(); b.focus(); }
+    b.lastChild.textContent = ok ? "Copied" : "Copy it by hand"; tell(b.lastChild.textContent); setTimeout(() => { b.lastChild.textContent = "Copy"; }, 2500);
+  } }, ico("copy"), el("span", {}, "Copy"));
+  return b;
+}
+function backupCodes(box, codes, done) {
+  const ok = el("button", { class: "btn p", type: "button", onclick: done }, "I have saved them");
+  box.parentElement.querySelector(".cancel")?.remove(); // or the codes are gone before you saved them
+  box.replaceChildren(el("h3", { tabIndex: -1 }, "Save your backup codes"), el("p", { class: "hint" }, "Lost your phone? Then one of these gets you in. Each one works once. You only see them now, so keep them somewhere other than on your phone."),
+    el("ul", { class: "backups" }, codes.map((c) => el("li", {}, c))), el("div", { class: "acts" }, ok, copyButton(codes.join("\n"))));
+  box.firstChild.focus();
+}
+/** Turning it on: your password, the picture to scan, a first code, and then the backup codes. */
+async function setUp(box, done, pass) {
+  const begin = async (password) => {
+    const { key, link, picture } = await ask("2fa/start", { password }), code = digitBox(), parts = key.match(/.{1,4}/g).join(" ");
+    box.replaceChildren(el("div", { class: phone ? "scan last" : "scan" }, el("div", { class: "pic" }, phone && el("p", {}, "Is the app on another phone? Scan this with it:"), qr(picture)), el("ol", {},
+      el("li", {}, el("b", {}, "Get an authenticator app on your phone"), el("span", {}, "Such as Google Authenticator, Microsoft Authenticator or Aegis. They are free.")),
+      el("li", {}, el("b", {}, phone ? "Add Deckbeard to it" : "Scan the picture with that app"), phone && /^otpauth:/.test(link) && el("a", { class: "btn", href: link }, "Open my app"), el("span", {}, phone ? "Or type this key into the app:" : "Can't scan it? Type this key into the app instead:"), el("span", { class: "key" }, el("code", {}, parts), copyButton(key))),
+      el("li", {}, el("b", {}, "Type the 6 digits the app shows"), form("Turn it on", [field("Code from the app", code)], async () => { const { codes } = await ask("2fa/on", { code: code.value }); backupCodes(box, codes, done); })))));
+    code.focus({ preventScroll: phone });
+  };
+  if (pass) try { return await begin(pass); } catch {}
+  const old = password("current-password");
+  box.replaceChildren(form("Go on", [field("Your password", old)], () => begin(old.value))); box.querySelector(".btn").classList.remove("p"); if (!box.closest(".door")) old.focus();
+}
+/** The owner wants everyone to use it, so there is nothing else to do first. */
+function mustPage() {
+  const box = el("div", { class: "setup" }), pass = typed; typed = null;
+  door("Turn on two-step login", el("p", {}, "Whoever runs this Deckbeard wants everyone to use it. It takes a minute. From then on, a stolen password isn't enough to get in."), box, el("div", {}, el("button", { class: "link", type: "button", onclick: logOut }, "Log out")));
+  main.firstChild.classList.add("wide"); setUp(box, () => { state.person.must = false; state.person.twostep = true; show(); }, pass);
+}
+async function logOut() { try { await ask("logout", {}); } catch {} state.person = null; added.length = 0; Object.assign(look, { q: "", part: null, card: null, open: false, count: 0, top: 0 }); toCards(); }
 function forgotPage() {
   const code = codeBox(), pass = password("new-password"), stay = stayBox();
   door("New password", el("p", {}, "Ask whoever runs the server for a code. They can make one without your old password. On Unraid: click Deckbeard's icon on the Docker page, then Console, and type: deckbeard new-password"),
@@ -604,7 +666,7 @@ async function addPage(mine) {
 const GROUPS = {
   general: { name: "General", icon: "settings", about: "Prices, how My cards opens, set names", quick: true, draw: generalGroup },
   theme: { name: "Theme", icon: "palette", about: "Colors and where the picked card shows", quick: true, draw: themeGroup },
-  accounts: { name: "Accounts", icon: "people", get about() { return state.person.owner ? "Your password, logging out, and your friends' logins" : "Your password and logging out"; }, draw: accountsGroup },
+  accounts: { name: "Accounts", icon: "people", get about() { return state.person.owner ? "Passwords, two-step login, and your friends' logins" : "Your password and two-step login"; }, draw: accountsGroup },
   server: { name: "Server", icon: "server", about: "Space used on the fast drive", owner: true, draw: serverGroup },
   about: { name: "About", icon: "info", about: "Version, help and the PC program", draw: aboutGroup },
 };
@@ -663,19 +725,48 @@ async function themeGroup(box, mine) {
   box.append(section(null, settings("full", "Color behind the big card", "You can also change it with the small palette in the corner of the big card.", sw), settings("places", "Show the picked card", "On the right of your cards, or in a wide strip under the row it's in.", lay)));
   const had = look.card, { card } = await example(mine, "You see it here straight away"); if (card && !had && mine === page) draw(card);
 }
+/** For a friend who lost their phone. Asks once more, in the same place. */
+function resetButton(p, done) {
+  const b = el("button", { class: "btn", type: "button", async onclick() {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = `Yes, turn it off for ${p.name}`; b.onblur = () => { delete b.dataset.sure; b.textContent = "Turn off 2FA"; }; return; }
+    try { await ask("2fa/reset", { id: p.id }); tell(`Two-step login is off for ${p.name}`); await done(); } catch (error) { b.textContent = error.message; }
+  } }, "Turn off 2FA");
+  b.setAttribute("aria-label", `Turn off 2FA for ${p.name}`); return b;
+}
+/** Your own two-step login: off, on, and everything you can do with it. Says how it is now. */
+async function twoStep(box) {
+  const now = await ask("2fa"), again = () => { state.person.twostep = !now.on; return twoStep(box); }, place = el("div", { class: "setup", hidden: true }), acts = el("div", { class: "acts" });
+  const open = (draw) => { place.hidden = false; acts.replaceChildren(shut); draw(); }, shut = el("button", { class: "btn cancel", type: "button", onclick: () => twoStep(box) }, "Cancel");
+  const code = digitBox(), pass = password("current-password");
+  if (!now.on) acts.append(el("button", { class: "btn", type: "button", onclick: () => open(() => setUp(place, again)) }, "Turn it on"));
+  else {
+    acts.append(el("button", { class: "btn", type: "button", onclick: () => open(() => { const f = form("Make new codes", [field("Code from the app", code)], async () => { const { codes } = await ask("2fa/codes", { code: code.value }); backupCodes(place, codes, () => twoStep(box)); }); place.replaceChildren(f); code.focus(); }) }, "New backup codes"));
+    if (!now.everyone) acts.append(el("button", { class: "btn", type: "button", onclick: () => open(() => { const f = form("Turn it off", [field("Your password", pass), field("Code from the app, or a backup code", Object.assign(code, { inputMode: "text", maxLength: 20, title: "" }))], async () => { await ask("2fa/off", { password: pass.value, code: code.value }); tell("Two-step login is off"); await again(); }); code.removeAttribute("pattern"); place.replaceChildren(f); pass.focus(); }) }, "Turn it off"));
+  }
+  const row = settings("", "Two-step login (2FA)", now.on ? `${many(now.left, "backup code", "backup codes")} left.${now.everyone ? " Everyone has to use it here." : ""}` : "After your password you also type 6 digits from an app on your phone. Then a stolen password isn't enough to get in.", acts);
+  if (now.on) row.querySelector("b").append(el("em", { class: "on" }, "On"));
+  box.replaceChildren(row, place); box.dispatchEvent(new CustomEvent("two", { detail: now }));
+  return now;
+}
 /** Your own login, and for the owner also everyone else's. */
 async function accountsGroup(box) {
   const me = state.person, old = password("current-password"), fresh = password("new-password"), done = el("p", { class: "said", role: "status" }); old.placeholder = fresh.placeholder = " ";
   const change = form("Use this password", [field("Old password", old), field("New password", fresh)], async () => { done.textContent = ""; await ask("password", { id: me.id, old: old.value, password: fresh.value }); change.reset(); done.textContent = "Your password is changed."; });
   change.append(done); change.querySelector(".btn").classList.remove("p");
-  const out = el("button", { class: "btn", type: "button", async onclick() { try { await ask("logout", {}); } catch {} state.person = null; added.length = 0; Object.assign(look, { q: "", part: null, card: null, open: false, count: 0, top: 0 }); location.hash = "#cards"; show(); } }, ico("logout"), "Log out");
-  box.append(section(null, settings("tops", "Change my password", "At least 10 characters. A short sentence works well.", change), settings("", "Log out", `You are logged in as ${me.name} on this device.`, el("div", {}, out))));
-  const notes = ["When you change your password, your other devices have to log in again.", "Forgot it? Whoever runs the server can make a code for you.", "Everyone has their own cards. Nobody can see or change yours."];
-  if (!me.owner) return goodToKnow(box, ...notes);
+  const out = el("button", { class: "btn", type: "button", onclick: logOut }, ico("logout"), "Log out");
+  const two = el("section", { class: "box" }), shown = twoStep(two);
+  box.append(section(null, settings("tops", "Change my password", "At least 10 characters. A short sentence works well.", change), settings("", "Log out", `You are logged in as ${me.name} on this device.`, el("div", {}, out))), two);
+  const notes = ["When you change your password or turn on two-step login, your other devices have to log in again.", "Forgot your password? Whoever runs the server can make a code for you.", "Everyone has their own cards. Nobody can see or change yours."];
+  if (!me.owner) { goodToKnow(box, ...notes); return shown; }
   const people = el("ul"), name = nameBox(), pass = password("new-password"); name.autocomplete = "off"; pass.placeholder = " ";
-  const fillPeople = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "person" }, el("i", { "aria-hidden": "true" }, [...p.name][0].toUpperCase()), el("div", {}, el("b", {}, p.name), p.id === state.person.id && el("span", {}, "That's you")), el("em", {}, p.owner ? "Owner" : "Friend"))));
+  const fillPeople = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "person" }, el("i", { "aria-hidden": "true" }, [...p.name][0].toUpperCase()), el("div", {}, el("b", {}, p.name), p.id === state.person.id && el("span", {}, "That's you")), el("em", {}, p.owner ? "Owner" : "Friend"), p.twostep ? el("em", { class: "on" }, "2FA is on") : false, p.twostep && !p.owner && resetButton(p, fillPeople))));
   const friend = form("Add a friend", [el("div", { class: "pair" }, field("Their name", name), field("Their first password", pass)), el("p", { class: "hint" }, "At least 10 characters. They can change it after they log in.")], async () => { await ask("people", { name: name.value, password: pass.value }); tell(`${name.value} can log in now`); friend.reset(); await fillPeople(); }, "plus");
-  box.append(section("People", people), section("Add a friend", friend));
+  const all = el("input", { type: "checkbox", class: "tick", async onchange() {
+    try { await ask("2fa/everyone", { on: all.checked }); tell("Saved"); twoStep(two); } catch (error) { all.checked = !all.checked; wrong.textContent = error.message; } } }), wrong = el("p", { class: "wrong", role: "alert" });
+  const rule = setting("Everyone must use two-step login", "Who doesn't have it yet has to set it up before they can do anything else here.", all), ready = (now) => { all.disabled = !now.on; all.checked = now.everyone; rule.querySelector(".hint").textContent = now.on ? "Who doesn't have it yet has to set it up before they can do anything else here." : "Turn on two-step login for yourself first."; };
+  two.addEventListener("two", (e) => { ready(e.detail); fillPeople().catch(() => {}); });
+  rule.classList.add("flip"); ready(await shown);
+  box.append(section("People", people, rule, wrong), section("Add a friend", friend));
   goodToKnow(box, ...notes);
   await fillPeople();
 }
@@ -707,7 +798,8 @@ function show() {
   if (state.trouble) return troublePage(state.trouble);
   if (state.first) return firstPage();
   if (!state.person) return where === "forgot" ? forgotPage() : loginPage();
-  document.body.className = ""; foot.remove();
+  if (state.person.must) { for (const e of document.querySelectorAll("[data-in]")) e.hidden = true; document.title = "Two-step login, Deckbeard"; return mustPage(); }
+  typed = null; document.body.className = ""; foot.remove();
   ({ cards: cardsPage, card: cardPage, add: addPage, me: mePage })[now](mine, id);
 }
 addEventListener("hashchange", () => { if (location.hash === "#main") return; scrollTo(0, 0); show(); if (!main.contains(document.activeElement)) main.focus({ preventScroll: true }); });

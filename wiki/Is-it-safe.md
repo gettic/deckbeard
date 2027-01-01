@@ -24,4 +24,4 @@ We want to be open about it. Every version is tested automatically before it com
 
 ## Should I open it to the internet?
 
-Not with an open port to everyone. Use one of the safe ways on [Open it from outside](Open-it-from-outside). Everyone needs a login, and your server slows down people who guess passwords. But this is still an early version, so staying at home is always the safest.
+Not with an open port to everyone. Use one of the safe ways on [Open it from outside](Open-it-from-outside). Everyone needs a login, and your server slows down people who guess passwords. You can also turn on [two-step login](Log-in#two-step-login-2fa), for yourself or for everyone. But this is still an early version, so staying at home is always the safest.

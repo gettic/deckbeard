@@ -155,8 +155,9 @@ const { startFake } = await import("../../server/test/fake.mjs");
 const fake = await startFake();
 const place = mkdtempSync(join(tmpdir(), "deckbeard-"));
 mkdirSync(join(place, "data"));
-const server = spawn(process.execPath, ["--no-warnings", "../../server/app/main.js"], { stdio: "inherit",
+const server = spawn(process.execPath, ["--no-warnings", "../../server/app/main.js"], { stdio: ["ignore", "pipe", "inherit"],
   env: { ...process.env, DATA: join(place, "data"), CONFIG: join(place, "config"), PORT: "21993", SCRYFALL: fake.base, RATES: `${fake.base}/rates`, LEAST_CARDS: "5", DOOR: "\\\\.\\pipe\\deckbeard" } });
+let log = ""; server.stdout.on("data", (d) => { log += d; process.stdout.write(d); });
 await sleep(3000);
 const cardsPage = async () => {
   for (let i = 0; i < 40; i++) { const p = browser.contexts()[0].pages().find((q) => q.url().startsWith("http://127.0.0.1:21993")); if (p) return p; await sleep(500); }
@@ -178,6 +179,7 @@ if (everyone) {
 }
 const cards = await cardsPage();
 await cards.getByRole("heading", { name: "Make the first login" }).waitFor();
+assert.equal(await cards.getByRole("link", { name: "Download the PC program" }).filter({ visible: true }).count(), 0, "It offers the program inside the program");
 await cards.screenshot({ path: "pictures/cards-window.png" });
 for (const command of ["install_update", "check_for_update", "saved_server", "open_server", "tell_us"]) {
   const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);
@@ -196,8 +198,20 @@ const again = async () => {
   ({ browser, page } = await connect());
 };
 await again();
-await (await cardsPage()).getByRole("heading", { name: "Make the first login" }).waitFor();
+let inside = await cardsPage(); await inside.getByRole("heading", { name: "Make the first login" }).waitFor();
 console.log("Next time it opens your cards by itself");
+const secret = "a long enough password", logIn = async () => { await inside.getByLabel("Name", { exact: true }).fill("Merlin"); await inside.getByLabel("Password").fill(secret); await inside.getByRole("button", { name: "Log in" }).click(); };
+await inside.getByLabel("Code from the log").fill(log.match(/[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}/)[0]); await inside.getByLabel("Your name").fill("Merlin"); await inside.getByLabel("Password").fill(secret);
+await inside.getByRole("button", { name: "Make my login" }).click(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
+await sleep(35000); await again(); // the browser inside saves what it keeps every half minute
+inside = await cardsPage(); await inside.getByRole("heading", { name: "Log in" }).waitFor();
+console.log("Without Stay logged in, closing the program logs you out");
+await inside.getByLabel("Remember my username").check(); await inside.getByLabel("Stay logged in").check(); await logIn(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
+await sleep(35000); await again();
+inside = await cardsPage(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
+await inside.goto(new URL("#me/accounts", inside.url()).href); await inside.getByRole("button", { name: "Log out" }).click();
+await inside.getByRole("heading", { name: "Log in" }).waitFor(); assert.equal(await inside.getByLabel("Name", { exact: true }).inputValue(), "Merlin");
+console.log("With it you stay logged in, and your name is remembered");
 server.kill(); await sleep(1000);
 await again();
 await problem("Nothing answers");

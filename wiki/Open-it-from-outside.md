@@ -56,7 +56,7 @@ Unraid has [a longer guide](https://docs.unraid.net/unraid-os/system-administrat
 
 This is for people who already use a reverse proxy, such as Nginx Proxy Manager. It's a small program that takes visitors from a web address to the right app.
 
-Everyone who knows the address can see the login page. Make the [first login](Log-in) at home, before you open the address.
+Everyone who knows the address can see the login page. Make the [first login](Log-in) at home, before you open the address, and turn on [two-step login](Log-in#two-step-login-2fa) for everyone.
 
 **The proxy runs at home.** Send the address to your Unraid server, port `21993`, with **http**. Switch on a certificate in the proxy, so visitors use **https**. Never send port 21993 itself from your router to Deckbeard.
 

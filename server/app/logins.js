@@ -1,6 +1,7 @@
 // People, passwords, and the codes that prove you can get into the server.
 import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
+import { invitation, momentOf, newSecret } from "./twostep.js";
 
 const slow = promisify(scrypt);
 const COST = { N: 2 ** 15, r: 8, p: 3, maxmem: 128 * 1024 * 1024 };
@@ -32,21 +33,21 @@ async function matches(password, packed) {
   return timingSafeEqual(await scramble(password, Buffer.from(salt, "base64")), Buffer.from(hash, "base64"));
 }
 
-// After five wrong tries you wait, longer each time, but never more than a minute.
-function makeBrake(now) {
+// After five wrong tries you wait, longer each time, but never more than a minute. Or the number of seconds given here.
+function makeBrake(now, most = 60) {
   const tries = new Map();
   return {
     check(key) {
       const t = tries.get(key);
       if (t && t.until > now()) {
         const wait = Math.ceil((t.until - now()) / 1000);
-        throw new Refused(429, `Too many wrong tries. Wait ${wait} seconds.`, wait);
+        throw new Refused(429, `Too many wrong tries. Wait ${wait > 90 ? `${Math.ceil(wait / 60)} minutes` : `${wait} seconds`}.`, wait);
       }
     },
     wrong(key) {
       const t = tries.get(key) ?? { count: 0, until: 0 };
       t.count++;
-      if (t.count >= 5) t.until = now() + Math.min(60, 2 ** (t.count - 4)) * 1000;
+      if (t.count >= 5) t.until = now() + Math.min(most, 2 ** (t.count - 4)) * 1000;
       tries.delete(key); tries.set(key, t);
       if (tries.size > 5000) tries.delete(tries.keys().next().value);
     },
@@ -74,6 +75,9 @@ function goodPassword(password) {
 export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
   const brake = makeBrake(now);
   const strangers = makeBrake(now); // made-up names have their own, so a flood of them can't push a real one out
+  const digits = makeBrake(now, 15 * 60); // there are only a million of them, so guessing has to be slower than with a password
+  const halfway = new Map(); // the password was right, and now the code: { id, password, stay, until }
+  const setups = new Map(); // person -> the secret that isn't in use yet: { secret, until }
   let ownerCode = null;
   let forgotten = null; // { code, person, until }
 
@@ -98,6 +102,45 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     const packed = await pack(goodPassword(password));
     await store.run("UPDATE people SET password = ? WHERE id = ?", packed, id);
     await store.run("DELETE FROM devices.logins WHERE person = ?", id); // everyone logged in as this person is out
+  }
+
+  const EVERYONE = "SELECT 1 FROM about WHERE key = 'twostep'";
+  const byId = (id) => store.get("SELECT * FROM people WHERE id = ?", id);
+  const markOf = (code, id) => hashOf(`backup:${id}:${plain(code)}`);
+  /** With two-step login on, a right password is only half of it. */
+  function passwordWasRight(person, stay) {
+    if (!person.totp) return begin(person, stay);
+    for (const [k, h] of halfway) if (h.until < now() || halfway.size > 1000) halfway.delete(k);
+    const ticket = randomBytes(32).toString("base64url");
+    halfway.set(ticket, { id: person.id, password: person.password, stay, until: now() + 10 * 60 * 1000 });
+    return { ticket };
+  }
+  /** The digits from the app, or a backup code. Each one works only once. */
+  async function prove(person, code, friend) {
+    const key = `${friend ? "known" : "code"}:${person.id}`;
+    digits.check(key); digits.wrong(key);
+    const moment = momentOf(person.totp, code, now());
+    const { changes } = moment !== null ? await store.run("UPDATE people SET totp_last = ? WHERE id = ? AND totp = ? AND totp_last < ?", moment, person.id, person.totp, moment)
+      : await store.run("DELETE FROM codes WHERE person = ? AND hash = ?", person.id, markOf(code, person.id));
+    if (!changes) throw new Refused(403, moment !== null ? "That code is already used. Wait for the next one." : "That code is wrong. Use the newest one in the app.");
+    digits.right(key);
+  }
+  async function provePassword(me, password) {
+    const person = await byId(me.id), key = `change:${me.id}`;
+    brake.check(key); brake.wrong(key);
+    if (!(await matches(String(password ?? "").slice(0, 200), person.password))) throw new Refused(403, "Your password is wrong.");
+    brake.right(key);
+    return person;
+  }
+  async function freshCodes(db, id) {
+    const codes = Array.from({ length: 10 }, makeCode);
+    await db.run("DELETE FROM codes WHERE person = ?", id);
+    for (const c of codes) await db.run("INSERT INTO codes VALUES (?, ?)", id, markOf(c, id));
+    return codes;
+  }
+  async function noTwoStep(db, id) {
+    await db.run("UPDATE people SET totp = NULL, totp_last = 0 WHERE id = ?", id);
+    await db.run("DELETE FROM codes WHERE person = ?", id);
   }
 
   return {
@@ -127,21 +170,83 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       mine.wrong(key); // counted before the slow part, so many tries at once don't slip through
       if (!(await matches(String(password ?? "").slice(0, 200), person?.password ?? nobody)) || !person) throw new Refused(401, "Wrong name or password.");
       mine.right(key);
-      return begin(person, stay === true);
+      return passwordWasRight(person, stay === true);
+    },
+    /** The second step. */
+    async code({ ticket, code }, known) {
+      const half = halfway.get(String(ticket ?? "")), person = half && half.until > now() ? await byId(half.id) : null;
+      if (!person?.totp || person.password !== half.password) throw new Refused(410, "That took too long. Type your password again.");
+      await prove(person, code, known && known === this.knownMark(person));
+      if (!halfway.delete(ticket)) throw new Refused(410, "That took too long. Type your password again.");
+      return begin(person, half.stay);
+    },
+    twoStep: async (me) => ({ on: me.twostep, left: (await store.get("SELECT count(*) n FROM codes WHERE person = ?", me.id)).n, everyone: !!(await store.get(EVERYONE)) }),
+    async twoStepStart(me, { password }) {
+      const person = await provePassword(me, password);
+      if (person.totp) throw new Refused(409, "Two-step login is already on.");
+      const secret = newSecret();
+      for (const [k, s] of setups) if (s.until < now()) setups.delete(k);
+      setups.set(me.id, { secret, until: now() + 15 * 60 * 1000 });
+      return invitation(secret, person.name);
+    },
+    /** Only goes on after one right code, so nobody locks themselves out. Other devices have to log in again, now with a code. */
+    async twoStepOn(me, { code }, token) {
+      const setup = setups.get(me.id);
+      if (!setup || setup.until < now()) throw new Refused(410, "That took too long. Start again.");
+      const moment = momentOf(setup.secret, code, now());
+      if (moment === null) throw new Refused(403, "That code is wrong. Use the newest one in the app. Still wrong? Then the clock of your phone or your server isn't right.");
+      setups.delete(me.id);
+      return store.together(async (db) => {
+        if (!(await db.run("UPDATE people SET totp = ?, totp_last = ? WHERE id = ? AND totp IS NULL", setup.secret, moment, me.id)).changes) throw new Refused(409, "Two-step login is already on.");
+        await db.run("DELETE FROM devices.logins WHERE person = ? AND token <> ?", me.id, hashOf(token));
+        return { codes: await freshCodes(db, me.id) };
+      });
+    },
+    async twoStepCodes(me, { code }) {
+      const person = await byId(me.id);
+      if (!person.totp) throw new Refused(409, "Two-step login is off.");
+      await prove(person, code, true);
+      return { codes: await store.together((db) => freshCodes(db, me.id)) };
+    },
+    async twoStepOff(me, { password, code }) {
+      if (await store.get(EVERYONE)) throw new Refused(403, "Everyone has to use two-step login here.");
+      const person = await provePassword(me, password);
+      if (person.totp) { await prove(person, code, true); await store.together((db) => noTwoStep(db, me.id)); }
+      return {};
+    },
+    /** For a friend who lost their phone. */
+    async twoStepReset(me, { id }) {
+      const person = await byId(Number(id));
+      if (!me.owner || !person || person.owner) throw new Refused(403, "Only the owner can do that, for a friend.");
+      await store.together(async (db) => { await noTwoStep(db, person.id); await db.run("DELETE FROM devices.logins WHERE person = ?", person.id); });
+      return {};
+    },
+    async twoStepEveryone(me, { on }) {
+      if (!me.owner) throw new Refused(403, "Only the owner can do that.");
+      if (on === true && !me.twostep) throw new Refused(409, "Turn on two-step login for yourself first.");
+      await store.run(on === true ? "INSERT OR IGNORE INTO about VALUES ('twostep', '1')" : "DELETE FROM about WHERE key = 'twostep'");
+      return { everyone: on === true };
+    },
+    /** From the server's own console, never from the web. Without a name it is for the owner. */
+    async twoStepLost(name) {
+      const person = name ? await store.get("SELECT * FROM people WHERE name = ?", name) : await store.get("SELECT * FROM people WHERE owner = 1");
+      if (!person) return null;
+      await store.together(async (db) => { await noTwoStep(db, person.id); await db.run("DELETE FROM devices.logins WHERE person = ?", person.id); }); // the lost phone may still be logged in
+      return person.name;
     },
     /** Changes when the password does. Useless for logging in by itself. */
     knownMark: (person) => hashOf(`known:${store.id}:${person.id}:${person.password}`),
     async markFor(id) { const p = await store.get("SELECT id, password FROM people WHERE id = ?", id); return p && this.knownMark(p); },
     async who(token) {
       if (!token) return null;
-      const row = await store.get(`SELECT p.id, p.name, p.owner, p.currency, p.sort, p.panel, p.sets, p.show, l.used, l.stay FROM devices.logins l JOIN people p ON p.id = l.person WHERE l.token = ? AND NOT (${OLD})`, hashOf(token), now());
+      const row = await store.get(`SELECT p.id, p.name, p.owner, p.currency, p.sort, p.panel, p.sets, p.show, p.totp IS NOT NULL twostep, (${EVERYONE}) everyone, l.used, l.stay FROM devices.logins l JOIN people p ON p.id = l.person WHERE l.token = ? AND NOT (${OLD})`, hashOf(token), now());
       if (!row) return null;
       const again = now() - row.used > DAY / 24;
       if (again) await store.run("UPDATE devices.logins SET used = ? WHERE token = ?", now(), hashOf(token));
-      return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show, stay: !!row.stay, again };
+      return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show, stay: !!row.stay, again, twostep: !!row.twostep, must: !!row.everyone && !row.twostep };
     },
     logout: (token) => store.run("DELETE FROM devices.logins WHERE token = ?", hashOf(token ?? "")),
-    people: () => store.all("SELECT id, name, owner FROM people ORDER BY name"),
+    people: () => store.all("SELECT id, name, owner, totp IS NOT NULL twostep FROM people ORDER BY name"),
     addFriend: ({ name, password }) => add(name, password, false),
     async newPassword(me, { id, password, old }) {
       const person = await store.get("SELECT * FROM people WHERE id = ?", Number(id));
@@ -168,7 +273,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       goodPassword(password);
       forgotten = null;
       await change(person, password);
-      return begin(await store.get("SELECT * FROM people WHERE id = ?", person), stay === true);
+      return passwordWasRight(await byId(person), stay === true);
     },
   };
 }

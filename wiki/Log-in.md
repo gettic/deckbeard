@@ -11,11 +11,44 @@ The first person who logs in becomes the owner. To make sure that's you, and not
 
 The first time, Deckbeard also gets the list of all Magic cards. That takes a minute or two. You can't add cards until it's ready.
 
+## The two boxes when you log in
+
+- **Remember my username** fills in your name the next time. It never saves your password.
+- **Stay logged in** keeps you logged in on that device until you log out. If you don't open Deckbeard on it for 90 days, you have to log in again.
+
+Without **Stay logged in**, you're logged out when you close your browser or the PC program. That's best on a computer others use too. Is your browser set to open the pages from last time? Then it can keep you logged in anyway, so click **Log out** there: in **Settings**, under **Accounts**.
+
+## Two-step login (2FA)
+
+With two-step login, you also type 6 digits from an app on your phone after your password. Someone who knows your password still can't get in. You choose yourself if you want it, and it's a good idea when your Deckbeard can be opened from outside your home.
+
+1. Get an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or Aegis. They are free.
+2. In Deckbeard, click **Settings**, and then **Accounts** under it. At **Two-step login (2FA)**, click **Turn it on**, and type your password.
+3. Scan the square picture with the app.
+4. Type the 6 digits the app shows, and click **Turn it on**.
+5. You get 10 backup codes. Save them somewhere other than on your phone, for example on paper. You only see them now.
+
+<img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/two-step.jpg" width="640" alt="Two-step login, with a square picture to scan, and three steps next to it">
+
+Your other devices have to log in again after this. With **Stay logged in**, you aren't asked for the digits again on that device.
+
+**Everyone must use it.** Are you the owner? Turn it on for yourself first. Then you can switch on **Everyone must use two-step login**, on the same page. Who doesn't have it yet has to set it up before they can see or do anything else. While that switch is on, nobody can turn off their own.
+
+## I lost my phone
+
+- **You have a backup code:** log in with your password, and click **I don't have my phone**. Type one of the codes. Each one works once. Under **Accounts**, you can turn two-step login off, with your password and another backup code, and then on again with your new phone.
+- **Your friend has no backup codes:** the owner clicks **Turn off 2FA** next to your friend's name, in **Settings** under **Accounts**. Then your friend logs in with only the password, and can turn it on again.
+- **You're the owner, and have no backup codes:** on Unraid, go to the **Docker** page, click Deckbeard's icon, and choose **Console**. Type `deckbeard 2fa-off` and press Enter. For someone else, put their name behind it: `deckbeard 2fa-off Morgana`. This also logs out every device, so nobody can use the lost phone to get in.
+
+Must everyone use it? Then you can't turn it off yourself, so the owner does that for you, or the console does.
+
+**The digits are always wrong?** Then the clock of your phone or of your server isn't right. Set both to get the time by themselves. On Unraid, that's in **Settings**, under **Date and Time**.
+
 ## Let your friends in
 
 Only the owner can do this.
 
-1. Click **Settings**, and then **My account** under it.
+1. Click **Settings**, and then **Accounts** under it.
 2. Under **People**, type your friend's name and a first password, and click **Add a friend**.
 3. Give them the address, the name and the password. They can change the password after they log in.
 
@@ -28,8 +61,8 @@ Whoever runs the server can make a code for you:
 1. On Unraid, go to the **Docker** page, click Deckbeard's icon, and choose **Console**.
 2. Type `deckbeard new-password` and press Enter. For a friend, put their name behind it: `deckbeard new-password Morgana`
 3. You get a code that works once, for 15 minutes.
-4. In Deckbeard, click **I forgot my password**, and type the code and a new password.
+4. In Deckbeard, click **I forgot my password**, and type the code and a new password. Do you use two-step login? Then you still need the digits after that.
 
 ## It says "Too many wrong tries"
 
-After five wrong passwords you have to wait a little, at most one minute. That stops others from guessing your password.
+After five wrong passwords you have to wait a little, at most one minute. That stops others from guessing your password. With the digits for two-step login, the wait can grow to 15 minutes.
