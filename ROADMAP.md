@@ -40,6 +40,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.0.1 
 - 📝 Set quantity, foil, condition and language
 - 📝 See pictures, and Cardmarket prices with a link to buy the card
 - 📝 Prices in Danish kroner to start with, or pick another currency such as euros or dollars
+- 💡 The PC program asks which server to use, remembers it, and tells you if it can't reach it
 - 📝 Find Deckbeard in Unraid's Apps tab, when Unraid has approved it
 
 ## Version 0.2.0

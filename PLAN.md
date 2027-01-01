@@ -721,6 +721,12 @@ The PC program doesn't have to talk to the server yet.
 
 **Your own place for the collection (Gettic, 1 January):** the Unraid version has two folders from the first version. `/data` holds the cards, decks and everything people add, and can be put on any drive. `/config` holds Deckbeard's own settings and stays in appdata. In 0.0.1 both are empty.
 - For 0.1.0: nothing people add may ever be saved outside `/data`, and a test checks that. The app needs permission to write in both folders on Unraid (user 99, group 100). If the folder is missing or can't be written to, the app says so clearly and doesn't quietly start with an empty collection, for example when a drive isn't ready.
+- **For 0.1.0, how the PC program knows it's on the right server (proposal, 1 January. Gettic asked about it and hasn't said yes yet):**
+  - The first time, the program asks for the server's address, such as `http://192.168.1.10:21993` or `https://cards.example.com`. It checks that a Deckbeard answers there, remembers it, and then you log in.
+  - Every Deckbeard server gets its own number the first time it starts, kept in `/data`. The program remembers that number, so it notices if the same address suddenly leads to another server.
+  - It always shows which server it's on, and you can switch.
+  - If the server can't be reached, or it's another one than before, the program says so clearly. It never shows an empty collection instead.
+  - If the address is plain http and not on the home network, it warns before you log in.
 
 **One installer, nothing else (Gettic, 1 January):** people who use the PC program never have to install anything besides it. It needs Microsoft's WebView2, which is already in Windows 11 and most Windows 10 PCs. If it is missing, our installer gets it by itself.
 - Idea, not decided: let the program also work on its own, without a server, for people who don't have one. The collection would then be on that PC only.
