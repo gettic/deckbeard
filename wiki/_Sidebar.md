@@ -9,4 +9,5 @@
 - [What works now](What-works-now)
 - [Is it safe?](Is-it-safe)
 - [Words explained](Words-explained)
+- [How to help](How-to-help)
 - [Get help](Get-help)

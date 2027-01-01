@@ -16,6 +16,7 @@ You don't have to be good with computers to use this guide. If something is hard
 - [See what works now, and what comes next](What-works-now)
 - [Know if it's safe](Is-it-safe)
 - [Look up a word I don't know](Words-explained)
+- [Help us test it](How-to-help)
 - [Get help, or share an idea](Get-help)
 
 ## Who makes this?
