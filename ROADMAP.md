@@ -41,6 +41,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 
 ## 3. Decks
 - 📝 Made for Commander first
+- 💡 Jumpstart: keep each themed pack together, pick two for a game, and get a list to split them again afterwards
 - 💡 Other formats later, such as Standard
 - 📝 Load your deck lists
 - 📝 See which cards you own, which are missing and which are in another deck

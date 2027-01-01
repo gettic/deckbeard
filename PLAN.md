@@ -444,6 +444,17 @@ The camera can't tell foil from normal (CollectorVision's fork says so too), so 
 - The same could work for booster boxes and bundles, but their exact cards are unknown until opened.
 - Idea for the box maker: a 3D-printed rack or shelf tray that holds a row of these deck boxes, with a label for each deck.
 
+**Jumpstart packs** (Gettic, 1 January; in the first version or later is still to be chosen)
+In Jumpstart each player shuffles two themed packs of about 20 cards together and plays with that.
+- A pack stays together as one thing, with its theme and its own place. Its cards are not mixed into the sorting.
+- Add a pack by picking its theme, without scanning. MTGJSON's list has 570 Jumpstart packs, from 2020 to 2026. Many themes have several versions with a few different cards, so the app shows what differs and asks which one it is. A sample pack from 2022 listed 19 cards, so check these lists before trusting them.
+- Start a game: everyone picks two packs, or the app draws them at random. Nobody gets a pack that is already in use.
+- After the game: a list per pack, so the cards can be split up again. That is the annoying part of Jumpstart.
+- Keep scores per theme and per pair of themes.
+- Storage: small dividers or boxes for 20 cards, with the theme on the label. Something for the box maker.
+- Make your own themed packs from loose cards.
+- Two packs make a normal 40-card deck, so Forge or phase may be able to play them against each other. Not checked.
+
 **Supplies: sleeves, deck boxes and more** (Gettic, 1 January)
 - Keep count of spare deck boxes, and of sleeves by brand, color, size and kind (inner or outer). Later also binders, binder pages, dividers and filament for the 3D printer.
 - Count sleeves in packs or loose. The pack size is filled in per product, because packs differ.
