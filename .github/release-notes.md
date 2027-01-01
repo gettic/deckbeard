@@ -1,6 +1,6 @@
 Still two empty shells: they don't do anything yet, but from here on every version adds something.
 
-**New:** the server now uses port 8095 instead of 8080, which many other programs use. If you installed version 0.0.1 on your server, change **Container Port** to 8095.
+**New:** the server now uses port 21993 instead of 8080, which many other programs use. If you installed version 0.0.1 on your server, change **Container Port** to 21993.
 
 **PC program (Windows):** download `Deckbeard-@VERSION@-setup.exe` below. It opens a black window that says more is coming. When there is a new version it tells you, and you click to get it.
 
@@ -8,4 +8,4 @@ Still two empty shells: they don't do anything yet, but from here on every versi
 
 It is built on GitHub from the public code, so everyone can see how it was made.
 
-**Server (Docker, for Unraid and others):** `ghcr.io/gettic/deckbeard:@VERSION@` runs a small website on port 8095, where you can download the PC program.
+**Server (Docker, for Unraid and others):** `ghcr.io/gettic/deckbeard:@VERSION@` runs a small website on port 21993, where you can download the PC program.

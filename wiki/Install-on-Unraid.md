@@ -7,8 +7,8 @@ It only takes a few minutes, and you don't need to type any commands.
 3. Click **Add another Path, Port, Variable, Label or Device**, and fill in:
    - **Config Type:** Port
    - **Name:** `Web page`
-   - **Container Port:** `8095`
-   - **Host Port:** `8095` (or another free number, if something else already uses 8095)
+   - **Container Port:** `21993`
+   - **Host Port:** `21993` (or another free number, if something else already uses 21993)
 
    Click **Add**.
 4. Click **Add another Path, Port, Variable, Label or Device** again. This is where your collection is kept:
@@ -26,7 +26,7 @@ It only takes a few minutes, and you don't need to type any commands.
 
    Click **Add**.
 6. Click **Apply**, wait until it's finished, and click **Done**.
-7. Open `http://YOUR-SERVER:8095` in your browser, with your server's own address in place of `YOUR-SERVER`. You should see the wizard.
+7. Open `http://YOUR-SERVER:21993` in your browser, with your server's own address in place of `YOUR-SERVER`. You should see the wizard.
 
    <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/website.png" width="640" alt="The Deckbeard website with the wizard on the left">
 
@@ -37,7 +37,7 @@ This version doesn't save anything yet, so both folders stay empty for now. They
 Switch on **Advanced View** at the top right of the same page before step 6, and fill in:
 
 - **Icon URL:** `https://raw.githubusercontent.com/gettic/deckbeard/main/desktop/src-tauri/icons/icon.png`
-- **WebUI:** `http://[IP]:[PORT:8095]/`
+- **WebUI:** `http://[IP]:[PORT:21993]/`
 
 The WebUI line lets you open Deckbeard by clicking its icon.
 
