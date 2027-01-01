@@ -123,4 +123,4 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Let Claude look at your collection and help you build decks
 - 💡 Claude shows a preview before big changes, and you can undo them
 - 💡 Claude knows which copies are free and which are already in a deck
-- 💡 Price sites for other countries too, such as the US
+- 💡 Pick your own shop and currency, also for people in the US

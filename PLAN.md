@@ -665,4 +665,4 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - "This card fits in your Atraxa deck" when a new card comes in.
 - Print labels and dividers that match the boxes.
 - Lending list: who has which card.
-- Shops and price sites for people in the US too (Gettic, 1 January: look into this later).
+- Shops and price sites for people in the US too (Gettic, 1 January: look into this later). Each person picks their own shop and currency. Scryfall's card data already has dollar prices. Candidates: TCGplayer, Mana Pool (see "Shops and buying" in FINDS.md).
