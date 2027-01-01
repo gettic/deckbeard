@@ -50,6 +50,7 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - Colours and pictures from Scryfall.
 - **Cardmarket (Gettic, 1 January), the standard shop in the app:** a euro price on every card, and a link that opens it on Cardmarket. Both come with Scryfall's card data. The prices are refreshed once a day, and are an average or trend, not a real offer.
 - Every card has a place.
+- **"This card is in that deck" (Gettic, 1 January):** every card shows how many you own, how many are free and where, and the name of each deck that uses the others. Tap a deck to open it. It also works the other way: in a deck, each card shows if your copy is free, in another deck, or missing.
 
 ### 2. Storage
 - **Start setting:** valuable cards go in the binder, the rest in boxes by color, then A to Z (Gettic, 1 January).
@@ -251,6 +252,27 @@ Sent by Gettic on 1 January. A chat website that builds a Commander deck with Cl
 - **Count the tokens of every request,** with a maximum.
 
 Not to copy: its bracket check calls every deck with Sol Ring bracket 4, and filtering by your own cards isn't finished. It also needs each person's own paid Claude key. Ours doesn't, because Claude connects to the app.
+
+### Moxfield's features (looked up 1 January 2027)
+Gettic asked to go over them for ideas. Moxfield's own site refuses automatic reading, so this comes from its [public feature page on GitHub](https://github.com/moxfield/moxfield-public/wiki/Features) (may be old), a [review](https://draftsim.com/best-mtg-deck-builder/) from June 2025 and a [player's guide](https://gist.github.com/Jerakin/24be913c6106546136c45d1d028f9af9) from 2021. Newer features can be missing here.
+
+**New ideas for us (not chosen yet)**
+- A mark on every card in a deck: you own this exact version, you own another version, or you don't own it.
+- Packages: save a group of cards you often use together, and add them to a deck in one go.
+- Your own tags on cards, such as "ramp" or "win". A tag can count for one deck or for all decks. Drag cards onto a tag, or tag many at once.
+- A "maybe" list next to the deck, for cards you are still thinking about.
+- A page per deck with every change ever made.
+- Each deck is private, public, or only for people with the link.
+- Copy someone else's deck and start your own version from it.
+- Switch a card to another version, with the price of each version next to it.
+- While adding cards, only show the ones that are allowed in the format and colors.
+- Mana curve per color, and the colors your cards need next to the colors your lands make.
+- Write a guide for a deck, where a card's name shows its picture.
+- Like, comment, and follow friends, with a list of their new decks.
+
+**Already in our plan:** practice table, sample hands, tokens per deck, deck check, groups and sorting, prices in euros and dollars, loading from other apps.
+
+**What we can do better:** we know in which box or binder a card is. People also ask Moxfield for the [total value of a collection](https://github.com/moxfield/moxfield-public/issues/52) and for [wish lists that skip cards you already own](https://github.com/moxfield/moxfield-public/issues/58).
 
 ### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
 | Project | What it does | License | Good for |

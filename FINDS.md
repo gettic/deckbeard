@@ -144,6 +144,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | ⭐ | [Commander deck skills](https://github.com/philiptyler/mtg-commander-deck-claude-skills) | Review a deck, weakest cards, combos, upgrades, lands, effect of a swap. In use for planning | MIT |
 | ⭐ | [Commander Spellbook](https://spacecowmedia.github.io/commander-spellbook-backend/api.html) | Card combos and a guess of the bracket | Yes, with credit. About 80 requests a minute |
 | 🔁 | [Hundredfoldz](https://www.hundredfoldz.app) ([code](https://github.com/M-Sahin/hundredfoldz)) | Live counts while building, opening-hand test, bracket checker | MIT |
+| 💡 | [Moxfield](https://github.com/moxfield/moxfield-public/wiki/Features) | The most complete example of a deck builder: packages, tags, maybe list, practice table, a mark on cards you own. Its site refuses automatic reading, so don't read it with a program | closed |
 | 🔁 | [Commander Forge](https://github.com/Egecan33/mtg-commander-deck-builder) | Scores each card for your commander and explains it | MIT |
 | 🔁 | [Archidekt](https://archidekt.com/forum/thread/40353) | Decks made by players, as opponents | Reading is open, link back |
 | 🔁 | [TopDeck.gg](https://topdeck.gg/api/docs) | Tournament decks | Free key, with a link |

@@ -20,7 +20,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 See your collection without internet, and undo a whole scan
 - 💡 A want list, with a message when a card gets cheaper
 - 💡 See what your collection is worth over time
-- 💡 See at once how many copies of a card are free and which decks use the others
+- 📝 See which decks a card is in, and how many copies are still free
 - 💡 Mark a stand-in card (proxy) in a deck, and see where the real one is
 - 💡 See only your spares, for trading
 - 💡 Mark cards as "bought, on its way" so you don't buy twice
@@ -80,6 +80,12 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 "This new card fits in one of your decks"
 - 💡 Search by meaning: type "cards that reward me for sacrificing creatures" and see cards that fit, also among your own
 - 💡 Mark a deck as built, still an idea, or taken apart
+- 💡 See on every card in a deck if you own that exact version, another version, or none
+- 💡 Save a group of cards you often use together, and add them in one go
+- 💡 Your own tags on cards, for one deck or for all decks
+- 💡 A "maybe" list next to each deck
+- 💡 Make a deck private, public, or only for people with the link
+- 💡 Copy a friend's deck and make your own version
 - 💡 "Which decks can I nearly build?"
 - 💡 Put a ready-made deck back to how you bought it
 - 💡 New set out? See only the cards that fit your decks
