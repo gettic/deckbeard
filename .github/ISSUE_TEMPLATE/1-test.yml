@@ -1,0 +1,44 @@
+name: I tested it
+description: Tell us how it went. Takes a minute, and half a test helps too.
+title: "Test: "
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you! Everyone on the internet can read this. Please leave out names, passwords, e-mail addresses and the address of anyone's Deckbeard page, also in pictures."
+  - type: dropdown
+    id: result
+    attributes:
+      label: How did it go?
+      options:
+        - Everything worked
+        - It worked, but something was confusing
+        - Something didn't work
+        - I stopped because of a warning
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you have to stop and think?
+      description: You can paste a picture in here with Ctrl+V.
+  - type: dropdown
+    id: where
+    attributes:
+      label: What did you use?
+      multiple: true
+      options:
+        - The web page on a PC
+        - The web page on a phone
+        - The PC program on Windows 11
+        - The PC program on Windows 10
+        - My own Unraid server
+  - type: input
+    id: antivirus
+    attributes:
+      label: Your antivirus
+      placeholder: For example Windows' own, or Bitdefender
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: It's at the bottom of the page or the window. Skip it if you don't know.

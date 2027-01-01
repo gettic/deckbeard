@@ -1,0 +1,19 @@
+name: I have an idea
+description: Something you want Deckbeard to do, or something you would change
+title: "Idea: "
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: "Everyone on the internet can read this. Please leave out names, passwords, e-mail addresses and the address of anyone's Deckbeard page, also in pictures."
+    validations:
+      required: true
+  - type: dropdown
+    id: want
+    attributes:
+      label: How much do you want it?
+      options:
+        - Must have
+        - Would be nice
+        - Just a thought
