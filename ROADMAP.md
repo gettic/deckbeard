@@ -14,9 +14,9 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 |---|---|
 | [0.0.1](#version-001) | Two empty shells: the Unraid version with a website, and the PC program |
 | [0.1.0](#version-010) | Your first cards |
-| [0.2.0](#version-020) | Nothing gets lost |
-| [0.3.0](#version-030) | Cards in and out |
-| [0.4.0](#version-040) | Scanning |
+| [0.2.0](#version-020) | Scan with your webcam |
+| [0.3.0](#version-030) | Nothing gets lost |
+| [0.4.0](#version-040) | Cards in and out |
 | [0.5.0](#version-050) | A place for every card |
 | [0.6.0](#version-060) | Your decks |
 | [0.7.0](#version-070) | Jumpstart |
@@ -33,14 +33,15 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 | [0.18.0](#version-0180) | Share with your friends |
 | [0.19.0](#version-0190) | Borrow and trade |
 | [0.20.0](#version-0200) | Around the table |
-| [0.21.0](#version-0210) | Claude can look |
-| [0.22.0](#version-0220) | Claude can help with changes |
-| [0.23.0](#version-0230) | Practice alone |
-| [0.24.0](#version-0240) | Test matches |
-| [0.25.0](#version-0250) | Play against the computer |
-| [0.26.0](#version-0260) | Play with a webcam |
-| [0.27.0](#version-0270) | Play with digital cards |
-| [0.28.0](#version-0280) | More ways to play |
+| [0.21.0](#version-0210) | Connect your own AI |
+| [0.22.0](#version-0220) | Your AI can help with changes |
+| [0.23.0](#version-0230) | An AI inside Deckbeard |
+| [0.24.0](#version-0240) | Practice alone |
+| [0.25.0](#version-0250) | Test matches |
+| [0.26.0](#version-0260) | Play against the computer |
+| [0.27.0](#version-0270) | Play with a webcam |
+| [0.28.0](#version-0280) | Play with digital cards |
+| [0.29.0](#version-0290) | More ways to play |
 | [1.0.0](#version-100) | Everything above is in, and tested |
 | [Later](#ideas-for-later) | Ideas that have to wait, and why |
 
@@ -63,23 +64,34 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 - 📝 See pictures, and Cardmarket prices with a link to buy the card
 - 📝 Prices in Danish kroner to start with, or pick another currency such as euros or dollars
 - 💡 The PC program asks which server to use, remembers it, and tells you if it can't reach it
+- 📝 A simple automatic backup on the server every day, and a way to put it back
 - 📝 Find Deckbeard in Unraid's Apps tab, when Unraid has approved it
 
 🧪 **You can test:** Log in on your PC and your phone, and add 20 cards. Did you get the right version of each card?
 
 ## Version 0.2.0
-**Nothing gets lost.** Backups, and a way back.
+**Scan with your webcam.** Add cards by showing them to the camera instead of typing.
 
-- 📝 Automatic backups, also before every update, and an easy way to put one back
+- 📝 Hold a card in front of the webcam on your PC, and it is added to your collection. No phone needed
+- 📝 The phone camera works the same way. If that needs more time, it comes right after, as a small update
+- 📝 It asks you when it isn't sure which version it is, and never counts the same card twice by mistake
+- 📝 Undo a whole scan
+
+🧪 **You can test:** Scan a pile of 50 cards. How many did it get wrong, and was it fast enough?
+
+## Version 0.3.0
+**Nothing gets lost.** Safe copies outside your house, and a way back.
+
+- 📝 A backup before every update, and easy buttons to choose which one to put back
 - 📝 A copy of your collection outside your house, so it is safe even if your server breaks. Google Drive and MEGA first
 - 📝 Download your own collection whenever you want
 - 📝 Undo your last changes
 - 📝 A second login step, such as a code from your phone
 - 📝 A setup guide for beginners
 
-🧪 **You can test:** Add some cards, make a backup, delete the cards, and put the backup back.
+🧪 **You can test:** Put a backup back from Google Drive or MEGA. Is everything there?
 
-## Version 0.3.0
+## Version 0.4.0
 **Cards in and out.** Files from other apps, and ready-made decks without scanning.
 
 - 📝 Load and save card files for ManaBox and Moxfield, and then Archidekt, Deckbox and Dragon Shield
@@ -88,15 +100,6 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 - 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
 
 🧪 **You can test:** Load your own file from ManaBox or Moxfield, and add a ready-made deck by its name. Is anything missing?
-
-## Version 0.4.0
-**Scanning.** Add cards with the camera instead of typing.
-
-- 📝 Scan cards with your phone camera, or with a webcam on your PC
-- 📝 It asks you when it isn't sure which version it is, and never counts the same card twice by mistake
-- 📝 Undo a whole scan
-
-🧪 **You can test:** Scan a pile of 50 cards. How many did it get wrong, and was it fast enough?
 
 ## Version 0.5.0
 **A place for every card.** The storage part begins.
@@ -271,26 +274,38 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 🧪 **You can test:** Use it for one real game night.
 
 ## Version 0.21.0
-**Claude can look.** Connect your own Claude to your collection. This is a choice, and everything else works without it.
+**Connect your own AI.** Claude, or another AI app, can look at your collection. This is a choice, and everything else works without it.
 
-- 📝 Let Claude look at your collection and help you build decks
-- 📝 Claude knows which copies are free and which are already in a deck
+- 📝 Let your AI look at your collection and help you build decks. Made with Claude first, and open for every AI app that can use the same kind of connection (MCP)
+- 📝 A guide per AI app: how to connect it, and which plan you need
+- 📝 The AI knows which copies are free and which are already in a deck
 - 📝 Ask a rules question, also during a game, and see the exact rule
 
-🧪 **You can test:** Ask Claude where a card is, and for ideas for a deck.
+🧪 **You can test:** Ask your AI where a card is, and for ideas for a deck.
 
 ## Version 0.22.0
-**Claude can help with changes.** Always with your yes first.
+**Your AI can help with changes.** Always with your yes first.
 
-- 📝 Claude shows a preview before big changes, and you can undo them
+- 📝 The AI shows a preview before big changes, and you can undo them
 - 📝 Build within a budget, using cards you already own first
-- 📝 Notes per deck that Claude remembers, such as cards you never want to cut
+- 📝 Notes per deck that your AI remembers, such as cards you never want to cut
 - 📝 A short guide per deck: how it wins and what each card is for
-- 📝 Hear what Claude would do with your opening hand
+- 📝 Hear what your AI would do with your opening hand
 
-🧪 **You can test:** Let Claude change a deck, and undo it.
+🧪 **You can test:** Let your AI change a deck, and undo it.
 
 ## Version 0.23.0
+**An AI inside Deckbeard.** Choose which one, also free ones at home. Everything still works without it.
+
+- 📝 Ask an AI inside Deckbeard, without another app. You choose which one: Claude, ChatGPT, Gemini or others, with your own key
+- 📝 Use a free one that runs on your own server or PC, so nothing leaves your home. It needs a good graphics card
+- 📝 See before you ask if it is free or what it costs about, and set a limit per month
+- 📝 The app checks decks and looks up rules itself, and tells you when an AI is likely to get Magic wrong
+- 📝 Turn AI off completely, for yourself or for the whole server
+
+🧪 **You can test:** Ask the same question to two AIs. Which answer was best, and was anything wrong?
+
+## Version 0.24.0
 **Practice alone.** Try your deck without other players.
 
 - 📝 A practice table to play your deck alone, with undo
@@ -298,17 +313,17 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Play a few turns alone, and take one back.
 
-## Version 0.24.0
+## Version 0.25.0
 **Test matches.** Find out how good a deck really is.
 
 - 📝 Let your deck play hundreds of test matches against other decks
 - 📝 Choose the opponents: your friends' decks, ready-made Commander decks, or other decks you search for
 - 📝 See how often each card was drawn and played in the test matches
-- 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse. You see about how many tokens it uses first
+- 📝 Get a report from your AI: what goes wrong, which cards to change, and whether a change made the deck better or worse. You see about what it costs first. Without an AI you still get all the numbers
 
 🧪 **You can test:** Let a deck play 200 matches. Does the report fit with what you know about the deck?
 
-## Version 0.25.0
+## Version 0.26.0
 **Play against the computer.** For practice, and for learning Magic.
 
 - 📝 Play your own deck against the computer
@@ -318,7 +333,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Play one game. Did the computer do anything that isn't allowed?
 
-## Version 0.26.0
+## Version 0.27.0
 **Play with a webcam.** With your real cards and your friends, far apart.
 
 - 📝 Play far apart with your real cards over webcam, and click a card to see what it is (no phone needed)
@@ -327,7 +342,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Play one game with a friend. Can you see and click the cards?
 
-## Version 0.27.0
+## Version 0.28.0
 **Play with digital cards.** In the browser, with your friends.
 
 - 📝 Play far apart with digital cards in the browser
@@ -335,11 +350,11 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Play one game with a friend. Did anything stop or get stuck?
 
-## Version 0.28.0
-**More ways to play.** Together against zombies, or against Claude.
+## Version 0.29.0
+**More ways to play.** Together against zombies, or against an AI.
 
 - 📝 Team up with your friends against a zombie deck that plays itself (Horde)
-- 📝 Play your deck against Claude, who plays the other three players at a Commander table, with a clear warning first about how many tokens it uses
+- 📝 Play your deck against Claude or another AI, who plays the other three players at a Commander table, with a clear warning first about how many tokens it uses
 
 🧪 **You can test:** Play against the zombies together. Was it too easy or too hard?
 

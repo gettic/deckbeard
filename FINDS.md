@@ -189,6 +189,42 @@ No app was found that works out the whole storage setup for you. That part we ma
 | ⭐ | [claude-mtg-skills](https://github.com/guuse/claude-mtg-skills) by guuse, also shown as "Commander deck builder" on [MCP Market](https://mcpmarket.com/tools/skills/commander-deck-builder-mtg) | Builds, upgrades, rates and explains Commander decks. We use our own trimmed copy for planning. Don't install the original: one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC and Moxfield automatically | MIT |
 | ⛔ | claude-skills by mattshoe | | Fetches new code at every use and can turn off permission questions |
 
+### Other AIs, and free ones
+Looked up on 1 January 2027, from the makers' own pages unless it says otherwise. Nothing tried. This changes often, so check again before building.
+
+**AI apps that can connect to your own server (MCP)**
+| | Name | What we found | Needs |
+|---|---|---|---|
+| ⭐ | [Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) | Every plan, also free (one connection). Can look and change | A public https address on port 443 |
+| 🔁 | [ChatGPT](https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt-beta) | Business and Enterprise/Edu plans, on the web. Other sites disagree about Plus and Pro | A public https address, or their tunnel |
+| 🔁 | [Open WebUI](https://docs.openwebui.com/features/tools/mcp) | A chat page on your own server, also with AIs at home. The owner adds the connection | Works inside the home network |
+| 🔁 | [LM Studio](https://lmstudio.ai/docs/app/mcp) | A PC program that runs AIs at home | Not stated |
+| 👀 | Gemini, Grok, Mistral (now Vibe) | Other sites say it is possible on some plans. We found no clear answer on their own pages | Unknown |
+
+**Free AI at home**
+| | Name | What we found |
+|---|---|---|
+| ⭐ | [Ollama](https://docs.ollama.com/api/openai-compatibility) | Runs AIs on your own server or PC, and can use tools. [No login](https://docs.ollama.com/api/authentication), so never open it to the internet. [Short memory](https://docs.ollama.com/context-length) unless you raise it |
+| ⭐ | [Qwen 3.5](https://ollama.com/library/qwen3.5) | Can use tools. The 4b is a download of 3.3 to 4 GB, the 9b 6.6 to 7.6 GB. License not checked |
+| 🔁 | [gpt-oss 20b](https://ollama.com/library/gpt-oss) | Can use tools. 14 GB, so for a card with 16 GB or more. Apache-2.0 |
+| 👀 | [Ollama for Intel cards](https://ca.unraid.net/apps/ollama-intel-gpu-02d26nm02fbw46) | In Unraid's Apps tab. The link we had to the normal Ollama app there no longer works, so look it up again |
+| 💡 | [Unraid's own advice](https://unraid.net/use-cases/local-ai) | 8 GB of graphics memory is the least, 12 GB is a good choice |
+
+**Online, with a key**
+| | Name | Free? | What happens with your text |
+|---|---|---|---|
+| ⭐ | Claude | We didn't find a free part | Not looked up. Use Claude's own way of asking: the [OpenAI-style one](https://platform.claude.com/docs/en/api/openai-sdk) is meant for testing |
+| 🔁 | [OpenRouter](https://openrouter.ai/docs/api/reference/limits) | 50 questions a day on free models, 1,000 after buying 10 credits | Depends on who runs the model. You can block the ones that train on it |
+| 👀 | [Groq](https://console.groq.com/docs/your-data) | Free limits not confirmed | Its contract says no training. Kept in the US |
+| ⛔ | [Gemini's free part](https://aistudio.google.com/docs/terms) | Not for us: in Europe an app may only offer the paid part | Outside Europe, free use helps to train it |
+| ⛔ | [Mistral's free part](https://docs.mistral.ai/admin/billing-usage/usage-limits) | No free use for apps | Not checked |
+
+**How good are they at Magic rules?** Small tests by single people, so only a hint.
+- [MTG Bench](https://news.lavx.hu/article/mtg-bench-a-magic-the-gathering-benchmark-that-punishes-trigger-happy-tool-calling), June 2026: big online AIs play turns without help. Scores from 13 to 95 out of 100, and one of the AIs was also the judge.
+- [graphrag-mtg-rules](https://github.com/brunoramosmartins/graphrag-mtg-rules) (MIT): 57 rules questions, with the rules looked up. About 60 to 65% right.
+- [mtg-judge](https://github.com/D-Couch/mtg-judge) (no license found): an AI at home that needs a big graphics card (27b), with the rules looked up. 29 of 32 new questions right, by the maker's own count.
+- Nobody measured the small ones that fit a normal graphics card. We have to do that ourselves.
+
 ## Shops and buying
 Nothing here is tried. Our app should never buy by itself.
 
