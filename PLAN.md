@@ -63,7 +63,20 @@ How the test matches could work:
 - A rules engine plays the matches on the server, with the computer playing both sides. Forge (see "Found online") can already do this without a screen, for Commander too.
 - Claude does not play every turn of 200 matches, since that would be slow and use up a lot of Claude usage. It picks the decks, starts the matches, reads the results and writes the report. It could play a few matches itself to look closer.
 - To test a change, both versions play against the same decks, and the report compares them.
-- Friends' decks can be opponents if they allow it.
+- Opponents (Gettic, 1 January: all of these):
+  - friends' decks, if they allow it
+  - ready-made Commander decks: MTGJSON lists about 200 of them for free, including special editions (https://mtgjson.com/api/v5/DeckList.json)
+  - a search for other decks: paste a list or link, or search public decks by commander, colors or bracket. Archidekt's team has said that reading its public decks isn't blocked (https://archidekt.com/forum/thread/40353), but found no formal terms, so ask them first. Moxfield needs permission.
+
+Rough Claude usage (guesses, to be measured):
+
+| What | Tokens |
+|---|---|
+| Forge plays the matches, however many | 0 |
+| Claude reads the results and about ten whole matches, and writes the report | about 50,000 to 150,000 |
+| Claude plays every turn itself (about 100 choices of 5,000 tokens each) | about 500,000 per match, so about 1.6 billion for 3,200 matches |
+
+Comparing two versions with 1,600 matches each is 3,200 matches. Forge plays them all, and our app adds up the results, so the report costs about the same for 200 matches as for 3,200. What grows is the time the server needs.
 
 What the report has to be honest about:
 - Chance: if a deck wins half of 200 matches, the real number can be about 7 points higher or lower. So 200 matches show big problems, not small gains. To be fairly sure of a 5-point gain takes roughly 1,600 matches per version, and a 2-point gain roughly 10,000.
