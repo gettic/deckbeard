@@ -348,7 +348,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 ### Others running their own copy
 - GitHub holds the code, a guide, the license and a list of changes for each version.
 - It also holds the ready-made Docker image, so an Unraid user can install and update it from the Unraid page.
-- Clear setup guide: install on Unraid, let friends in safely, make and restore a backup, and update. Written for people who have never done it. The part about a web address uses Nginx Proxy Manager (https://nginxproxymanager.com) as the example: it is free, has a simple screen and can get the https certificate by itself. Live play and live updates need its "Websockets Support" switch on.
+- Clear setup guide: install on Unraid, let friends in safely, make and restore a backup, and update. Written for people who have never done it. The part about a web address uses Nginx Proxy Manager (https://nginxproxymanager.com) as the example: it is free, has a simple screen and can get the https certificate by itself. Live play and live updates need its "Websockets Support" switch on. The guide also covers a domain at Cloudflare. Its proxy setting hides the home internet address from visitors.
 - Automatic tests on GitHub for every change, so an update can't quietly break someone's collection. Most important: adding cards, sorting, loading and saving files, logins, and backups.
 - No personal data, passwords or card lists ever go on GitHub.
 - The license is AGPL version 3 (Gettic, 1 January). Others may use, change and even sell the app, but must share the source code of their version under the same license, also when people only use it as a website.
