@@ -111,13 +111,13 @@ Rough Claude usage (guesses, to be measured):
 | Claude reads the results and about ten whole matches, and writes the report | about 50,000 to 150,000 |
 | Claude plays every turn itself (about 100 choices of 5,000 tokens each) | about 500,000 per match, so about 1.6 billion for 3,200 matches |
 
-**Idea for later (Gettic, 1 January): play against Claude.** You sit at a Commander table with your deck, and Claude plays the other three players, each with its own deck and its own way of playing.
+**Play against Claude (Gettic, 1 January; on the roadmap).** You sit at a Commander table with your deck, and Claude plays the other three players, each with its own deck and its own way of playing.
 - Three ways to fill each seat: Claude, the free computer player, or a friend. They can be mixed, for example one Claude and two computer players, which costs less.
 - Cost, a rough guess: up to about 500,000 tokens for a whole match when Claude makes every choice. Claude only making the big choices, and the computer doing the simple ones, should cost a lot less.
 - **Warn about the tokens first (Gettic, 1 January).** Before the match starts, the app says about how many tokens it will use and that it counts on your own Claude plan or bill, and you have to click yes. During the match you see how many are used so far. You can set a limit, and when it is reached the free computer player takes over, so the match isn't lost. The same warning comes before every other thing in the app that uses a lot of tokens, such as the test reports.
 - Each Claude player may only see what that player would see, so never your hand or the other hands.
 - The rules program decides what is allowed, so Claude cannot make up a move. Claude can take a while to think, so a fast mode is needed.
-- mage-bench (see the list of programs further down) already lets Claude play whole Commander games, so look there first. Needs the test matches (0.9.0) and a table to play at (1.0.0).
+- mage-bench (see the list of programs further down) already lets Claude play whole Commander games, so look there first. Needs the test matches and a table to play at, so it is in the last version before 1.0.0.
 
 Comparing two versions with 1,600 matches each is 3,200 matches. Forge plays them all, and our app adds up the results, so the report costs about the same for 200 matches as for 3,200. What grows is the time the server needs.
 
@@ -702,7 +702,15 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - The policy doesn't say if "MTG" in an app name is allowed. Decide on the name before the first version comes out.
 
 ## Order: small versions (Gettic, 1 January)
-**Version numbers (Gettic, 1 January):** the roadmap leads up to 1.0.0. 0.0.1 is the two empty shells, each big step after that is 0.1.0, 0.2.0 and so on, and 1.0.0 has all the main parts. Small fixes change the last number, such as 0.1.1.
+**Version numbers (Gettic, 1 January):** the roadmap leads up to 1.0.0. 0.0.1 is the two empty shells, each step after that is 0.1.0, 0.2.0 and so on. After 0.9.0 comes 0.10.0, as far as needed, and 1.0.0 comes only when everything planned is in. Small fixes change the last number, such as 0.1.1. Each version is small enough to be tried properly by Gettic and the testers, and says what they can test.
+
+**As many ideas as possible before 1.0.0 (Gettic, 1 January):** all ideas for later were gone through, and only those that have to wait for something stayed, each with its reason. What the order depends on:
+- Simple logins are in 0.1.0, so testers can join. Sharing comes in the friends version. Before anyone is let in from outside, the way in must be encrypted, and there must be a limit on wrong passwords.
+- Labels and box check-ups need the scanning. Scanning a whole deck needs the decks.
+- From the start, because it is hard to add afterwards: never only a color to tell something, and texts kept apart from the code, so more languages are possible.
+- The server can't put its own container back to an older version by itself on Unraid. So: a backup before every update, and a clear way back.
+- Playing against Claude comes last, because it needs both the test matches and the table.
+- Shops for the US, prices for sealed boxes and sleeves, and laser-cut box files: check the terms and licenses in FINDS.md first.
 
 The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which feature goes in which version is a suggestion from Claude, and can change.
 
