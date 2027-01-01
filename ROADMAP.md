@@ -56,6 +56,8 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
 - 💡 See how often each card was drawn and played in the test matches
 - 💡 Notes per deck that Claude remembers, such as cards you never want to cut
+- 💡 A short guide per deck: how it wins and what each card is for
+- 💡 Build within a budget, using cards you already own first
 - 💡 See which tokens a deck needs, and if you own them
 - 💡 Keep older versions of a deck, so you can compare them or go back
 - 💡 See the known card combos in your deck

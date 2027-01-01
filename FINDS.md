@@ -152,7 +152,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 👀 | [Savecraft PC program](https://github.com/joshsymonds/savecraft-client) | Only the part that runs on a PC. Reads MTG Arena's log: decks and matches, not the cards you own. Could help if we add Arena later, and as an example of an installer and updater for our desktop program. Sends what it reads to their service, so never install it as it is | Apache-2.0 |
 | 👀 | [mtg-brain](https://github.com/brunocmattos/mtg-brain) | Search cards and rules by meaning. In Portuguese | MIT |
 | 💡 | [mtg-rules-judge](https://github.com/simonboudreault/mtg-rules-judge) | Rules answers with the exact rule quoted | none found |
-| ⛔ | claude-mtg-skills by guuse | | Reads the memory of MTG Arena, which antivirus programs may flag |
+| ⛔ | [claude-mtg-skills](https://github.com/guuse/claude-mtg-skills) by guuse, also shown as "Commander deck builder" on [MCP Market](https://mcpmarket.com/tools/skills/commander-deck-builder-mtg) | Ideas only. Builds, upgrades, rates and explains Commander decks. Don't install: one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC automatically | MIT |
 | ⛔ | claude-skills by mattshoe | | Fetches new code at every use and can turn off permission questions |
 
 ## Files from other apps

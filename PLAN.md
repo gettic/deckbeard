@@ -327,6 +327,12 @@ Read any skill fully before installing it, as was done with mtg-master.
 - For a nice and modern look: frontend-design (https://github.com/anthropics/skills/tree/main/skills/frontend-design, Apache-2.0), made by Anthropic. Only written guidance, no programs. Downloaded on 1 January with Gettic's yes. It calls near-black with one bright red accent a common standard look, so our black and red needs its own touch. A second opinion later could be oil-ui (https://github.com/oil-oil/oil-ui, MIT), which compares different looks side by side.
 - mtg-skills is larger: it needs an extra program (uv) and about 700 MB of card data. Good for rules questions later.
 - Not suitable: claude-mtg-skills by guuse (one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC automatically), and claude-skills by mattshoe (fetches new code every time it is used, and includes a part that turns off permission questions).
+  Gettic sent it again on 1 January through MCP Market. Description read, not installed. Its license (MIT) allows borrowing these ideas:
+  - Build the best deck for the chosen bracket first, then make it cheaper: swap the most expensive cards for cheaper ones that do the same job. Ours can swap to cards you already own first.
+  - A strict score: a deck that only works gets 3 of 5 stars, and the score says what is weak and the cheapest way to fix it.
+  - Say which bracket a deck really is, and what would move it up or down.
+  - A guide per deck: how it wins, what each card is for in one line, and what to do early, in the middle and late in the game.
+  - The Commander deck skills we already have cover reviewing, weakest cards, combos, upgrades and lands. New here are the star score, building within a budget and the guide.
 
 ### Third search (1 January 2027, read about only, none tried)
 
