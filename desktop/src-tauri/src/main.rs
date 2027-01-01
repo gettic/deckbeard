@@ -55,5 +55,5 @@ fn main() {
             install_update
         ])
         .run(tauri::generate_context!())
-        .expect("MTG Wizzard could not start");
+        .expect("Deckbeard could not start");
 }

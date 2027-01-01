@@ -1,14 +1,14 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MTG Wizzard",
+  "productName": "Deckbeard",
   "version": "0.0.1",
-  "identifier": "io.github.gettic.mtg-wizzard",
+  "identifier": "io.github.gettic.deckbeard",
   "build": { "frontendDist": "../src" },
   "app": {
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "MTG Wizzard",
+        "title": "Deckbeard",
         "width": 960,
         "height": 640,
         "minWidth": 420,
@@ -32,7 +32,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQwRURCQzBDQTI0NkFDMEQKUldRTnJFYWlETHp0MEZGakVWWmJlOGlsTFlrVW5FTnBGSys3SEdtN3J3UlhTK3laSzVKSi9EZHoK",
-      "endpoints": ["https://github.com/gettic/mtg-wizzard/releases/latest/download/latest.json"],
+      "endpoints": ["https://github.com/gettic/deckbeard/releases/latest/download/latest.json"],
       "requireSignedVersion": true,
       "windows": { "installMode": "passive" }
     }

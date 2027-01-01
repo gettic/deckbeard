@@ -1,16 +1,16 @@
 <?xml version="1.0"?>
 <Container version="2">
-  <Name>MTG-Wizzard</Name>
-  <Repository>ghcr.io/gettic/mtg-wizzard:latest</Repository>
-  <Registry>https://github.com/gettic/mtg-wizzard/pkgs/container/mtg-wizzard</Registry>
+  <Name>Deckbeard</Name>
+  <Repository>ghcr.io/gettic/deckbeard:latest</Repository>
+  <Registry>https://github.com/gettic/deckbeard/pkgs/container/deckbeard</Registry>
   <Network>bridge</Network>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/gettic/mtg-wizzard/issues</Support>
-  <Project>https://github.com/gettic/mtg-wizzard</Project>
+  <Support>https://github.com/gettic/deckbeard/issues</Support>
+  <Project>https://github.com/gettic/deckbeard</Project>
   <Overview>Keep track of your Magic cards, build and test decks, and find out which card goes in which box. This first version is a small website where you can download the PC program.</Overview>
   <Category>Tools:</Category>
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
-  <Icon>https://raw.githubusercontent.com/gettic/mtg-wizzard/main/desktop/src-tauri/icons/icon.png</Icon>
+  <Icon>https://raw.githubusercontent.com/gettic/deckbeard/main/desktop/src-tauri/icons/icon.png</Icon>
   <Config Name="Web page" Target="8080" Default="8095" Mode="tcp" Description="The port you open in the browser" Type="Port" Display="always" Required="true" Mask="false">8095</Config>
 </Container>

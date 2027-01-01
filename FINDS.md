@@ -1,6 +1,6 @@
 # Everything we found
 
-One list of all programs, sites and ideas found for MTG Wizzard. If a part of the app turns out slow, wrong or not good enough, start here: the other options are already listed.
+One list of all programs, sites and ideas found for Deckbeard. If a part of the app turns out slow, wrong or not good enough, start here: the other options are already listed.
 
 Almost everything here was only read about, not tried. Where something was tried or checked, it says so.
 

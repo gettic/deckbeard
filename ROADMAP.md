@@ -1,8 +1,8 @@
 # Roadmap
 
-What MTG Wizzard should be able to do, one small version at a time. Nothing is built yet, and everything can still change.
+What Deckbeard should be able to do, one small version at a time. Nothing is built yet, and everything can still change.
 
-**Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/mtg-wizzard/issues/new/choose).
+**Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new/choose).
 
 💡 idea   📝 planned   🔨 being built   ✅ ready to use
 

@@ -1,4 +1,6 @@
-# MTG Wizzard: the plan (draft 1, 1 January 2027)
+# Deckbeard: the plan (draft 1, 1 January 2027)
+
+**The name:** Deckbeard, chosen by Gettic on 1 January 2027: a wizard with a big beard, and a joke on "neckbeard", because Magic players are big nerds. Until then it was called MTG Wizzard. "Cardkeeper" was dropped because 62 GitHub projects already use it.
 
 We are only collecting inputs. Nothing gets built until Gettic says so.
 

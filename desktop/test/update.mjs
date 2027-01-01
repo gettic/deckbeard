@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
 const [oldSetup, newVersion, feed] = process.argv.slice(2);
-const exe = join(process.env.LOCALAPPDATA, "MTG Wizzard", "mtg-wizzard.exe");
+const exe = join(process.env.LOCALAPPDATA, "Deckbeard", "deckbeard.exe");
 mkdirSync("pictures", { recursive: true });
 
 let damaged = false;

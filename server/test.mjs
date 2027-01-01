@@ -16,7 +16,7 @@ for (const [name, width, height] of [["server-pc", 1280, 800], ["server-phone", 
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Too wide");
   await page.screenshot({ path: `pictures/${name}.png`, fullPage: true });
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("a.button")]);
-  assert.equal(download.suggestedFilename(), `MTG-Wizzard-${process.argv[2]}-setup.exe`);
+  assert.equal(download.suggestedFilename(), `Deckbeard-${process.argv[2]}-setup.exe`);
   assert.ok(readFileSync(await download.path()).equals(readFileSync(process.argv[3])), "Not the same installer");
 }
 await browser.close();

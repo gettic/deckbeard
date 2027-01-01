@@ -1,9 +1,9 @@
 [package]
-name = "mtg-wizzard"
+name = "deckbeard"
 version = "0.0.1"
-description = "MTG Wizzard, the PC program"
+description = "Deckbeard, the PC program"
 license = "AGPL-3.0-only"
-repository = "https://github.com/gettic/mtg-wizzard"
+repository = "https://github.com/gettic/deckbeard"
 edition = "2021"
 
 [build-dependencies]

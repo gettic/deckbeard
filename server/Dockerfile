@@ -1,7 +1,7 @@
 FROM nginxinc/nginx-unprivileged:stable-alpine
 ARG VERSION=dev
-LABEL org.opencontainers.image.source="https://github.com/gettic/mtg-wizzard" \
-      org.opencontainers.image.description="MTG Wizzard, the server" \
+LABEL org.opencontainers.image.source="https://github.com/gettic/deckbeard" \
+      org.opencontainers.image.description="Deckbeard, the server" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 COPY site/ /usr/share/nginx/html/
 USER root
