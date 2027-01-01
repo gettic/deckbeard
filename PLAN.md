@@ -37,7 +37,7 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - Every card has a place.
 
 ### 2. Storage
-- Valuable cards go in the binder, the rest in boxes by colour, then A to Z (can be changed).
+- **Start setting:** valuable cards go in the binder, the rest in boxes by color, then A to Z (Gettic, voice chat, 1 January). Each person can change it, for example to sorting by set or by what the cards do.
 - After an import: a to-do list such as "Lightning Bolt: box D1, after Lava Spike".
 - A full box is split in two, so the whole collection is never reshuffled.
 - Find a card: type a name, see the box, binder or deck it is in.
@@ -95,6 +95,20 @@ Its Claude features need a paid Claude API key after a few free tries. Our plan 
 
 **Choice to make later:** run it beside our app, or build the deck part ourselves and borrow ideas.
 Suggestion: build our own, so decks, collection and boxes share the same cards.
+
+### Foilwick (https://foilwick.com)
+A free website for building decks and trying them out alone on a 3D table. Made by a company; found no public code, so this is for ideas only.
+Read: the home, membership, about, Claude connection, terms and privacy pages. Its question page showed no answers, and the table itself was not tried.
+
+| Worth borrowing | For |
+|---|---|
+| Practice table: play a deck alone by dragging cards between hand, battlefield, graveyard and exile, with tokens, counters, mulligans and undo | Deck tests |
+| Save a practice game, watch it again turn by turn, add notes and share it with a link | Deck tests, playing with others |
+| Connection for Claude: you bring your own Claude, sign in once, and it can look up cards, see your collection, change decks and play test games. The same idea as ours, already working for them | Claude connection |
+| Starting with a ready-made Commander deck, and a random commander | Maybe later |
+
+It mentions a collection tracker, but I found nothing about scanning or where cards are stored.
+Suggestion: a simple flat practice table first. A 3D table is a lot of work and can come later, if at all.
 
 ### Scanning with the camera (looked up 1 January 2027, from project descriptions, nothing tried)
 Two ways to recognise a card:

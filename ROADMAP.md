@@ -17,6 +17,8 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 
 ## 2. Storage
 - 📝 Every card has a place: a box, a binder or a deck box
+- 📝 Start setting: valuable cards in a binder, the rest in boxes by color, then A to Z
+- 📝 Choose your own way to sort, such as by set
 - 📝 Scan one card and see where it goes, or scan a pile and get one sorted list
 - 📝 Search for a card and see where it is
 - 📝 When a box is full, get told how to split it without sorting everything again
@@ -28,6 +30,8 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 See which cards you own, which are missing and which are in another deck
 - 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
 - 📝 Test a deck: mana curve, sample hands and draw odds
+- 💡 A practice table to play your deck alone, with undo
+- 💡 Save a practice game, watch it again and share it with a link
 - 💡 Suggestions for cards you already own, with the box they are in
 - 💡 "This new card fits in one of your decks"
 
