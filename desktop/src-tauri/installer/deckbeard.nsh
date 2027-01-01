@@ -16,6 +16,18 @@ Page custom ModePage ModeLeave
 
 ; Tauri puts this macro in after its own names are known, so the functions can use them.
 !macro NSIS_HOOK_PREFINISHPAGE
+  ; The text next to the two checkboxes would be black on black.
+  Function FinishShow
+    FindWindow $0 "#32770" "" $HWNDPARENT
+    FindWindow $1 "Button" "" $0
+    ${While} $1 <> 0
+      System::Call 'uxtheme::SetWindowTheme(p r1, w " ", w " ")'
+      SetCtlColors $1 "${MUI_TEXTCOLOR}" "${MUI_BGCOLOR}"
+      FindWindow $1 "Button" "" $0 $1
+    ${EndWhile}
+  FunctionEnd
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishShow
+
   Function UseMine
     StrCpy $Everyone 0
     SetShellVarContext current
