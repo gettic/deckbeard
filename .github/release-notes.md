@@ -1,6 +1,6 @@
 Still two empty shells: they don't do anything yet, but from here on every version adds something.
 
-**New:** the server now uses port 21993 instead of 8080, which many other programs use. If you installed version 0.0.1 on your server, change **Container Port** to 21993.
+**New:** on Unraid, you can now switch on **Use Tailscale** and open Deckbeard safely from outside your home, without opening anything in your router. And the container now has nano, a simple text editor for the terminal.
 
 **PC program (Windows):** download `Deckbeard-@VERSION@-setup.exe` below. It opens a black window that says more is coming. When there is a new version it tells you, and you click to get it.
 
