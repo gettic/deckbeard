@@ -43,7 +43,7 @@ What Deckbeard should be able to do, one small version at a time. Nothing is bui
 **Your cards in and out, safely.** So nothing you add can get lost.
 
 - 📝 Automatic backups, and an easy way to put one back
-- 📝 A copy of your collection outside your house, for example on Google Drive, so it is safe even if your server breaks
+- 📝 A copy of your collection outside your house, so it is safe even if your server breaks. Lots of places to choose from, such as Google Drive, OneDrive, Dropbox, Proton Drive, MEGA or your own second server
 - 📝 Download your own collection whenever you want
 - 📝 Load and save card files for ManaBox and Moxfield
 - 📝 Add a whole ready-made Commander deck by picking its name, without scanning
