@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<CommunityApplications>
+  <Profile>Hi, I'm Gettic. I'm no programmer, just an old-school nerd who has been playing Magic: The Gathering since 1996. I come up with the ideas and make the choices, and everything is made with AI (Claude).</Profile>
+  <Icon>https://raw.githubusercontent.com/gettic/deckbeard/main/desktop/src-tauri/icons/icon.png</Icon>
+  <WebPage>https://github.com/gettic/deckbeard</WebPage>
+</CommunityApplications>

@@ -33,7 +33,7 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = tag ]; then [ "$GITHUB_REF_NAME" = "v$v" ]; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Check the Unraid template
-        run: python3 -c "import xml.dom.minidom as m; m.parse('unraid/deckbeard.xml')"
+        run: python3 -c "import xml.dom.minidom as m; m.parse('unraid/deckbeard.xml'); m.parse('ca_profile.xml')"
       - uses: actions/download-artifact@v8
         with:
           name: desktop
