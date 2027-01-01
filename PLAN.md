@@ -441,6 +441,16 @@ The camera can't tell foil from normal (CollectorVision's fork says so too), so 
 - **Decks still in their packaging** (Gettic has many, 1 January): a deck can be marked as in its packaging, sealed or opened. Add it by name without opening it. It gets its own shelf spot, because the packaging is bigger than a deck box. Its cards count as owned, but the app doesn't suggest taking cards out of a sealed deck unless you allow it. Moving the deck to a deck box later is one tap.
 - Idea for the box maker: a 3D-printed rack or shelf tray that holds a row of these deck boxes, with a label for each deck.
 
+**Supplies: sleeves, deck boxes and more** (Gettic, 1 January)
+- Keep count of spare deck boxes, and of sleeves by brand, color, size and kind (inner or outer). Later also binders, binder pages, dividers and filament for the 3D printer.
+- Count sleeves in packs or loose. The pack size is filled in per product, because packs differ.
+- Each deck remembers its sleeves and its deck box. Setting up a deck takes them off the count, and taking it apart puts them back if you say they are still good.
+- "What if I buy 5 more Commander decks?": that needs 500 sleeves of one kind, or 500 inner and 500 outer with double sleeves, and 5 deck boxes. The app compares that with what is there and says what to buy.
+- It looks at colors per deck: 60 black and 40 red sleeves are not enough for one deck in one color. It also keeps a few extra for sleeves that tear.
+- Set a lowest amount, and get a warning before something runs out. Everything short goes on one shopping list.
+- Decks still in their packaging need nothing until they are opened.
+- Everyone has their own supplies.
+
 **Idea for starting over, in small piles:**
 1. Scan a pile with the camera in our app.
 2. The app says where each card goes: after every card, or as one sorted list for the whole pile (both offered, the list as start setting).

@@ -30,6 +30,8 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Search for a card and see where it is
 - 📝 When a box is full, get told how to split it without sorting everything again
 - 📝 Files for 3D printing boxes that fit your cards
+- 📝 Keep count of your spare deck boxes and sleeves, by color
+- 📝 Ask "what if I buy 5 more decks?" and see which sleeves and boxes you need to buy
 - 💡 Printed labels and dividers that match your boxes
 - 💡 Help with sorting a big pile in a few easy rounds
 - 💡 "No sorting" mode: put cards where there is room, and the app remembers the exact spot
