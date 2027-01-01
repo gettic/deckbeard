@@ -61,6 +61,8 @@ If scanning is slow or gets too many cards wrong, this is the part to read.
 |---|---|---|---|
 | ⭐ | [Scryfall](https://scryfall.com/docs/api) | All cards, versions, pictures, daily prices, and [what a card does](https://scryfall.com/docs/api/tags) | Yes, with their [rules](https://scryfall.com/docs/api/rate-limits) |
 | 🔁 | [MTGJSON](https://mtgjson.com) | Card data as files, and [ready-made decks](https://mtgjson.com/api/v5/DeckList.json) | Yes, free |
+| ⭐ | [Jumpstart packs in MTGJSON](https://mtgjson.com/api/v5/DeckList.json) | 570 themed packs, 2020 to 2026. Loaded and counted: the first set is complete, 46 themes in 121 versions of 20 cards | Yes, free |
+| 🔁 | [Wizards' Jumpstart lists](https://magic.wizards.com/en/news/feature/jumpstart-decklists-2020-06-18) | The official lists of the first set, to check against | To read and link |
 | 👀 | Cardmarket price file | Daily prices for Europe | Terms could not be read yet |
 | 👀 | [Keyrune](https://github.com/andrewgioia/keyrune) | Set symbols as a font | The symbols belong to Wizards, check first |
 

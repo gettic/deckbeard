@@ -451,6 +451,11 @@ In Jumpstart each player shuffles two themed packs of about 20 cards together an
 - Start a game: everyone picks two packs, or the app draws them at random. Nobody gets a pack that is already in use.
 - After the game: a list per pack, so the cards can be split up again. That is the annoying part of Jumpstart.
 - Keep scores per theme and per pair of themes.
+- **Collect a whole set** (Gettic, 1 January): a checklist per Jumpstart set with every theme and version, what you have and what is missing. All lists of the first set (2020) were loaded from MTGJSON and counted: 46 themes and 121 versions, each with exactly 20 cards. 20 themes have 4 versions, 15 have 2 and 11 have 1. That matches the 121 lists Wizards wrote about.
+- Which version is this? Two versions of a theme in that set differ by only 1 to 6 different cards. So scan the pack, or answer which of a few cards is in it, and the app knows.
+- Missing a version? Show which cards to swap in from the loose cards, or to buy, to build it from one you have twice.
+- **One pack per small box:** Dragon Shield's Cube Shell is a known storage place, made for 20 single-sleeved cards (https://www.dragonshield.com/p/cube-shell/AT-30535). Label with theme and version. Spare Cube Shells are counted with the supplies. Its outside size was not found.
+- Repack check: scan the 20 cards before the box closes, and the app says if something is missing or belongs in another pack.
 - Storage: small dividers or boxes for 20 cards, with the theme on the label. Something for the box maker.
 - Make your own themed packs from loose cards.
 - Two packs make a normal 40-card deck, so Forge or phase may be able to play them against each other. Not checked.
