@@ -94,7 +94,11 @@ for (let i = 0; i < 90 && now !== `Version ${newVersion}`; i++) {
   } catch {}
 }
 assert.equal(now, `Version ${newVersion}`);
-await status(page, "You have the newest version");
+// The new version only asks GitHub. Before the very first release there is nothing there, and it has to say so.
+await page.waitForFunction(() => !document.getElementById("status").textContent.startsWith("Looking"), null, { timeout: 60000 });
+const last = await text(page, "status");
+console.log("It says:", last);
+assert.ok(last.startsWith("You have the newest version") || (feed && last.startsWith("Couldn't look for a new version")), last);
 await page.screenshot({ path: "pictures/after-update.png" });
 console.log("Updated by itself to:", now);
 process.exit(0);

@@ -70,6 +70,14 @@ jobs:
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
+      # Makes the test builds faster. A release is always built from scratch.
+      - uses: actions/cache@v5
+        if: github.ref_type != 'tag'
+        with:
+          path: |
+            ~/.cargo/registry
+            desktop/src-tauri/target
+          key: cargo-${{ hashFiles('desktop/src-tauri/Cargo.lock') }}
       - name: Build an older version, only for testing the update
         run: |
           cat > old.json <<'J'
