@@ -33,7 +33,7 @@ On the **Docker** page, click **Check for Updates**. If there is a new version, 
 
 ## Something unclear?
 
-[Tell us where you got stuck](https://github.com/gettic/deckbeard/issues/new/choose), so we can make it easier.
+[Tell us where you got stuck](https://github.com/gettic/deckbeard/issues/new?template=2-problem.yml), so we can make it easier.
 
 ## Without the template
 

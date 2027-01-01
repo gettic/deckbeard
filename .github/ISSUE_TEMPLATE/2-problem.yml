@@ -1,0 +1,29 @@
+name: Something is wrong
+description: It doesn't work, looks strange, or is hard to understand
+title: "Problem: "
+body:
+  - type: markdown
+    attributes:
+      value: "Sorry about that, and thank you for telling us! Everyone on the internet can read this. Please leave out names, passwords, e-mail addresses and the address of anyone's Deckbeard page, also in pictures."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Write it like you would tell a friend. You can paste a picture in here with Ctrl+V.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - The web page
+        - The PC program
+        - The install on Unraid
+        - The guide
+        - Somewhere else
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: It's at the bottom of the page or the window. Skip it if you don't know.
