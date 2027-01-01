@@ -587,7 +587,7 @@ async function addPage(mine) {
 // The groups under Settings, in the order of the menu. A new group only needs a line here, and it gets its own address: #me/<its id>.
 const GROUPS = {
   general: { name: "General", icon: "settings", draw: generalGroup },
-  look: { name: "Look", icon: "palette", draw: lookGroup },
+  theme: { name: "Theme", icon: "palette", draw: themeGroup },
   account: { name: "My account", icon: "person", draw: accountGroup },
   people: { name: "People", icon: "people", owner: true, draw: peopleGroup },
   server: { name: "Server", icon: "server", owner: true, draw: serverGroup },
@@ -602,7 +602,7 @@ async function mePage(mine, id) {
   const chips = el("div", { class: "jump" }, links()), box = el("div", { class: "sets" });
   document.querySelector(".rail [data-jump]").replaceChildren(links()); document.querySelector(".rail [data-jump]").hidden = false;
   document.title = `${group.name}, Settings, Deckbeard`;
-  main.className = "settings"; main.replaceChildren(el("div", { class: "left scrolls" }, topOf("Settings", el("p", {}, ["general", "look"].includes(now) ? "Saved as soon as you change something." : group.name), chips), box));
+  main.className = "settings"; main.replaceChildren(el("div", { class: "left scrolls" }, topOf("Settings", el("p", {}, ["general", "theme"].includes(now) ? "Saved as soon as you change something." : group.name), chips), box));
   const on = chips.querySelector("[aria-current]"); if (small.matches) on.closest("ul").scrollLeft = on.offsetLeft - 60;
   try { await group.draw(box, mine); } catch (error) { if (mine === page) box.append(el("p", { class: "wrong", role: "alert" }, error.message)); }
 }
@@ -613,12 +613,12 @@ function generalGroup(box) {
   const sets = choose({ code: "Short code, such as M19", name: "Full name, such as Core Set 2019" }, me.sets, saved("sets", () => sets));
   box.append(section("General", field("Show prices in", money, "Prices come from Cardmarket in euros, and are changed with today's rate."), field("My cards open as", views, "This device remembers it."), field("Show sets as", sets, "Hold the mouse over a short code to see the full name.")));
 }
-async function lookGroup(box, mine) {
+async function themeGroup(box, mine) {
   const { pan, fill } = panel("How the big card looks"), swatches = el("fieldset", {}, el("legend", { class: "hide" }, "Color behind the big card"));
   const some = (c) => { const sw = el("div", { class: "sw" }, colorChoices((input, id, text) => el("label", {}, input, el("span", { class: `ch t-${id}` }, c && picture(c.printing, "", c.picture)), text))); swatches.querySelector(".sw")?.remove(); swatches.append(sw); };
   const places = choose({ side: "On the right", row: "In a wide strip under its row" }, state.person.show, saved("show", () => places));
   some(look.card);
-  box.append(section("Look", el("div", {}, el("b", {}, "Color behind the big card"), el("p", { class: "hint" }, "You can also change it with the small palette in the corner of the big card."), swatches), field("Show the picked card", places, "On a phone it always comes up from the bottom.")));
+  box.append(section("Theme", el("div", {}, el("b", {}, "Color behind the big card"), el("p", { class: "hint" }, "You can also change it with the small palette in the corner of the big card."), swatches), field("Show the picked card", places, "On a phone it always comes up from the bottom.")));
   // One of your cards on the right, so you see the color straight away.
   if (!look.card) look.card = (await ask("cards")).rows[0] ?? null;
   const c = look.card; if (!c || mine !== page) return;

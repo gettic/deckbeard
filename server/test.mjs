@@ -123,9 +123,9 @@ await Promise.all([saved("sets"), page.getByLabel("Show sets as").selectOption("
 await look(page, "settings");
 // The groups under Settings each have their own address, so Back works.
 const group = async (name) => { await page.locator(".rail").getByRole("link", { name, exact: true }).click(); await page.waitForFunction((n) => document.title.startsWith(`${n}, Settings`), name); };
-await group("Look"); assert.match(page.url(), /#me\/look$/);
+await group("Theme"); assert.match(page.url(), /#me\/theme$/);
 await Promise.all([saved("show"), page.getByLabel("Show the picked card").selectOption("row")]);
-await look(page, "settings-look");
+await look(page, "settings-theme");
 await group("Server"); await page.getByText(/of at most 5 GB used/).waitFor(); await look(page, "settings-server");
 await page.goBack(); await page.getByLabel("Show the picked card").waitFor();
 await group("My account"); await page.getByLabel("Old password").waitFor(); await look(page, "settings-account");
@@ -183,7 +183,7 @@ await phone.getByRole("button", { name: "Close" }).tap(); await phone.getByRole(
 // Settings on a phone: the groups are a row at the top, and someone who isn't the owner doesn't see the owner's.
 await phone.getByRole("link", { name: "Settings" }).last().tap();
 const groups = phone.locator(".top .groups a"); await groups.first().waitFor();
-assert.deepEqual(await groups.allInnerTexts(), ["General", "Look", "My account", "About"]);
+assert.deepEqual(await groups.allInnerTexts(), ["General", "Theme", "My account", "About"]);
 await groups.filter({ hasText: "My account" }).tap(); await phone.getByRole("button", { name: "Log out" }).waitFor();
 await look(phone, "phone-settings");
 await phone.goto(new URL("#me/people", phone.url()).href); await phone.getByLabel("Show prices in").waitFor(); assert.equal(await phone.getByLabel("Their name").count(), 0);

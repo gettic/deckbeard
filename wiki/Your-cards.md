@@ -22,8 +22,8 @@ Click **Open card** for everything about that card. There you can also click **C
 
 Click **Settings**. It opens with the choices most people need, and the other groups are right under it in the menu. Everyone has their own choices:
 
-- **Color behind the big card** (under **Look**)**:** six colors. You can also change it with the small palette in the corner of the big card.
-- **Show the picked card** (under **Look**)**:** on the right, or in a wide strip under its row. Click the card again to close the strip.
+- **Color behind the big card** (under **Theme**)**:** six colors. You can also change it with the small palette in the corner of the big card.
+- **Show the picked card** (under **Theme**)**:** on the right, or in a wide strip under its row. Click the card again to close the strip.
 - **Show sets as:** the short code, such as M19, or the full name, such as Core Set 2019. With the short code, hold your mouse over it to see the full name.
 
 The color of a set's symbol shows how rare the card is, just like on the card: light for common, silver for uncommon, gold for rare and orange for mythic rare. Purple means special.
