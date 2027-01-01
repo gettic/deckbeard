@@ -23,7 +23,7 @@ if (process.getuid?.() === 0) {
   for (const folder of [data, config]) if (existsSync(folder)) try { chownSync(folder, uid, gid); } catch {}
   process.setgroups([gid]); process.setgid(gid); process.setuid(uid);
 }
-process.umask(0o002);
+process.umask(0o007); // your server's users group can read and copy it, others can't
 
 const TROUBLE = {
   missing: "The folder for your collection is empty or gone, but there was a collection before. Maybe the disk isn't ready. Nothing was changed.",
@@ -47,8 +47,9 @@ async function begin() {
   } catch (error) {
     const kind = TROUBLE[error.kind] ? error.kind : "closed";
     const good = kind === "damaged" || kind === "missing" ? newestBackup(data, config) : null;
-    app.trouble = { kind, text: TROUBLE[kind], backup: good?.day ?? null };
-    say(`${TROUBLE[kind]}${good ? ` There is a good backup from ${good.day}. To use it, type this in the console: deckbeard use-backup` : ""} (${error.message})`);
+    const text = existsSync(data) ? TROUBLE[kind] : "The folder for your collection isn't there. Check the folder in Deckbeard's settings on your server. Nothing was changed.";
+    app.trouble = { kind, text, backup: good?.day ?? null };
+    say(`${text}${good ? ` There is a good backup from ${good.day}. To use it, type this in the console: deckbeard use-backup` : ""} (${error.message})`);
   }
 }
 async function useCards(fresh) {

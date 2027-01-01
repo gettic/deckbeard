@@ -1,0 +1,25 @@
+// A made-up Scryfall, so the tests never ask the real one. On its own: node fake.mjs <port> <its address>
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import { once } from "node:events";
+import { gzipSync } from "node:zlib";
+
+export async function startFake(port = 0, address) {
+  const asked = [];
+  const picture = readFileSync(new URL("../site/mascot.jpg", import.meta.url));
+  let list;
+  const server = createServer((req, res) => {
+    asked.push(req.url);
+    if (req.url === "/bulk-data") return res.end(JSON.stringify({ data: [{ type: "default_cards", updated_at: "2027-01-01T10:00:00Z", jsonl_download_uri: `${base}/cards.jsonl.gz`, compressed_size: 1000 }] }));
+    if (req.url === "/cards.jsonl.gz") return res.end(list);
+    if (req.url === "/rates") return res.end("<Cube time='2027-01-01'><Cube currency='DKK' rate='7.5'/></Cube>");
+    res.writeHead(200, { "Content-Type": "image/jpeg" }); res.end(picture);
+  }).listen(port);
+  await once(server, "listening");
+  const base = address ?? `http://127.0.0.1:${server.address().port}`;
+  process.env.PICTURES = base;
+  const { sample } = await import("./sample.mjs");
+  list = gzipSync(sample.map((c) => JSON.stringify(c)).join("\n"));
+  return { base, asked, sample, size: picture.length, close: () => server.close() };
+}
+if (process.argv[1]?.endsWith("fake.mjs")) await startFake(Number(process.argv[2]), process.argv[3]);

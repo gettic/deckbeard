@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { Refused } from "./logins.js";
 
-const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", woff2: "font/woff2", svg: "image/svg+xml" };
+const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", woff2: "font/woff2", svg: "image/svg+xml", exe: "application/octet-stream" };
 const SAFE = {
   "Content-Security-Policy": "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Cross-Origin-Opener-Policy": "same-origin",
@@ -65,7 +65,8 @@ export function makeWeb(app, { site, version }) {
       const from = whole(query.get("from") ?? 0, 0, 1e9, "The page");
       const where = "FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.person = ? AND o.name LIKE ? ESCAPE '\\'";
       const values = [person.id, `%${find}%`];
-      const rows = await app.store.all(`SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, coalesce(p.color, 9) color, p.setname, p.market, p.picture IS NOT NULL picture, ${PRICE} price ${where} ORDER BY ${order} LIMIT ${PAGE} OFFSET ?`, ...values, from);
+      const one = query.has("color") ? [whole(query.get("color"), 0, 9, "The color")] : [];
+      const rows = await app.store.all(`SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, coalesce(p.color, 9) color, p.setname, p.market, p.picture IS NOT NULL picture, ${PRICE} price ${where}${one.length ? " AND coalesce(p.color, 9) = ?" : ""} ORDER BY ${order} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
       const colors = await app.store.all(`SELECT coalesce(p.color, 9) color, count(*) kinds, sum(o.quantity) cards, sum(o.quantity * coalesce(${PRICE}, 0)) worth, sum(CASE WHEN ${PRICE} IS NULL THEN o.quantity ELSE 0 END) noprice ${where} GROUP BY 1 ORDER BY 1`, ...values);
       return { rows, colors, more: rows.length === PAGE, rate: app.rate() };
     },

@@ -10,6 +10,24 @@ on:
 permissions:
   contents: read
 jobs:
+  container:
+    if: ${{ !inputs.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: cd server && node --no-warnings --test test/*.test.mjs
+      - run: docker build -q --build-arg VERSION=9.9.9 -t deckbeard:test server
+      - run: npm install --prefix server --no-save --no-package-lock playwright-core@1.66.1
+      - run: bash server/test/container.sh deckbeard:test 9.9.9
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures
+          path: server/pictures
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10

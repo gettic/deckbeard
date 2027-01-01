@@ -1,33 +1,31 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
     <title>Deckbeard</title>
-    <link rel="icon" href="icon.png" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
   </head>
   <body>
-    <main>
-      <img class="mascot" src="mascot.jpg" width="1100" height="1345" alt="An old wizard with a white beard, with cards flying around him in red fire" />
-      <div class="words">
-      <h1>Deckbeard</h1>
-      <p>Keep track of your Magic cards, build decks, and find out where every card goes.</p>
-      <p class="soon">This is the very first version, so there isn't much to do yet. More is coming later.</p>
-      <section aria-labelledby="pc">
-        <h2 id="pc">The PC program</h2>
-        <p>For people who prefer a program over the browser. One installer, nothing else to install.</p>
-        <a class="button" href="download/Deckbeard-setup.exe" download="Deckbeard-@VERSION@-setup.exe">Download the installer for Windows</a>
-        <p class="warning">This program isn't signed, so Windows or your antivirus may warn you about it. Don't trust it? No problem, just keep using the web version.</p>
-      </section>
-      </div>
-    </main>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="head">
+      <a class="brand" href="#cards"><img src="face.jpg" alt="" width="44" height="44">Deckbeard</a>
+      <nav class="areas" aria-label="Main" data-in hidden><a href="#cards">My cards</a></nav>
+      <a class="btn" href="#add" data-in hidden>Add cards</a>
+      <a class="me" href="#me" data-in data-name hidden></a>
+    </header>
+    <main id="main" tabindex="-1"><noscript>Deckbeard needs JavaScript. Turn it on in your browser for this page.</noscript></main>
+    <p class="hide" role="status" id="said"></p>
     <footer>
       <span>Version @VERSION@</span>
+      <a href="download/Deckbeard-setup.exe" download="Deckbeard-@VERSION@-setup.exe">Download the PC program</a>
       <a href="https://github.com/gettic/deckbeard/issues/new?template=2-problem.yml&amp;where=The+web+page&amp;version=@VERSION@">Tell us if something is wrong</a>
-      <a href="https://github.com/gettic/deckbeard/wiki/How-to-help">How to help</a>
+      <a href="https://github.com/gettic/deckbeard/wiki">Help</a>
       <a href="https://github.com/gettic/deckbeard">See how it's made</a>
-      <a href="https://github.com/gettic/deckbeard/blob/main/ROADMAP.md">What's coming</a>
     </footer>
+    <nav class="foot" aria-label="Main, at the bottom" data-in hidden><a href="#cards">My cards</a><a href="#add" class="do">Add cards</a><a href="#me" data-name></a></nav>
   </body>
 </html>

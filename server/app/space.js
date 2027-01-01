@@ -7,9 +7,11 @@ import { pipeline } from "node:stream/promises";
 
 const MB = 1024 * 1024;
 function sizeOf(path) {
-  if (!existsSync(path)) return 0;
-  const s = statSync(path);
-  return s.isDirectory() ? readdirSync(path).reduce((sum, f) => sum + sizeOf(join(path, f)), 0) : s.size;
+  // A file can vanish while we count, and Tailscale's own folder in here is private.
+  try {
+    const s = statSync(path);
+    return s.isDirectory() ? readdirSync(path).reduce((sum, f) => sum + sizeOf(join(path, f)), 0) : s.size;
+  } catch { return 0; }
 }
 
 export function makeSpace(config, { limit = 5120 * MB, reserve = 700 * MB, most = 3072 * MB, headers = {} } = {}) {

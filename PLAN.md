@@ -750,7 +750,7 @@ The PC program doesn't have to talk to the server yet.
   - If the server can't be reached, or it's another one than before, the program says so clearly. It never shows an empty collection instead.
   - If the address is plain http and not on the home network, it warns before you log in.
 
-**The look of 0.1.0 (drawn with the frontend-design skill, shown to Gettic on 1 January):**
+**The look of 0.1.0: NOT decided.** Gettic didn't like these drawings (1 January). A new design comes from a separate thread, and it goes on top of the working parts. All looks are in `server/site/style.css`, and what the pages do is in `server/site/app.js`. The points below are only the old idea:
 - The ground is the dark red of the wizard's robe, with black for the top and for boxes you type in. The black borders of the cards then stand out.
 - My cards looks like a card box: a row of dividers, one for each color, with how many cards are in it. Click one to jump there. Extra copies show as more cards behind the first.
 - Two ways to show the cards: pictures, or a list with more cards on the screen.

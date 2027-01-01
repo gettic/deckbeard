@@ -5,7 +5,7 @@
 set -eo pipefail
 image=$1; here=$(cd "$(dirname "$0")" && pwd); work=$(mktemp -d); cd "$work"; cp "$here/run.php" .
 say() { echo; echo "== $*"; }
-page() { curl -fsS --max-time 5 "$1" | grep -q "More is coming later"; }
+page() { curl -fsS --max-time 5 "$1" | grep -q "<title>Deckbeard"; }
 wait_for() { for _ in $(seq "$1"); do "${@:2}" 2>/dev/null && return 0; sleep 1; done; echo "Gave up: ${*:2}"; docker logs Deckbeard 2>&1 | tail -40; exit 1; }
 remove() { docker rm -f Deckbeard > /dev/null 2>&1 || true; }
 
@@ -18,7 +18,7 @@ echo "<?php" > fn.php
 for f in docker_env_option xml_encode xml_decode extraParamsWithQuotedValuesMasked replaceUnquotedExtraParams extractMacAddressParam removeMacAddressParam hasNetworkParam normalizeMacAddress xmlToVar xmlSecurity xmlToCommand; do
   sed -n "/^function $f *(/,/^}/p" h.php >> fn.php
 done
-start() { remove; php run.php "$here/deckbeard.xml" "$image" "$1" "$2" > cmd.sh; cat cmd.sh; echo; bash cmd.sh > /dev/null; }
+start() { remove; php run.php "$here/deckbeard.xml" "$image" "$1" "$2" | sed -E "s#docker (run|create) #&-e SCRYFALL=http://127.0.0.1:9 #" > cmd.sh; grep -q SCRYFALL cmd.sh; cat cmd.sh; echo; bash cmd.sh > /dev/null; }
 folder="/mnt/user/My Cards/Deckbeard Collection"
 sudo mkdir -p "$folder" /mnt/user/appdata/deckbeard/{data,config}
 
@@ -27,7 +27,7 @@ start "" "$folder"
 wait_for 15 page http://127.0.0.1:21993/
 docker exec Deckbeard touch /data/test && test -f "$folder/test"
 [ "$(docker inspect Deckbeard --format '{{json .NetworkSettings.Ports}}' | jq -r 'keys|join(" ")')" = "21993/tcp 80/tcp" ] || docker inspect Deckbeard --format '{{json .NetworkSettings.Ports}}'
-docker exec Deckbeard ps -o user,args | grep "nginx: worker" | grep -qv "^root"
+docker exec Deckbeard sh -c "awk '/^Uid/{print \$2}' /proc/1/status" | grep -qx 99
 echo "Works, and the website doesn't run as root"
 
 say "nano in the container's terminal"
@@ -63,7 +63,7 @@ for userspace in false true; do
   wait_for 40 address; ip=$(address)
   wait_for 20 page "http://$ip:21993/"
   echo "Opens over Tailscale at its own address, and at home as before"
-  [ "$(docker exec Deckbeard cat /proc/1/comm)" = nginx ]
+  [ "$(docker exec Deckbeard cat /proc/1/comm)" = node ]
   sudo test -s /mnt/user/appdata/deckbeard/config/.tailscale_state/tailscaled.state
 done
 
