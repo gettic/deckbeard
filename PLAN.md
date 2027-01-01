@@ -760,6 +760,24 @@ The PC program doesn't have to talk to the server yet.
   - Tests stop the container in the middle of saving, many times, also on a folder with such an extra layer. Nothing that was saved may be lost, and the file must be whole.
 - **Fast anyway:** the list of all cards from Scryfall and the pictures are not the collection and can always be downloaded again, so they are in `/config`. Looking up a card doesn't wake a sleeping disk. The collection is small, so it is kept in memory after the first look. Only saving has to wait for the disk.
 - **How we keep Deck Lotus as the base (small test done, 1 January):** it has cards and collection in one file. SQLite can open a second file next to the first and finds the tables in both, so most of its code stays as it is. To change: the links from people's cards to the card list (SQLite can't check links between files), the numbers of cards and printings (made from their fixed ID, so they stay the same when the card list is downloaded again), and its importer, backup and saving mode. A card that is gone from the list must still show in the collection, so name, set and number are saved with it.
+- **Rule (Gettic, 1 January): Deckbeard uses at most 5 GB in `/config`,** the fast drive. Maybe more later. We choose what goes there, and the wiki explains it. The app keeps to it by itself, and a test checks it with a small limit.
+  - Measured on 1 January 2027 with Scryfall's real files: 120,387 printings of 39,559 cards. Scryfall's file is 56 MB packed and 659 MB unpacked, but what we keep of it, with the search index, is about 130 MB. With every language: 552,458 printings, 219 MB packed, 3 GB unpacked, and about 330 MB for us. 15 card pictures were 110 KB on average.
+  - The update reads the packed file while it downloads, so the unpacked list is never saved. It builds a new list next to the old one and switches when it is complete.
+
+  | In `/config` | At most |
+  |---|---|
+  | Card list with search, old and new at the same time during an update | 1 GB |
+  | Extra copies of the collection | 0.5 GB |
+  | Logs | 50 MB |
+  | Settings and small files | a few MB |
+  | Pictures of cards you have looked at | 3 GB, about 27,000 pictures |
+  | Kept free | about 0.4 GB |
+
+  - Pictures give way first: when it gets full, the ones not looked at for the longest time go. Before an update, the app checks that there is room, both under the limit and on the drive itself. If there isn't, it keeps the old list and says so.
+  - Settings show how much is used, and for what.
+  - Every other language is a switch, off at the start.
+  - **Nothing of yours is only in `/config`.** Logins, people's settings and the collection are in `/data`, and so in the backups. In `/config` is also the secret that keeps people logged in. If the folder is deleted, everyone logs in again, and the card list and pictures are downloaded again. The extra copies of the collection there are gone too, but the real one is still in `/data`.
+  - The program itself is in Unraid's Docker space, outside both folders: 32 MB to download and 72 MB on the server for 0.0.3.
 - The guide says which kinds of folders are best: a fast drive if you have room, a normal Unraid share is fine, never a network folder from another machine.
 - **Your own database (Gettic, 1 January), in 0.18.0:** MySQL, MariaDB or PostgreSQL as a choice. With a connection test, a move that counts everything before and after and keeps the old copy, and backups in our own format, so they can be put back in any of them.
   - From 0.1.0, all reading and writing goes through one part of the code, which is ready to wait for an answer from another machine, and our tests can run against every kind of database.
