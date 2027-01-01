@@ -77,6 +77,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Save a practice game, watch it again and share it with a link
 - 💡 Suggestions for cards you already own, with the box they are in
 - 💡 "This new card fits in one of your decks"
+- 💡 Search by meaning: type "cards that reward me for sacrificing creatures" and see cards that fit, also among your own
 - 💡 Mark a deck as built, still an idea, or taken apart
 - 💡 "Which decks can I nearly build?"
 - 💡 Put a ready-made deck back to how you bought it

@@ -241,6 +241,15 @@ Sent by Gettic on 1 January. A free web app for a card collection that Claude ca
 
 The article found no official Claude connection for Moxfield, ManaBox, Archidekt, Collectr or Dragon Shield in December 2026.
 
+### deckbuilder-rag (https://github.com/Rgaliant/deckbuilder-rag)
+Sent by Gettic on 1 January. A chat website that builds a Commander deck with Claude, made to show its maker's skills. Some of its code was read, nothing was run. Worth borrowing as ideas:
+- **Search by meaning:** type "cards that reward me for sacrificing creatures" and get cards that fit, also when they use other words. A small free model (all-MiniLM-L6-v2) does this on our own server, so a search costs no tokens. Its maker says preparing 27,000 cards takes about 2 minutes, and a search takes under 10 thousandths of a second. This could search all cards or only the ones you own.
+- **No made-up cards:** Claude picks from a numbered list of about 150 real cards that are legal and have the right colors. Any other number is thrown away.
+- **The app checks the deck afterwards,** without Claude: 100 cards, no doubles, right colors.
+- **Count the tokens of every request,** with a maximum.
+
+Not to copy: its bracket check calls every deck with Sol Ring bracket 4, and filtering by your own cards isn't finished. It also needs each person's own paid Claude key. Ours doesn't, because Claude connects to the app.
+
 ### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
 | Project | What it does | License | Good for |
 |---|---|---|---|
