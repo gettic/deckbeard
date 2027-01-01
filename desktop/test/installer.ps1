@@ -66,7 +66,12 @@ Walk 'installer-'; Expect $version $null; Remove-App $my; 'Works'
 $sys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
 "UAC on: $((Get-ItemProperty $sys).EnableLUA)"
 Set-ItemProperty $sys ConsentPromptBehaviorAdmin 0   # Say yes to Windows' question by itself
-runas /trustlevel:0x20000 "`"$setup`""
+"GitHub's own account: $(([Security.Principal.WindowsIdentity]::GetCurrent()).User.Value -replace '^.*-', 'ends with ')"   # 500 = built-in, gets no question from Windows
+# A new, ordinary administrator, like most people have at home. Their programs start without the rights.
+$word = ConvertTo-SecureString ([guid]::NewGuid().ToString() + 'aA1!') -AsPlainText -Force
+New-LocalUser tester -Password $word | Out-Null; Add-LocalGroupMember -SID S-1-5-32-544 -Member tester
+$copy = "$env:PUBLIC\Deckbeard-setup.exe"; Copy-Item $setup $copy
+Start-Process $copy -Credential (New-Object PSCredential 'tester', $word) -LoadUserProfile -WorkingDirectory $env:PUBLIC
 Wait-For { Radio 'For everyone on this PC' } 'the first window' | Out-Null
 $first = (Find).Id
 [Win]::PostMessage((Radio 'For everyone on this PC'), 0xF5, [IntPtr]0, [IntPtr]0) | Out-Null; Start-Sleep 1
@@ -74,6 +79,6 @@ Shot 'installer-everyone'; Push
 Wait-For { $p = Find; $p -and $p.Id -ne $first } 'the installer with administrator rights' | Out-Null; Start-Sleep 2
 'It started again with administrator rights'
 Walk 'everyone-'; Expect $null $version
-if (-not (Test-Path "$shared\deckbeard.exe") -or (Test-Path $my)) { throw 'Wrong folder' }
+if (-not (Test-Path "$shared\deckbeard.exe") -or (Test-Path $my) -or (Test-Path C:\Users\tester\AppData\Local\Deckbeard)) { throw 'Wrong folder' }
 Remove-App $shared; 'Works, in Program Files'
 '== All good'
