@@ -93,7 +93,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 🔁 | [XMage](https://github.com/magefree/mage) | Full rules, computer player, online play | MIT |
 | 👀 | [SA-engine](https://github.com/smallchao/SA-engine) | Very fast, says it has 99.1% of Commander cards. No computer player | MIT |
 | 👀 | [convoke-engine](https://github.com/poitch/convoke-engine) | XMage's cards without Java. Brand new | Apache-2.0 |
-| 👀 | [Argentum](https://github.com/wingedsheep/argentum-engine) | Plays in the browser, still missing cards | MIT |
+| 🔁 | [Argentum](https://github.com/wingedsheep/argentum-engine) | Second opinion next to Forge. Needs a small program from us for Commander test matches. [How it was made](https://wingedsheep.com/blog/building-argentum-a-magic-the-gathering-rules-engine/) | MIT |
 | 👀 | [mage-bench](https://github.com/GregorStocks/mage-bench) | Lets Claude play whole games | to be checked |
 | 💡 | [Magic Untold](https://magic-untold.com/) | Free story games against the computer, in the browser. Lessons for beginners, a map of matches, rewards. Its computer player is partly made from Forge | GPL-3.0 for the code, sent by the maker on request. Not the pictures, sound or stories |
 | 💡 | [NeoForge](https://github.com/AdrianLopez98/NeoForge) | A nicer look on top of Forge | GPL-3.0 |
@@ -112,6 +112,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 |---|---|---|---|
 | ⭐ | [The Gathering](https://github.com/cfbender/the-gathering) | Webcam table, digital board at the same table, life counter, scores | MPL-2.0 |
 | ⭐ | [phase](https://github.com/phase-rs/phase) | Digital cards with the rules built in | Apache-2.0 |
+| ⭐ | [Argentum](https://github.com/wingedsheep/argentum-engine) | Digital cards with the rules built in, 2 to 6 players, Commander, invite links. Try it against phase | MIT |
 | 🔁 | [Svey](https://github.com/Holytrashbag/svey) | One phone keeps score for the whole table | MIT |
 | 🔁 | [OneTwo](https://github.com/ndleyton/OneTwo) | Life counter, who goes first, dice, clock. Android | MIT |
 | 🔁 | [SpellBot](https://github.com/lexicalunit/spellbot) | Discord bot that gets people together for a game | MIT |

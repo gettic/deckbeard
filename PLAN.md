@@ -106,7 +106,7 @@ Ways to play:
 | Together against the app | Horde: friends team up against a zombie deck that runs by itself | Our own, the rules are simple |
 | Around one table | One phone in the middle keeps life, commander damage, poison, turns and time. The game is saved by itself | The Gathering (https://github.com/cfbender/the-gathering, MPL-2.0) and Deck Lotus (MIT) both do this |
 | Far apart, with real cards | Everyone points a phone or webcam at their own cards. Click a card in someone's picture to see what it is | The Gathering: 2 to 10 players, rejoin after losing the connection, watchers |
-| Far apart, with digital cards | Play in the browser with the decks in the app. The program knows the rules, but not every card works yet | phase (Apache-2.0), which has its own server for playing together |
+| Far apart, with digital cards | Play in the browser with the decks in the app. The program knows the rules, but not every card works yet | phase (Apache-2.0) or Argentum (MIT). Both have their own server for playing together |
 | Digital cards without rules | A free table where players move the cards themselves. Every card works | Could grow from our own practice table |
 
 Around the game:
@@ -237,17 +237,33 @@ Sent by Gettic on 1 January. Lets Claude load a deck, draw hands and look up rul
 | phase (https://github.com/phase-rs/phase) | New (March 2026), still an early version. Runs in the browser, has a computer player, play against others, a ready Docker server, and tools for computer-against-computer matches. Says it covers 84% of cards, 89% for Commander | Apache-2.0 | Playing alone or with friends in the browser, and possibly test matches |
 | XMage (https://github.com/magefree/mage) | Full rules, 28,000+ cards, computer player, online play | MIT | Backup for Forge |
 | mage-bench (https://github.com/GregorStocks/mage-bench) | Built on XMage. Lets Claude and other AIs play whole games, also Commander, and keeps replays and costs | Based on XMage, to be checked | The few matches Claude plays itself |
-| Argentum (https://github.com/wingedsheep/argentum-engine) | Plays in the browser, with a computer player. Still missing cards | MIT | Keep an eye on |
+| Argentum (https://github.com/wingedsheep/argentum-engine) | New (January 2026) and growing fast. Runs in the browser, 2 to 6 players, Commander, has a computer player. Says it knows about 33,000 cards | MIT | Playing alone or with friends in the browser. More below |
 | HexDek (https://github.com/hexdek-labs/HexDek) | Four-player Commander, very fast, with a computer player. Many known rule mistakes | MIT | Quick first round, next to Forge |
 | SA-engine (https://github.com/smallchao/SA-engine) | Rules only, no computer player. Very fast. Brand new, December 2026 | MIT | Keep an eye on |
 | NeoForge (https://github.com/AdrianLopez98/NeoForge) | A nicer look on top of Forge | GPL-3.0 | Ideas for the table |
 | Cockatrice (https://github.com/Cockatrice/Cockatrice) | A table for playing online where players follow the rules themselves | GPL-2.0 | Ideas only |
 
-- Suggestion: Forge for the test matches, and try phase first for playing in the browser. Both can run next to our app.
+- Suggestion: Forge for the test matches. For playing in the browser, try phase and Argentum with the same decks and keep the better one. They can run next to our app.
 - phase has tools we would otherwise have to make (its `ai_commander` and `ai_duel` tools): many four-player Commander games in one go, the same shuffles again for a fair before-and-after comparison, and a count of how often a card was drawn and played. Using the same shuffles for both versions could lower the number of matches needed.
 - Before choosing: run the same decks in both and see which cards are missing, how long a match takes and how sensible the computer plays.
 - Forge's notes on its computer player and test mode: https://github.com/Card-Forge/forge/blob/master/docs/AI.md
 - Forge warns that matches can get very slow when the computer has a lot to think about. How long 200 Commander matches take on an Unraid server has to be measured.
+
+### Argentum compared with Forge (looked up 1 January 2027, not tried)
+Sent by Gettic: https://wingedsheep.com/blog/building-argentum-a-magic-the-gathering-rules-engine/. Its documents and parts of its code were read, nothing was installed. The numbers are the project's own.
+
+| | Argentum | Forge |
+|---|---|---|
+| Playing with friends | In the browser with an invite link, 2 to 6 players, also Commander | Online play through its own program |
+| Commander test matches without people | No ready way found. The parts are there, but we would have to write a small program | Ready, without a screen |
+| How good the computer plays | Won about 35% of 4,690 games against people, mostly two-player games with small decks. Nothing published for Commander | Not measured here |
+| Speed | 2 to 14 seconds for a game with 3 or 4 players and small 40-card decks, on a fast Mac. Commander will be slower | About 30 seconds for a four-player Commander game in someone else's test |
+| Reliable | No crashes in 690 test games, but 14 of 300 games with the stronger computer player did not finish. Wrong cards are found often and fixed fast | The oldest and most used |
+| License | MIT | GPL-3.0 |
+
+- Forge stays the choice for the test matches. Argentum could later give a second opinion, because it keeps readable game logs and can repeat the same shuffles.
+- For playing in the browser, Argentum is now a real option next to phase. It also has Jumpstart 2022 games with the computer.
+- In October its computer players all attacked the weakest player in Commander games and left the strongest alone. A fix has been made, not checked how well it works.
 
 ### Sites for decks and combos (looked up 1 January 2027)
 | Site | What it gives | May we use it? |
