@@ -178,7 +178,7 @@ test("a flood of made-up names doesn't reset the brake", async () => {
   const thief = browser(), guess = (name) => thief.go("login", { name, password: "wrong wrong wrong" });
   let last; for (let i = 0; i < 7; i++) last = (await guess("Nimue")).status;
   assert.equal(last, 429);
-  for (let i = 0; i < 5; i++) await guess("Nimue").then((r) => r.status === 429 && new Promise((go) => setTimeout(go, r.headers.get("retry-after") * 1000)));
+  for (let i = 0; i < 6; i++) await guess("Nimue").then((r) => r.status === 429 && new Promise((go) => setTimeout(go, r.headers.get("retry-after") * 1000)));
   for (let n = 0; n < 5200; n += 100) await Promise.all(Array.from({ length: 100 }, (_, i) => guess(`zz${n + i}`)));
   assert.equal((await guess("Nimue")).status, 429);
 });
