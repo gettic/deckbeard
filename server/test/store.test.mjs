@@ -123,6 +123,8 @@ test("wrong passwords are slowed down, and a stranger can't keep you out", async
   const tries = await Promise.allSettled(Array.from({ length: 12 }, () => logins.login({ name: "merlin", password: "wrong wrong" })));
   assert.equal(tries.filter((r) => r.reason.status === 401).length, 5, "the rest had to wait");
   await assert.rejects(logins.login({ name: "Merlin", password: PASS }), { status: 429 });
+  await Promise.allSettled(Array.from({ length: 5200 }, (_, i) => logins.login({ name: `zz${i}`, password: "wrong wrong" })));
+  await assert.rejects(logins.login({ name: "Merlin", password: PASS }), { status: 429 }, "a flood of made-up names reset the brake");
   await logins.login({ name: "Merlin", password: PASS }, mark); // the device used before
   clock += 61000;
   await logins.login({ name: "Merlin", password: PASS });

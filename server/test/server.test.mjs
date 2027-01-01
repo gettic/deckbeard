@@ -133,7 +133,11 @@ test("a forgotten password, from the server's console", async () => {
 });
 
 test("the backup, and an emptied or damaged collection", async () => {
-  await add(owner);
+  // Without any backup, one is made right after the start.
+  await add(owner); await stop();
+  for (const root of [data, config]) rmSync(join(root, "backups"), { recursive: true, force: true });
+  await start();
+  await until(() => existsSync(join(config, "backups")) && readdirSync(join(config, "backups")).some((f) => f.endsWith(".db")));
   await until(() => existsSync(join(data, "backups")) && readdirSync(join(data, "backups")).length > 0);
   const before = (await owner.go("cards")).body.rows.length;
   const older = join(folder, "older.db"); copyFileSync(join(data, "backups", readdirSync(join(data, "backups")).find((f) => f.endsWith(".db"))), older);
@@ -172,15 +176,6 @@ test("starting over makes old logins worthless", async () => {
   const next = browser();
   assert.equal((await next.go("first", { code: codeIn(log), name: "Nimue", password: secret })).status, 200);
   assert.equal((await owner.go("cards")).status, 401, "an old login opens somebody else's cards");
-});
-
-test("a flood of made-up names doesn't reset the brake", async () => {
-  const thief = browser(), guess = (name) => thief.go("login", { name, password: "wrong wrong wrong" });
-  let last; for (let i = 0; i < 7; i++) last = (await guess("Nimue")).status;
-  assert.equal(last, 429);
-  for (let i = 0; i < 6; i++) await guess("Nimue").then((r) => r.status === 429 && new Promise((go) => setTimeout(go, r.headers.get("retry-after") * 1000)));
-  for (let n = 0; n < 5200; n += 100) await Promise.all(Array.from({ length: 100 }, (_, i) => guess(`zz${n + i}`)));
-  assert.equal((await guess("Nimue")).status, 429);
 });
 
 test("nothing but Deckbeard's own things in the folders", async () => {

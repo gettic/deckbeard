@@ -11,7 +11,7 @@ Both folders are on your own server. If the server itself breaks, they are gone 
 2. Type `deckbeard backups` and press Enter. You see all days there is a good copy of.
 3. Type `deckbeard use-backup` with the day behind it, such as `deckbeard use-backup 2027-01-15`.
 
-Everyone's cards go back to how they were that day, and everyone has to log in again. The collection you had is kept next to it, with a name that starts with `before-backup`.
+Everyone's cards go back to how they were that day, and everyone has to log in again. The passwords are also the ones from that day. The collection you had is kept next to it, with a name that starts with `before-backup`.
 
 ## "Deckbeard stopped to keep your cards safe"
 

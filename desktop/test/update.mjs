@@ -169,6 +169,13 @@ await tryAddress("127.0.0.1:9"); await problem("Nothing answers");
 await tryAddress(fake.base); await problem("it isn't Deckbeard");
 await page.screenshot({ path: "pictures/address.png" });
 await tryAddress("127.0.0.1:21993");
+if (everyone) {
+  // The test before this one used another server at the same address, so it has to warn first.
+  await problem("This is another Deckbeard than last time");
+  await page.screenshot({ path: "pictures/another-server.png" });
+  await page.getByRole("button", { name: "Open it anyway" }).click();
+  console.log("It warns when the server is another one than before");
+}
 const cards = await cardsPage();
 await cards.getByRole("heading", { name: "Make the first login" }).waitFor();
 await cards.screenshot({ path: "pictures/cards-window.png" });
