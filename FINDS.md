@@ -1,0 +1,189 @@
+# Everything we found
+
+One list of all programs, sites and ideas found for MTG Wizzard. If a part of the app turns out slow, wrong or not good enough, start here: the other options are already listed.
+
+Almost everything here was only read about, not tried. Where something was tried or checked, it says so.
+
+| Mark | Meaning |
+|---|---|
+| ⭐ | Our choice, or the first one to try |
+| 🔁 | Backup: the next one to try |
+| 👀 | New or unfinished, look again later |
+| 💡 | Ideas only: no open code, or no permission to copy it |
+| ⛔ | Don't use, with the reason |
+
+**How to use this list**
+1. Something doesn't work well? Go to its part below and try the next 🔁.
+2. Look at the 👀 ones again, they may have grown up.
+3. Nothing good left? Check "What we searched for" at the bottom, and search wider than that.
+4. Write down here what was tried and how it went, so nobody does it twice.
+
+**Parts:** [Apps to build on](#apps-to-build-on) · [Recognizing cards](#recognizing-cards) · [Card data and prices](#card-data-and-prices) · [Storage, labels and boxes](#storage-labels-and-boxes) · [Playing by the rules and test matches](#playing-by-the-rules-and-test-matches) · [Playing with friends](#playing-with-friends) · [Building and checking decks](#building-and-checking-decks) · [Claude](#claude) · [Files from other apps](#files-from-other-apps) · [Running it](#running-it) · [Tried or checked](#tried-or-checked) · [What we searched for](#what-we-searched-for)
+
+## Apps to build on
+| | Name | What it is good for | License |
+|---|---|---|---|
+| ⭐ | [Deck Lotus](https://github.com/madeofpendletonwool/deck-lotus) | Chosen to build on. Logins, decks, collection, boxes and binders, test matches, themes, connection for Claude. Take out: its name and logo, mana symbols, EDHREC, its Android app | MIT |
+| 🔁 | [Bindarr](https://github.com/thenotoriousJeremy/bindarr) | Binders down to page and pocket, boxes by row, trades, phone scanning | MIT |
+| 🔁 | [ManaVault](https://github.com/cfbender/manavault) | Sorts cards into places by your own rules, with a preview. Hands-free scanning. No separate logins seen | MPL-2.0 |
+| 🔁 | [PakTrak](https://github.com/Addison16/PakTrak) | Scans a binder page or a stack, works offline, Unraid guide | AGPL-3.0 |
+| 🔁 | [OpenMTG](https://github.com/DredBaron/OpenMTG) | Logins, decks, trades, lent cards, locations | AGPL-3.0 |
+| 🔁 | [MTG Collection](https://github.com/Nathaniel-Roberts/mtg-collection) | Scanning with picture and small print, daily prices, connection for Claude | AGPL-3.0 |
+| 🔁 | [MTG Library](https://github.com/daveSoupy/MTG-Card-Library) | Warns when two decks want the same card, pick list per box. One user | MIT |
+| 🔁 | [Scrybox](https://github.com/Brenttime/scrybox) | Magic-only version of Bindarr, without storage places | MIT |
+| 💡 | [Stacks](https://github.com/shanedo2/stacks) | One shared view of a group's cards, ask a friend for a card | none found |
+| 💡 | [ManaArchive](https://www.manaarchive.com), [Mythic Tools](https://mythic.tools), [Spellstash](https://spellstash.com) | Closed apps that remember where a card is | closed |
+
+## Recognizing cards
+If scanning is slow or gets too many cards wrong, this is the part to read.
+
+| | Name | How it works | License |
+|---|---|---|---|
+| ⭐ | [Oracle](https://github.com/cfbender/oracle) | By picture, in the browser. One version for a webcam above a table, one for single cards. Knows over 52,000 pictures. Notes say about 0.1 second per click on a desktop PC | MPL-2.0 |
+| 🔁 | [CollectorVision](https://github.com/HanClinto/CollectorVision) | By picture, also in a phone browser. Finds the corners of the card and straightens it | AGPL-3.0 |
+| 🔁 | [MTG Collection](https://github.com/Nathaniel-Roberts/mtg-collection) | CollectorVision first, then reads the small print for the exact version. Runs on the server, about half a second per card | AGPL-3.0 |
+| 🔁 | [mtg-scanner](https://github.com/peterdc201/mtg-scanner) | By picture with a webcam, a Windows program. Combines several frames and adds sure matches by itself | GPL-3.0 |
+| 🔁 | [SortR](https://github.com/OutMyFocus/SortR) | Finds the exact version and says if it is foil, in its own sorting machine with fixed light. Claims 546 of 547 cards read | MIT |
+| 💡 | [MTGCards](https://github.com/mrnickel/MTGCards) | Reads set code and card number in the phone browser | none found |
+| 💡 | [MTG-Card-Reader](https://github.com/TrifectaIII/MTG-Card-Reader) | Older webcam reader for one chosen set, last changed 2019 | none found |
+| 💡 | [Convoke](https://convoke.games/en) | Click a card in the webcam picture | closed |
+
+**Things to try before switching to another one**
+- Better light from the side, a 1080p camera, straight above, focus locked.
+- Look in the player's own deck first, or only in the set being scanned.
+- Combine several frames of the same card.
+- Read the small print for the exact version, and ask when unsure.
+- Run it on the server instead of in the browser, or the other way around.
+- Measure it: the same pile of cards with every option, counting the mistakes and the time.
+
+## Card data and prices
+| | Name | What it gives | May we use it? |
+|---|---|---|---|
+| ⭐ | [Scryfall](https://scryfall.com/docs/api) | All cards, versions, pictures, daily prices, and [what a card does](https://scryfall.com/docs/api/tags) | Yes, with their [rules](https://scryfall.com/docs/api/rate-limits) |
+| 🔁 | [MTGJSON](https://mtgjson.com) | Card data as files, and [ready-made decks](https://mtgjson.com/api/v5/DeckList.json) | Yes, free |
+| 👀 | Cardmarket price file | Daily prices for Europe | Terms could not be read yet |
+| 👀 | [Keyrune](https://github.com/andrewgioia/keyrune) | Set symbols as a font | The symbols belong to Wizards, check first |
+
+## Storage, labels and boxes
+No app was found that works out the whole storage setup for you. That part we make ourselves.
+
+| | Name | What it is good for | License |
+|---|---|---|---|
+| ⭐ | [ManaVault](https://github.com/cfbender/manavault) | Sorting by your own rules, with a preview | MPL-2.0 |
+| ⭐ | [mtg-labels](https://github.com/gofrolist/mtg-labels) | Sheets of labels for sets, colors, card types, rarity and letters | MIT |
+| ⭐ | [deck-box by j0nas](https://github.com/j0nas/deck-box) | Adjustable 3D deck box for about 200 sleeved cards | MIT |
+| 🔁 | [Set label generator](https://github.com/davidfischer/mtg-printable-set-label-generator) | Labels per set | MIT |
+| 🔁 | [MTG-Tag-Gen](https://github.com/TheToddLuci0/MTG-Tag-Gen) | Labels for shop-bought dividers | MIT |
+| 🔁 | [DeckPuller](https://github.com/tahuffman1s/Deckpuller) | Tick off cards while you collect a deck from your boxes | MIT |
+| 👀 | [SortR](https://github.com/OutMyFocus/SortR) | Sorting a big pile in rounds, and a 3D-printed sorting machine | MIT |
+| 👀 | Adjustable boxes: [Expandable storage](https://www.printables.com/model/204052-parametric-expandable-card-storage-system), [Modular deck box](https://www.printables.com/model/1452865-mtg-modular-deck-box-system), [Deck box](https://makerworld.com/en/models/2369919-customizable-deck-box-scad), [Card box](https://makerworld.com/en/models/2216205-parametric-card-box), [Sliding top box](https://makerworld.com/en/models/2164143-parametric-sliding-top-box) | Ready designs to adjust | Check each license first |
+| 👀 | [cq-gridfinity](https://github.com/michaelgale/cq-gridfinity) | Code for making boxes in fixed sizes | MIT |
+| 💡 | ["No sorting" article](https://blog.cardcastle.co/if-amazon-ran-a-tcg-singles-business-part-2/) | Put a card where there is room and remember the spot | article |
+| 💡 | [TCG Foundry dividers](https://tools.tcgfoundry.com/divider) | Dividers from a ManaBox list | all rights reserved |
+| 💡 | [Filamora](https://designer.filamora.com/designer/card-drawer) | Print a small fit test before the big print | files may not be shared |
+
+## Playing by the rules and test matches
+| | Name | What it is good for | License |
+|---|---|---|---|
+| ⭐ | [Forge](https://github.com/Card-Forge/forge) | Careful test matches, also Commander. [Notes on its computer player](https://github.com/Card-Forge/forge/blob/master/docs/AI.md) | GPL-3.0 |
+| ⭐ | [phase](https://github.com/phase-rs/phase) | Playing in the browser, alone or with friends. Deck Lotus already works with it | Apache-2.0 |
+| 🔁 | [HexDek](https://github.com/hexdek-labs/HexDek) | Thousands of quick Commander games. Many [known mistakes](https://github.com/hexdek-labs/HexDek/blob/main/docs/TODO.md), so only as a first round | MIT |
+| 🔁 | [XMage](https://github.com/magefree/mage) | Full rules, computer player, online play | MIT |
+| 👀 | [SA-engine](https://github.com/smallchao/SA-engine) | Very fast, says it has 99.1% of Commander cards. No computer player | MIT |
+| 👀 | [convoke-engine](https://github.com/poitch/convoke-engine) | XMage's cards without Java. Brand new | Apache-2.0 |
+| 👀 | [Argentum](https://github.com/wingedsheep/argentum-engine) | Plays in the browser, still missing cards | MIT |
+| 👀 | [mage-bench](https://github.com/GregorStocks/mage-bench) | Lets Claude play whole games | to be checked |
+| 💡 | [NeoForge](https://github.com/AdrianLopez98/NeoForge) | A nicer look on top of Forge | GPL-3.0 |
+
+**Running and reading test matches**
+| | Name | What to learn from it | License |
+|---|---|---|---|
+| ⭐ | [commander-builder](https://github.com/LlamaAdam/commander-builder) | Claude suggests a swap, Forge tests it, only real improvements stay | MIT |
+| 🔁 | [MTG Commander Lab](https://github.com/ZopeDaPope/MTG-Commander-Test) | Uses your own cards, shows how sure a win rate is | MIT |
+| 🔁 | [Commander Bench](https://github.com/Doomslair/commander-bench) | Which cards the computer really used, games can be repeated | GPL-3.0 |
+| 💡 | [Magic Gauntlet](https://hamy.xyz/blog/2026-12_mtg-commander-magic-gauntlet) | 20,000 Forge games in about 41.5 hours | code not released |
+| 💡 | [Proliferate](https://github.com/ZBelohlavek/Proliferate) | Teaches the computer to play your deck more like you | none found |
+
+## Playing with friends
+| | Name | What it is good for | License |
+|---|---|---|---|
+| ⭐ | [The Gathering](https://github.com/cfbender/the-gathering) | Webcam table, digital board at the same table, life counter, scores | MPL-2.0 |
+| ⭐ | [phase](https://github.com/phase-rs/phase) | Digital cards with the rules built in | Apache-2.0 |
+| 🔁 | [Svey](https://github.com/Holytrashbag/svey) | One phone keeps score for the whole table | MIT |
+| 🔁 | [OneTwo](https://github.com/ndleyton/OneTwo) | Life counter, who goes first, dice, clock. Android | MIT |
+| 🔁 | [SpellBot](https://github.com/lexicalunit/spellbot) | Discord bot that gets people together for a game | MIT |
+| 🔁 | [Myth Forge](https://github.com/onemorethan0/mythforgemtg) | Checks if the decks in a group are a good match | MIT |
+| 💡 | [Convoke](https://convoke.games/en) | Webcam and digital at one table, phone as camera, Horde, guilds. Its terms forbid bots and copying how it works | closed |
+| 💡 | [SpellTable](https://spelltable.wizards.com/) | The webcam table from Wizards, 4 players | closed |
+| 💡 | [Playgroup](https://playgroup.gg/playgroup-live) | Play in the browser, scores and leagues per group | closed |
+| 💡 | [TableCommander](https://tablecommander.com) | Free table in the browser, guests can join | closed |
+| 💡 | [EDHPlay](https://discord.com/servers/edhplay-1399027952720678934) | Games in the browser with up to 6 players, works with Discord. Only its Discord page was seen | not checked |
+| 💡 | [Cockatrice](https://github.com/Cockatrice/Cockatrice) | Online table where players follow the rules themselves | GPL-2.0, check before using code |
+
+## Building and checking decks
+| | Name | What it is good for | License or terms |
+|---|---|---|---|
+| ⭐ | [Commander deck skills](https://github.com/philiptyler/mtg-commander-deck-claude-skills) | Review a deck, weakest cards, combos, upgrades, lands, effect of a swap. In use for planning | MIT |
+| ⭐ | [Commander Spellbook](https://spacecowmedia.github.io/commander-spellbook-backend/api.html) | Card combos and a guess of the bracket | Yes, with credit. About 80 requests a minute |
+| 🔁 | [Hundredfoldz](https://www.hundredfoldz.app) ([code](https://github.com/M-Sahin/hundredfoldz)) | Live counts while building, opening-hand test, bracket checker | MIT |
+| 🔁 | [Commander Forge](https://github.com/Egecan33/mtg-commander-deck-builder) | Scores each card for your commander and explains it | MIT |
+| 🔁 | [Archidekt](https://archidekt.com/forum/thread/40353) | Decks made by players, as opponents | Reading is open, link back |
+| 🔁 | [TopDeck.gg](https://topdeck.gg/api/docs) | Tournament decks | Free key, with a link |
+| 👀 | [EDHTop16](https://edhtop16.com/about) | Top tournament Commander decks | Terms not found |
+| 👀 | Moxfield | Decks made by players | Only with permission |
+| 💡 | [Foilwick](https://foilwick.com) | 3D practice table, save and share a practice game | closed |
+| 💡 | [Thoughtseize](https://github.com/resumex/thoughtseize) | Improve a deck in a fixed order | none found |
+| 💡 | [magic_decks](https://github.com/anchapin/magic_decks) | Numbered versions of a deck. [Asked for permission](https://github.com/anchapin/magic_decks/issues/1) | not clear |
+| ⛔ | [EDHREC](https://edhrec.com/terms) | Which cards people play | Terms forbid automatic requests. Link only |
+
+## Claude
+| | Name | What it is good for | License |
+|---|---|---|---|
+| ⭐ | [mtg-master](https://github.com/M-Sahin/mtg-master) | Deck building and rules. In use for planning | MIT |
+| ⭐ | [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | A nice, modern look. In use for planning | Apache-2.0 |
+| 🔁 | [mtg-skills](https://github.com/dan-blanchard/mtg-skills) | Decks, exact rules answers, how to play a deck. Needs about 700 MB | 0BSD |
+| 🔁 | [oil-ui](https://github.com/oil-oil/oil-ui) | Compare different looks side by side | MIT |
+| 🔁 | [mtg-mcp](https://github.com/nathanmartins/mtg-mcp) | Card data, rules and combos for Claude. Also reads EDHREC and Moxfield: leave that out | MIT |
+| 🔁 | [Urza](https://github.com/dreliq9/urza) | Suggestions from cards you own, and how well cards work together | MIT |
+| 💡 | [Savecraft](https://savecraft.gg/magic) | A game companion for 14 games, also Magic. Commander deck review, one cut at a time, and it remembers your decks between chats. Free to try, then $10 a month. It needs its own program for MTG Arena and uses EDHREC, so not for us as a whole. [Old code](https://github.com/joshsymonds/savecraft.gg), stopped in July 2026, and the [PC program](https://github.com/joshsymonds/savecraft-client) | website closed, that code Apache-2.0 |
+| 👀 | [mtg-brain](https://github.com/brunocmattos/mtg-brain) | Search cards and rules by meaning. In Portuguese | MIT |
+| 💡 | [mtg-rules-judge](https://github.com/simonboudreault/mtg-rules-judge) | Rules answers with the exact rule quoted | none found |
+| ⛔ | claude-mtg-skills by guuse | | Reads the memory of MTG Arena, which antivirus programs may flag |
+| ⛔ | claude-skills by mattshoe | | Fetches new code at every use and can turn off permission questions |
+
+## Files from other apps
+| | Name | What it is good for | License |
+|---|---|---|---|
+| ⭐ | [MtgCsvHelper](https://github.com/StepKie/MtgCsvHelper) | Converts card files between ManaBox, Moxfield, Archidekt, Deckbox, Dragon Shield and more | Apache-2.0 |
+| ⭐ | ManaBox: [cards](https://manabox.app/guides/collection/import-export/), [decks](https://manabox.app/guides/decks/import-export/) | Files in and out. No automatic link found | guides |
+| 🔁 | Deck Lotus | Already loads files from eight apps | MIT |
+
+## Running it
+| | Name | What it is good for |
+|---|---|---|
+| ⭐ | [Wizards' Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy) | The rules our app has to follow: free, "unofficial" note, no logos or mana symbols |
+| ⭐ | [Nginx Proxy Manager](https://nginxproxymanager.com) | A secure web address with a free certificate |
+| ⭐ | [Cloudflare](https://developers.cloudflare.com/dns/proxy-status/) | The domain, and hiding the home internet address. Webcam video doesn't go through it |
+| 🔁 | [Tailscale](https://tailscale.com) | Private network, if a web address turns out too risky |
+| ⭐ | [Tauri](https://tauri.app) | The desktop program around the web app |
+
+## Tried or checked
+| When | What | Result |
+|---|---|---|
+| 1 January 2027 | mtg-master | Read in full, its three scripts ran fine |
+| 1 January 2027 | Commander deck skills | Code read, nothing risky. Scripts ran on a small sample deck |
+| 1 January 2027 | frontend-design | Read, only written guidance |
+| 1 January 2027 | Deck Lotus | License and code files checked, we may use it. Not run yet |
+| 1 January 2027 | Thoughtseize and magic_decks | Searched for permission to copy, none found |
+
+## What we searched for
+All on 1 January 2027, on GitHub and the web:
+- Programs that play Magic by the rules, and computer-against-computer matches
+- Apps to run yourself for collections and decks
+- Recognizing cards with a phone or webcam
+- Storage, sorting, labels, dividers, 3D-printed boxes and sorting machines
+- Online Commander tables, life counters and scores for groups
+- Skills and connections for Claude, also for design
+- Sites with decks, combos, prices and card data, and their terms
+
+**Not searched well yet:** Reddit and forums (what players say about these apps), YouTube, other languages than English, design tools for the look, and laser-cut or wooden boxes.

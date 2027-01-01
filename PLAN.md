@@ -137,6 +137,8 @@ Watch out for:
 
 ## Found online
 
+**The short version, sorted by what it is for, is in [FINDS.md](FINDS.md).** Every new find goes there too, with its license and whether it was tried. If a part of the app disappoints, look there first.
+
 ### mtg-master (https://github.com/M-Sahin/mtg-master)
 A skill that teaches Claude to play, judge and build decks. It is not an app: no collection, no storage.
 MIT license: we may reuse the code if we keep the author's copyright and license text.
@@ -198,6 +200,14 @@ Sent by Gettic on 1 January for playing with friends. A free website for Command
 - Guilds: a regular group gets its own page with who wins most, top commanders, and small leagues or challenges.
 - Short camera guide for our own guide: 1080p, straight above the mat, light from the side, lock the focus.
 - Up to 8 players and 1080p video. For our own server, video is the heavy part, so start with 4.
+
+### Savecraft (https://savecraft.gg/magic)
+Sent by Gettic on 1 January. A paid companion for 14 games, also Magic. Website read only, not tried, nothing installed. Ideas:
+- A memory per deck: what the deck wants to do, cards you never want to cut, and what was tried before. Claude reads it first, so you don't explain your deck again every time.
+- Short answers with one cut at a time and the reason.
+- Check the rules, the banned list and prices fresh before advising, and say how old the data is.
+- "Can you cast it on turn three?": the odds of having the right lands in time. Deck Lotus already has something like this.
+- Its Commander advice leans on EDHREC, which we can't read automatically, and the program for the PC reads MTG Arena's log. We don't need either.
 
 ### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
 | Project | What it does | License | Good for |
