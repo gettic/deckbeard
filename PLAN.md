@@ -437,6 +437,8 @@ The camera can't tell foil from normal (CollectorVision's fork says so too), so 
 - Not sure a deck is still complete? Lay it out and scan it, and the app shows what is missing or extra.
 - So start with the decks, then scan only the loose cards, pile by pile. Cards from ready-made decks are never mixed into the sorting, unless a deck is taken apart.
 - Many deck boxes need a place too: each gets a label and a spot on a shelf, so the app can say where a deck is.
+- The app knows common deck boxes, so you pick yours from a list and it knows the size and what fits. First one: the Ultimate Guard Boulder 100+, which Gettic most likely uses (heard as "Balder", to be confirmed). Shops list it as 76 x 75 x 98.5 mm outside, for 100 double-sleeved or 120 single-sleeved cards (https://www.gamenerdz.com/ultimate-guard-boulder-frosted-deck-case-100). One shop gives a different inside depth, so measure a real one before making anything that has to fit around it.
+- Idea for the box maker: a 3D-printed rack or shelf tray that holds a row of these deck boxes, with a label for each deck.
 
 **Idea for starting over, in small piles:**
 1. Scan a pile with the camera in our app.
