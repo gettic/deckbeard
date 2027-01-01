@@ -114,6 +114,7 @@ Rough Claude usage (guesses, to be measured):
 **Idea for later (Gettic, 1 January): play against Claude.** You sit at a Commander table with your deck, and Claude plays the other three players, each with its own deck and its own way of playing.
 - Three ways to fill each seat: Claude, the free computer player, or a friend. They can be mixed, for example one Claude and two computer players, which costs less.
 - Cost, a rough guess: up to about 500,000 tokens for a whole match when Claude makes every choice. Claude only making the big choices, and the computer doing the simple ones, should cost a lot less.
+- **Warn about the tokens first (Gettic, 1 January).** Before the match starts, the app says about how many tokens it will use and that it counts on your own Claude plan or bill, and you have to click yes. During the match you see how many are used so far. You can set a limit, and when it is reached the free computer player takes over, so the match isn't lost. The same warning comes before every other thing in the app that uses a lot of tokens, such as the test reports.
 - Each Claude player may only see what that player would see, so never your hand or the other hands.
 - The rules program decides what is allowed, so Claude cannot make up a move. Claude can take a while to think, so a fast mode is needed.
 - mage-bench (see the list of programs further down) already lets Claude play whole Commander games, so look there first. Needs the test matches (0.0.10) and a table to play at (0.0.11).
