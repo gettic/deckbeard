@@ -1,0 +1,145 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fork } from "node:child_process";
+import { openStore, newestBackup, putBack, startFresh } from "../app/store.js";
+import { makeLogins } from "../app/logins.js";
+
+function folders(t) {
+  const root = mkdtempSync(join(process.env.TEST_ROOT || tmpdir(), "deckbeard-"));
+  const [data, config] = [join(root, "data"), join(root, "config")];
+  mkdirSync(data); mkdirSync(config);
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  return [data, config];
+}
+const card = (db, person, printing, n = 1) => db.run("INSERT INTO owned (person, printing, finish, condition, lang, quantity, name, setcode, number) VALUES (?, ?, 'nonfoil', 'NM', 'en', ?, 'Sol Ring', 'cmm', '410')", person, printing, n);
+const PASS = "a long password";
+
+test("a missing collection is never replaced by an empty one", async (t) => {
+  const [data, config] = folders(t);
+  const s = openStore(data, config); await s.close();
+  rmSync(join(data, "deckbeard.db"));
+  assert.throws(() => openStore(data, config), { kind: "missing" });
+  assert.deepEqual(readdirSync(data), []);
+  rmSync(data, { recursive: true });
+  assert.throws(() => openStore(data, config), { kind: "missing" });
+  mkdirSync(data); startFresh(config);
+  await openStore(data, config).close();
+});
+
+test("only one Deckbeard can use a collection", async (t) => {
+  const [data, config] = folders(t);
+  const s = openStore(data, config);
+  assert.throws(() => openStore(data, config), { kind: "busy" });
+  await s.close();
+});
+
+test("saved together, or not at all", async (t) => {
+  const [data, config] = folders(t);
+  const s = openStore(data, config);
+  await s.run("INSERT INTO people (name, password) VALUES ('a', 'x')");
+  const fail = s.together(async (db) => { await card(db, 1, "one"); await db.run("INSERT INTO nothing VALUES (1)"); });
+  const other = card(s, 1, "two"); // asked for in the middle, has to wait its turn
+  await assert.rejects(fail); await other;
+  assert.deepEqual((await s.all("SELECT printing FROM owned")).map((r) => r.printing), ["two"]);
+  await s.close();
+});
+
+test("a damaged file is noticed, left alone, and a backup can be put back", async (t) => {
+  const [data, config] = folders(t);
+  let s = openStore(data, config);
+  await s.run("INSERT INTO people (name, password) VALUES ('a', 'x')");
+  for (let i = 0; i < 500; i++) await card(s, 1, `card-${i}`);
+  for (let d = 1; d <= 16; d++) await s.backup(`2027-01-${String(d).padStart(2, "0")}`);
+  assert.equal(readdirSync(join(data, "backups")).length, 14);
+  assert.equal(readdirSync(join(config, "backups")).length, 7);
+  await s.close();
+  const file = join(data, "deckbeard.db");
+  const bytes = readFileSync(file); bytes.fill(7, 4096, 30000); writeFileSync(file, bytes);
+  assert.throws(() => openStore(data, config), { kind: "damaged" });
+  assert.deepEqual(readFileSync(file), bytes);
+  writeFileSync(join(data, "backups", "deckbeard-2027-01-16.db"), "broken");
+  writeFileSync(join(config, "backups", "deckbeard-2027-01-16.db"), "broken");
+  assert.equal(newestBackup(data, config).day, "2027-01-15");
+  assert.equal(putBack(data, config), "2027-01-15");
+  s = openStore(data, config);
+  assert.equal((await s.get("SELECT count(*) n FROM owned")).n, 500);
+  await s.close();
+  assert.ok(readdirSync(data).some((f) => f.startsWith("damaged-")), "the damaged file is kept");
+});
+
+test("stopped in the middle of saving, many times: nothing that was saved is lost", { timeout: 300000 }, async (t) => {
+  const [data, config] = folders(t);
+  let s = openStore(data, config);
+  await s.run("INSERT INTO people (name, password) VALUES ('a', 'x')"); await s.close();
+  let promised = 0;
+  for (let round = 0; round < Number(process.env.ROUNDS || 15); round++) {
+    const child = fork(new URL("./saver.mjs", import.meta.url), [data, config]);
+    child.on("message", (n) => { promised = n; });
+    await new Promise((r) => child.once("message", r));
+    await new Promise((r) => setTimeout(r, 20 + Math.random() * 150));
+    const gone = new Promise((r) => child.once("exit", r));
+    child.kill("SIGKILL"); await gone;
+    s = openStore(data, config);
+    const { n, pairs } = await s.get("SELECT count(*) n, sum(printing LIKE 'a-%') - sum(printing LIKE 'b-%') pairs FROM owned");
+    assert.equal(pairs, 0, "half of a save was kept");
+    assert.ok(n / 2 >= promised, `said ${promised} were saved, found ${n / 2}`);
+    await s.close();
+  }
+  console.log(`      ${promised} saves, none lost`);
+});
+
+test("the first login needs the code from the log", async (t) => {
+  const [data, config] = folders(t);
+  const s = openStore(data, config);
+  let text = ""; let clock = 1e12;
+  const logins = makeLogins(s, { log: (x) => { text += x; }, now: () => clock });
+  await logins.start();
+  const code = text.match(/[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}/)[0];
+  await assert.rejects(logins.first({ code: "", name: "Stranger", password: PASS }), { status: 403 });
+  assert.equal(await logins.hasOwner(), false);
+  await assert.rejects(logins.first({ code, name: "Merlin", password: "short" }), { status: 400 });
+  const two = await Promise.allSettled([logins.first({ code: code.toLowerCase().replaceAll("-", " "), name: "Merlin", password: PASS }), logins.first({ code, name: "Other", password: PASS })]);
+  assert.equal(two.filter((r) => r.status === "fulfilled").length, 1, "only one owner");
+  await assert.rejects(logins.first({ code, name: "Late", password: PASS }), { status: 409 });
+  const { token } = two.find((r) => r.status === "fulfilled").value;
+  assert.equal((await logins.who(token)).owner, true);
+  text = ""; await logins.start(); assert.equal(text, "", "no more codes when there is an owner");
+  const files = [join(data, "deckbeard.db"), join(config, "devices.db")].map((f) => existsSync(f) && readFileSync(f).toString("latin1")).join("");
+  await s.close();
+  assert.ok(!files.includes(PASS) && !files.includes(token), "no password or login in plain text");
+});
+
+test("wrong passwords are slowed down, and a stranger can't keep you out", async (t) => {
+  const [data, config] = folders(t);
+  const s = openStore(data, config);
+  let clock = 1e12, text = "";
+  const logins = makeLogins(s, { log: (x) => { text += x; }, now: () => clock });
+  await logins.start();
+  const { person } = await logins.first({ code: text.match(/\S{4}-\S{4}-\S{4}/)[0], name: "Merlin", password: PASS });
+  const mark = await logins.markFor(person.id);
+  const tries = await Promise.allSettled(Array.from({ length: 12 }, () => logins.login({ name: "merlin", password: "wrong wrong" })));
+  assert.equal(tries.filter((r) => r.reason.status === 401).length, 5, "the rest had to wait");
+  await assert.rejects(logins.login({ name: "Merlin", password: PASS }), { status: 429 });
+  await logins.login({ name: "Merlin", password: PASS }, mark); // the device used before
+  clock += 61000;
+  await logins.login({ name: "Merlin", password: PASS });
+  await assert.rejects(logins.login({ name: "Nobody", password: PASS }), { status: 401 });
+
+  const friend = await logins.addFriend({ name: "Morgan", password: PASS });
+  const theirs = await logins.login({ name: "Morgan", password: PASS });
+  await assert.rejects(logins.newPassword(friend, { id: person.id, password: PASS + "2" }), { status: 403 });
+  await logins.newPassword(person, { id: friend.id, password: PASS + "2" });
+  assert.equal(await logins.who(theirs.token), null, "logged out after a new password");
+
+  const { code } = await logins.forgot();
+  await assert.rejects(logins.useForgotten({ code: "nope", password: PASS }), { status: 403 });
+  await logins.useForgotten({ code, password: "another password" });
+  await assert.rejects(logins.useForgotten({ code, password: PASS }), { status: 403 });
+  await logins.login({ name: "Merlin", password: "another password" });
+  clock += 91 * 86400000;
+  assert.equal(await logins.who(theirs.token), null);
+  await s.close();
+});

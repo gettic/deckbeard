@@ -1,0 +1,146 @@
+// The only part that talks to the database. Everything else waits for an answer (await),
+// so another kind of database can be added later without changing the rest.
+//
+// /data    the collection: people, cards, and a backup from each day
+// /config  things we can make again: the card list, pictures, logged-in devices, extra backups
+import { DatabaseSync } from "node:sqlite";
+import { randomUUID } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const STEPS = [
+  `CREATE TABLE about (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+   CREATE TABLE people (
+     id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, password TEXT NOT NULL,
+     owner INTEGER NOT NULL DEFAULT 0, made TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+   CREATE TABLE owned (
+     id INTEGER PRIMARY KEY, person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+     printing TEXT NOT NULL, finish TEXT NOT NULL, condition TEXT NOT NULL, lang TEXT NOT NULL,
+     quantity INTEGER NOT NULL CHECK (quantity > 0),
+     -- Saved here too, so a card still shows if the card list is gone or has dropped it.
+     name TEXT NOT NULL, setcode TEXT NOT NULL, number TEXT NOT NULL,
+     added TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+     UNIQUE (person, printing, finish, condition, lang));`,
+];
+
+export class Trouble extends Error {
+  constructor(kind, message) { super(message); this.kind = kind; }
+}
+
+const literal = (path) => `'${path.replaceAll("'", "''")}'`;
+
+/** Opens a file, and says if it is whole. Changes nothing. */
+function whole(path) {
+  let db;
+  try {
+    db = new DatabaseSync(path, { readOnly: true });
+    return db.prepare("PRAGMA integrity_check").get().integrity_check === "ok"
+      && db.prepare("PRAGMA foreign_key_check").all().length === 0
+      && !!db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'owned'").get();
+  } catch { return false; } finally { db?.close(); }
+}
+
+export function openStore(data, config) {
+  const file = join(data, "deckbeard.db");
+  const seen = join(config, "collection.json"); // remembers that there is a collection, and its number
+  mkdirSync(config, { recursive: true });
+  if (!existsSync(data)) throw new Trouble("missing", "The collection folder isn't there.");
+
+  const before = existsSync(seen) ? JSON.parse(readFileSync(seen, "utf8")) : null;
+  const isNew = !existsSync(file);
+  if (isNew && before) throw new Trouble("missing", "The collection folder is empty, but there was a collection before.");
+  // A leftover journal means we were stopped while saving. SQLite repairs that itself when it opens the file to write.
+  const db = new DatabaseSync(file);
+  try {
+    db.exec("PRAGMA busy_timeout = 2000; PRAGMA locking_mode = EXCLUSIVE; PRAGMA journal_mode = DELETE; PRAGMA synchronous = EXTRA; PRAGMA foreign_keys = ON;");
+    db.exec("BEGIN EXCLUSIVE; COMMIT;"); // takes the file for ourselves, and keeps it
+    if (!isNew && db.prepare("PRAGMA integrity_check").get().integrity_check !== "ok") throw new Error("not whole");
+  } catch (error) {
+    db.close();
+    if (/locked|busy/.test(error.message)) throw new Trouble("busy", "Another Deckbeard is already using this collection.");
+    throw new Trouble("damaged", "The collection file is damaged.");
+  }
+
+  const at = db.prepare("PRAGMA user_version").get().user_version;
+  if (at > STEPS.length) { db.close(); throw new Trouble("newer", "This collection was used by a newer Deckbeard."); }
+  for (let i = at; i < STEPS.length; i++) db.exec(`BEGIN; ${STEPS[i]} PRAGMA user_version = ${i + 1}; COMMIT;`);
+  db.prepare("INSERT OR IGNORE INTO about VALUES ('id', ?)").run(randomUUID());
+  const id = db.prepare("SELECT value FROM about WHERE key = 'id'").get().value;
+  if (before?.id !== id) writeFileSync(seen, JSON.stringify({ id }));
+
+  // Logged-in devices. Kept on the fast drive, so a visit doesn't wake the big disk.
+  db.exec(`ATTACH ${literal(join(config, "devices.db"))} AS devices;
+    CREATE TABLE IF NOT EXISTS devices.logins (token TEXT PRIMARY KEY, person INTEGER NOT NULL, used INTEGER NOT NULL);`);
+
+  // One thing at a time. Inside all(...) nobody else gets in between.
+  let last = Promise.resolve();
+  const turn = (work) => { const mine = last.then(work); last = mine.catch(() => {}); return mine; };
+  const ask = {
+    all: async (sql, ...values) => db.prepare(sql).all(...values),
+    get: async (sql, ...values) => db.prepare(sql).get(...values),
+    run: async (sql, ...values) => db.prepare(sql).run(...values),
+  };
+
+  return {
+    id,
+    all: (...a) => turn(() => ask.all(...a)),
+    get: (...a) => turn(() => ask.get(...a)),
+    run: (...a) => turn(() => ask.run(...a)),
+    /** Everything in here is saved, or nothing. */
+    together: (work) => turn(async () => {
+      db.exec("BEGIN IMMEDIATE");
+      try { const answer = await work(ask); db.exec("COMMIT"); return answer; }
+      catch (error) { if (db.isTransaction) db.exec("ROLLBACK"); throw error; }
+    }),
+    /** Puts a new card list in use. Without a file, it only opens the one we have. */
+    useCards: (fresh) => turn(() => {
+      const path = join(config, "cards.db");
+      if (db.prepare("PRAGMA database_list").all().some((d) => d.name === "cards")) db.exec("DETACH cards");
+      if (fresh) renameSync(fresh, path);
+      if (!existsSync(path)) return false;
+      db.exec(`ATTACH ${literal(path)} AS cards`);
+      return true;
+    }),
+    /** A checked copy of the collection. It only gets its real name when it is whole. */
+    backup: (day = new Date().toISOString().slice(0, 10)) => turn(() => {
+      const made = [];
+      for (const [folder, keep] of [[join(data, "backups"), 14], [join(config, "backups"), 7]]) {
+        mkdirSync(folder, { recursive: true });
+        const path = join(folder, `deckbeard-${day}.db`);
+        rmSync(`${path}.part`, { force: true });
+        if (made.length) copyFileSync(made[0], `${path}.part`);
+        else db.exec(`VACUUM main INTO ${literal(`${path}.part`)}`);
+        if (!whole(`${path}.part`)) { rmSync(`${path}.part`, { force: true }); throw new Error("The backup was not whole, so it was thrown away."); }
+        renameSync(`${path}.part`, path);
+        made.push(path);
+        backups(folder).slice(keep).forEach((old) => rmSync(join(folder, old)));
+      }
+      return made;
+    }),
+    close: () => turn(() => db.close()),
+  };
+}
+
+const backups = (folder) => existsSync(folder)
+  ? readdirSync(folder).filter((f) => /^deckbeard-\d{4}-\d\d-\d\d\.db$/.test(f)).sort().reverse() : [];
+
+/** The newest backup that is whole, from either folder. */
+export function newestBackup(data, config) {
+  return [data, config].flatMap((root) => backups(join(root, "backups")).map((f) => ({ day: f.slice(10, 20), path: join(root, "backups", f) })))
+    .sort((a, b) => b.day.localeCompare(a.day)).find((b) => whole(b.path));
+}
+
+/** Puts a backup back. The file that was there is kept next to it. */
+export function putBack(data, config) {
+  const good = newestBackup(data, config);
+  if (!good) throw new Error("There is no good backup.");
+  const file = join(data, "deckbeard.db");
+  copyFileSync(good.path, `${file}.new`);
+  const now = Date.now();
+  for (const end of ["", "-journal"]) if (existsSync(file + end)) renameSync(file + end, join(data, `damaged-${now}.db${end}`));
+  renameSync(`${file}.new`, file);
+  return good.day;
+}
+
+/** Only after someone says so themselves: forget the old collection and start an empty one. */
+export const startFresh = (config) => rmSync(join(config, "collection.json"), { force: true });
