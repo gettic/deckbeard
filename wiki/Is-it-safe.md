@@ -24,4 +24,4 @@ We want to be open about it. Every version is tested automatically before it com
 
 ## Should I open it to the internet?
 
-Only with an address that starts with **https**, or with Tailscale. See [Install on Unraid](Install-on-Unraid#open-it-from-outside-your-home). Everyone needs a login, and your server slows down people who guess passwords. But this is still an early version, so staying at home is always the safest.
+Not with an open port to everyone. Use one of the safe ways on [Open it from outside](Open-it-from-outside). Everyone needs a login, and your server slows down people who guess passwords. But this is still an early version, so staying at home is always the safest.

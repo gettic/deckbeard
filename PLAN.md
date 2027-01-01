@@ -739,6 +739,13 @@ The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which fe
 
 The PC program doesn't have to talk to the server yet.
 
+**A safe way in from outside (Gettic, 1 January), in 0.0.3:** a VPN as a choice in the Unraid setup, so nobody has to open a port. Unraid's own **Use Tailscale** switch works with our container from 0.0.3. It needs two things that must stay: the container starts as root (the app itself must not run as root), and the start command has no spaces or quotes inside a part. `unraid/test.sh` checks this on GitHub with Unraid's own code and a small test network. WireGuard in Unraid is the second choice. The guide is the wiki page "Open it from outside".
+
+- **Before cards go in (0.1.0): a login, and an encrypted way in.** Without them, anyone who reaches the page could see or change the collection.
+- Tailscale keeps its key in `/config/.tailscale_state`. Leave that folder out of every backup and every copy outside the house.
+- Not tested: a real Tailscale account, a phone, Tailscale's https ("Serve"), and WireGuard.
+- The container has the nano text editor (Gettic's wish), for changing files in the terminal.
+
 **Unraid's Apps tab (Gettic, 1 January: wait until 0.1.0):** the files are ready (`ca_profile.xml` and `unraid/deckbeard.xml`). When 0.1.0 can show cards: update the text about Deckbeard, tell Gettic it's time, and Gettic sends it in at https://ca.unraid.net/submit/new. It needs two-step login on GitHub, and the name can't change afterwards.
 
 **Your own place for the collection (Gettic, 1 January):** the Unraid version has two folders from the first version. `/data` holds the cards, decks and everything people add, and can be put on any drive. `/config` holds Deckbeard's own settings and stays in appdata. In 0.0.1 both are empty.

@@ -13,7 +13,14 @@
 | Scryfall | A website that knows every Magic card. Deckbeard gets the card names, pictures and prices from there |
 | Printing, or version | The same card can be printed in many sets. Each one is its own version, with its own price |
 | Set code | The short name of a set, such as CMM for Commander Masters |
-| Console | A black window on Unraid where you type something for one app |
+| Console | A terminal on Unraid for one app |
 | Backup | A copy, in case something goes wrong |
 | https | A safe connection. Others can't read along, also not your password |
-| Proxy | A printed stand-in for a real card, for playing at home |
+| Terminal | A black window where you write commands instead of clicking |
+| nano | A simple text editor for the terminal |
+| VPN | A private, encrypted way between your devices over the internet |
+| Tailscale | A VPN that is easy to set up, and that Unraid has a switch for |
+| WireGuard | The VPN that is built into Unraid |
+| Router | The box at home that connects you to the internet |
+| Reverse proxy | A small program that takes visitors from a web address to the right app |
+| Proxy (card) | A printed stand-in for a real card, for playing at home |
