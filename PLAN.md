@@ -693,6 +693,9 @@ The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which fe
 
 The PC program doesn't have to talk to the server yet.
 
+**One installer, nothing else (Gettic, 1 January):** people who use the PC program never have to install anything besides it. It needs Microsoft's WebView2, which is already in Windows 11 and most Windows 10 PCs. If it is missing, our installer gets it by itself.
+- Idea, not decided: let the program also work on its own, without a server, for people who don't have one. The collection would then be on that PC only.
+
 **Version 0.0.2 is the first real one.** First try Deck Lotus in a separate test copy, to see if it is good enough to build on. Then it is done when:
 - it opens in the browser on PC and phone, and in the PC program, in black and red
 - you can type a name, pick the right version, set quantity, foil, condition and language, and see it in your collection
