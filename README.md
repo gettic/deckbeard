@@ -1,12 +1,10 @@
-<div align="center">
+<h1 align="center">Made with AI</h1>
 
-# Made with AI
+<p align="center">
+  <img src="art/tag-made-with.svg" alt="made with AI (Claude)"> <img src="art/tag-made-by.svg" alt="made by a player, not a programmer"> <img src="art/tag-artwork.svg" alt="artwork: free AI image tools">
+</p>
 
-<img src="art/tag-made-with.svg" alt="made with AI (Claude)"> <img src="art/tag-made-by.svg" alt="made by a player, not a programmer"> <img src="art/tag-artwork.svg" alt="artwork: free AI image tools">
-
-Everything here, the code, the plans and the artwork, is made with AI. I come up with the ideas and make the choices. I'm no programmer, just an old-school nerd who loves playing Magic, so I wanted to make this.
-
-</div>
+<p align="center">Everything here, the code, the plans and the artwork, is made with AI. I come up with the ideas and make the choices. I'm no programmer, just an old-school nerd who loves playing Magic, so I wanted to make this.</p>
 
 <h1 align="center">Deckbeard</h1>
 
