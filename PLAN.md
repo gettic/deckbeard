@@ -155,7 +155,18 @@ Watch out for:
 - Hidden cards stay hidden: the server must never send someone's hand to the other players.
 - Suggested order: the life counter with game history first (small, and useful right away), then webcam or digital play.
 
-### 4. Claude connects to the app
+### 4. Claude, or another AI, connects to the app
+**Other AIs too, and free ones (Gettic, 1 January).** Gettic only uses Claude, but others may want another one. Looked up on 1 January 2027, nothing tried. Sources are in FINDS.md under "Other AIs, and free ones".
+- **Deckbeard works fully without any AI.** Sorting, deck checks, prices, scanning and test matches never need one.
+- **Way 1, from outside (0.21.0 and 0.22.0):** the AI app you already have connects to Deckbeard over MCP, the open standard that Claude uses too. So we make one connection, without anything in it that only Claude understands. Best first choice, because it uses the plan people already have and needs no key. Claude can do it on every plan, also the free one. For ChatGPT, its help page names only the Business and Enterprise/Edu plans. For Gemini, Grok and Mistral we found no clear official answer, so check again when we build it.
+  - Claude connects from the internet, not from your PC. So the server needs a public https address on the normal port 443. A home address or Tailscale alone is not enough. Programs at home, such as Open WebUI, can connect inside the home network.
+- **Way 2, inside Deckbeard (0.23.0):** one setting where you choose the AI. Most of them, also Ollama at home, understand the same "OpenAI-style" way of asking, so that is one piece of code. Claude gets its own piece, because Anthropic says its OpenAI-style way is for testing, not for the long run.
+  - Each person uses their own key. Keys are kept locked on the server, are never shown again, and are left out of files people download. Friends can't use the owner's key unless the owner allows it, with a limit.
+- **Free, at home:** Ollama on the server or a PC. Nothing leaves the house. It needs a graphics card with about 8 GB for a small model and 12 GB or more for a better one. Without one it works, but slowly. Ollama has no login, so it must never be opened to the internet. Its normal memory for a talk (4,096 tokens on smaller cards) is too short for this, so our guide has to say how to raise it.
+- **Free, online:** little that we can count on. Google's terms only allow paid use when an app is offered to people in Europe. OpenRouter gives 50 questions a day on its free models. Groq's free limits could not be confirmed. Mistral has no free use for apps. So online is "bring your own key", and we don't promise free.
+- **Magic rules:** AIs make mistakes here, and nobody seems to have measured the small ones that run at home. So the app counts and checks decks itself, looks up the exact rule and shows it next to the answer, and Forge decides what is allowed in matches. Before we recommend an AI, we give each one the same set of Magic questions and show the result.
+- Every question shows "free" or about what it costs, and names where the question is sent.
+
 - Gettic wants Claude to be able to connect to the app (1 January).
 - The app gets its own connection for Claude (an "MCP server"), so Claude can look up what I own, where it is, and my decks.
 - Example: "Build me a deck from cards I own, and tell me which boxes to take them from."
@@ -679,7 +690,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
   - An automatic backup every day, keeping several older ones, in a folder the owner picks. Best on another disk or machine.
   - An extra backup before every update of the app.
   - Putting a backup back is tested too, not only making one.
-  - **A copy outside the house (Gettic, 1 January), in 0.2.0:** everything in Deckbeard is also saved somewhere else, such as Google Drive, so the collection is safe if the server breaks. Other places to choose from too, since not everyone uses Google. Locked with a password before it leaves the server, because it can hold friends' collections. The app warns if the last copy is too old. "Done" means: put the copy back on a new, empty server, and everything is there.
+  - **A copy outside the house (Gettic, 1 January), in 0.3.0:** everything in Deckbeard is also saved somewhere else, such as Google Drive, so the collection is safe if the server breaks. Other places to choose from too, since not everyone uses Google. Locked with a password before it leaves the server, because it can hold friends' collections. The app warns if the last copy is too old. "Done" means: put the copy back on a new, empty server, and everything is there.
     - **Google Drive and MEGA first (Gettic, 1 January)**, and the others are added later, one at a time.
     - **As many places as possible (Gettic, 1 January), so people have choices.** rclone (https://rclone.org, MIT, version 1.76.1 from December 2026) already connects to over 100 storage places, so we use that instead of building each one ourselves. It can also lock the files with a password (its "crypt" part).
     - Easy buttons with step-by-step help for the common ones: Google Drive, OneDrive, Dropbox, iCloud Drive, Proton Drive, MEGA, pCloud, Box, Jottacloud, Koofr, Nextcloud, Backblaze B2, Amazon S3, Cloudflare R2, Hetzner Storage Box, and your own second server or NAS (SFTP, SMB or WebDAV). Everything else rclone knows sits under "More places".
@@ -706,6 +717,11 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 
 **As many ideas as possible before 1.0.0 (Gettic, 1 January):** all ideas for later were gone through, and only those that have to wait for something stayed, each with its reason. What the order depends on:
 - Simple logins are in 0.1.0, so testers can join. Sharing comes in the friends version. Before anyone is let in from outside, the way in must be encrypted, and there must be a limit on wrong passwords.
+- **Webcam scanning is 0.2.0, right after the first cards (Gettic, 1 January: "one of the first things we get").** The PC webcam first. The phone camera comes along if that stays small, otherwise right after. Because many cards come in early, a simple daily backup on the server is already in 0.1.0, and the copies outside the house are 0.3.0.
+  - Before building it: compare Oracle and CollectorVision with real photos (see "Recognizing cards" in FINDS.md).
+  - **The camera and plain http:** a browser only gives the camera to a page with https, or a page on the same PC. Someone who opens `http://192.168.1.10:21993` gets no camera. Three ways out: a web address with https (Nginx Proxy Manager), Tailscale with its https switched on, or the PC program.
+  - The PC program is the easy way, but only if it brings the scanning page itself and just sends the result to the server. If it only shows the server's http page, it gets no camera either. To be tried out first.
+  - Without https, the page explains this in plain words and shows the ways out, instead of a camera button that does nothing.
 - Labels and box check-ups need the scanning. Scanning a whole deck needs the decks.
 - From the start, because it is hard to add afterwards: never only a color to tell something, and texts kept apart from the code, so more languages are possible.
 - The server can't put its own container back to an older version by itself on Unraid. So: a backup before every update, and a clear way back.
