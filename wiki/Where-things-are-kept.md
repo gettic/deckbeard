@@ -31,4 +31,4 @@ You lose none of your cards. Everyone has to log in again, and Deckbeard downloa
 
 ## The program itself
 
-Deckbeard itself is in Unraid's own Docker space, not in these folders. It takes up about 200 MB.
+Deckbeard itself is in Unraid's own Docker space, not in these folders. It takes up about 250 MB.

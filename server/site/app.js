@@ -160,7 +160,7 @@ async function addPage(mine) {
   const nameField = field("Card name", name); nameField.className = "names"; nameField.append(list);
   main.replaceChildren(el("div", { class: "add" }, el("section", {}, el("h1", {}, "Add cards"), el("div", { class: "find" }, nameField, field("Set or number on the card", find)), info, wrong, versions, just), hold));
   const ready = state.cards.state === "ready";
-  info.textContent = ready ? "Type the name of a card. Then pick the version you have." : state.cards.state === "failed" ? "The list of all Magic cards couldn't be downloaded. Deckbeard tries again in ten minutes." : "Deckbeard is downloading the list of all Magic cards. That takes a few minutes the first time.";
+  info.textContent = ready ? "Type the name of a card. Then pick the version you have." : state.cards.state === "failed" ? "The list of all Magic cards couldn't be downloaded. Deckbeard tries again in ten minutes." : "Deckbeard is downloading the list of all Magic cards. That takes a minute or two the first time.";
   name.disabled = find.disabled = !ready;
   if (!ready) { setTimeout(async () => { if (mine !== page) return; try { state.cards = (await ask("state")).cards; } catch {} if (mine === page) addPage(mine); }, 5000); return; }
 

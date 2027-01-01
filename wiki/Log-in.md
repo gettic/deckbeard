@@ -9,7 +9,7 @@ The first person who logs in becomes the owner. To make sure that's you, and not
 3. Look for a code like `ABCD-EFGH-JKLM`. Is there more than one? Take the lowest one, because a new code is made every time Deckbeard starts.
 4. Type the code, your name and a password of at least 10 characters. A short sentence works well.
 
-The first time, Deckbeard also gets the list of all Magic cards. That takes a few minutes. You can't add cards until it's ready.
+The first time, Deckbeard also gets the list of all Magic cards. That takes a minute or two. You can't add cards until it's ready.
 
 ## Let your friends in
 
