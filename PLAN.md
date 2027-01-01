@@ -669,6 +669,8 @@ Because every card gets its place from day one, nothing has to be sorted twice.
   - An automatic backup every day, keeping several older ones, in a folder the owner picks. Best on another disk or machine.
   - An extra backup before every update of the app.
   - Putting a backup back is tested too, not only making one.
+  - **A copy outside the house (Gettic, 1 January), in 0.0.3:** everything in Deckbeard is also saved somewhere else, such as Google Drive, so the collection is safe if the server breaks. Other places to choose from too, since not everyone uses Google. Locked with a password before it leaves the server, because it can hold friends' collections. The app warns if the last copy is too old. "Done" means: put the copy back on a new, empty server, and everything is there.
+    - To look into when we build it: rclone (https://rclone.org), a free program that copies files to many online storage places, and how little each owner has to set up at Google.
   - Each person can download their own collection as a file at any time.
 - Ideas: see what a friend owns (only if they allow it), lend cards, trade lists.
 
