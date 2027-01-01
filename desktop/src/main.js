@@ -34,5 +34,9 @@ async function update() {
 
 el("update").addEventListener("click", update);
 el("again").addEventListener("click", check);
+el("tell").addEventListener("click", () => invoke("tell_us").catch((error) => {
+  console.error(error);
+  say("Couldn't open the browser. You find us on github.com/gettic/deckbeard");
+}));
 invoke("app_version").then((v) => { el("version").textContent = `Version ${v}`; });
 check();

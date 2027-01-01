@@ -118,6 +118,12 @@ console.log("It says:", last);
 assert.ok(last.startsWith("You have the newest version") || (feed && last.startsWith("Couldn't look for a new version")), last);
 await page.screenshot({ path: "pictures/after-update.png" });
 console.log("Updated by itself to:", now);
+await page.click("#tell");
+const opened = () => execFileSync("powershell", ["-NoProfile", "-Command",
+  "(Get-CimInstance Win32_Process | Where-Object { $_.Name -ne 'powershell.exe' }).CommandLine"]).toString();
+for (let i = 0; i < 20 && !opened().includes("2-problem.yml"); i++) await sleep(1000);
+assert.ok(opened().includes(`&version=${newVersion}`), "The form did not open in the browser");
+console.log("Tell us opens the form, with the version filled in");
 onlyOne(newVersion);
 console.log("Installed once,", everyone ? "for everyone" : "only for this user");
 

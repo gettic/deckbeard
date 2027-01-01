@@ -14,6 +14,8 @@ for (const [name, width, height] of [["server-pc", 1280, 800], ["server-phone", 
   assert.match(body, /This program isn't signed/);
   assert.ok(body.includes(`Version ${process.argv[2]}`), body);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Too wide");
+  const tell = await page.getByRole("link", { name: "Tell us" }).getAttribute("href");
+  assert.ok(tell.endsWith(`&version=${process.argv[2]}`), tell);
   await page.screenshot({ path: `pictures/${name}.png`, fullPage: true });
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("a.button")]);
   assert.equal(download.suggestedFilename(), `Deckbeard-${process.argv[2]}-setup.exe`);
