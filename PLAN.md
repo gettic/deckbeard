@@ -713,7 +713,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - The policy doesn't say if "MTG" in an app name is allowed. Decide on the name before the first version comes out.
 
 ## Order: small versions (Gettic, 1 January)
-**Version numbers (Gettic, 1 January):** the roadmap leads up to 1.0.0. 0.0.1 is the two empty shells, each step after that is 0.1.0, 0.2.0 and so on. After 0.9.0 comes 0.10.0, as far as needed, and 1.0.0 comes only when everything planned is in. Small fixes change the last number, such as 0.1.1. Each version is small enough to be tried properly by Gettic and the testers, and says what they can test.
+**Version numbers (Gettic, 1 January):** the roadmap leads up to 1.0.0. 0.0.1 is the two empty shells, each step after that is 0.1.0, 0.2.0 and so on. After 0.9.0 comes 0.10.0, as far as needed, and 1.0.0 comes only when everything planned is in. Small fixes change the last number, such as 0.1.1. Each version is small enough to be tried properly by Gettic and the testers, and says what they can test. **The standard is high for every version (Gettic, 2 January), because others will install it:** no page goes online that we know is weaker than the rest.
 
 **As many ideas as possible before 1.0.0 (Gettic, 1 January):** all ideas for later were gone through, and only those that have to wait for something stayed, each with its reason. What the order depends on:
 - Simple logins are in 0.1.0, so testers can join. Sharing comes in the friends version. Before anyone is let in from outside, the way in must be encrypted, and there must be a limit on wrong passwords.
