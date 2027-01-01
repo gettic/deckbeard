@@ -99,6 +99,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | ⭐ | [phase](https://github.com/phase-rs/phase) | Playing in the browser, alone or with friends. Deck Lotus already works with it | Apache-2.0 |
 | 🔁 | [HexDek](https://github.com/hexdek-labs/HexDek) | Thousands of quick Commander games. Many [known mistakes](https://github.com/hexdek-labs/HexDek/blob/main/docs/TODO.md), so only as a first round | MIT |
 | 🔁 | [XMage](https://github.com/magefree/mage) | Full rules, computer player, online play | MIT |
+| 👀 | [Playmat](https://github.com/arcanite24/playmat) | Play on XMage in the browser, against the computer or friends, from your own server. In Unraid's Apps tab. Found on 1 January, not tried | MIT |
 | 👀 | [SA-engine](https://github.com/smallchao/SA-engine) | Very fast, says it has 99.1% of Commander cards. No computer player | MIT |
 | 👀 | [convoke-engine](https://github.com/poitch/convoke-engine) | XMage's cards without Java. Brand new | Apache-2.0 |
 | 🔁 | [Argentum](https://github.com/wingedsheep/argentum-engine) | Second opinion next to Forge. Needs a small program from us for Commander test matches. [How it was made](https://wingedsheep.com/blog/building-argentum-a-magic-the-gathering-rules-engine/) | MIT |
