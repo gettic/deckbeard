@@ -685,19 +685,19 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 ## Order: small versions (Gettic, 1 January)
 The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which feature goes in which version is a suggestion from Claude, and can change.
 
-Version 0.0.1 is done when:
-- it runs in Docker, and opens in the browser on PC and phone, in black and red
+**Version 0.0.1 is two empty shells** (Gettic, 1 January: "just so we have it and we can start adding stuff from the start"). It is done when:
+- the PC program can be downloaded from our GitHub page, with the warning text, and opens a black window that says more is coming
+- the PC program can update itself, proved with a real update from one release to the next
+- the Unraid version starts as a Docker container and shows a simple page in the browser, and can be updated from Unraid
+- both are built on GitHub, and the automatic tests pass
+
+The PC program doesn't have to talk to the server yet.
+
+**Version 0.0.2 is the first real one.** First try Deck Lotus in a separate test copy, to see if it is good enough to build on. Then it is done when:
+- it opens in the browser on PC and phone, and in the PC program, in black and red
 - you can type a name, pick the right version, set quantity, foil, condition and language, and see it in your collection
 - each card shows its picture, its Cardmarket price in kroner with the euro price next to it, and a link to Cardmarket
-- there is a desktop program to download, with the warning text, and it can update itself
-- the automatic tests pass
-
-**Build order in 0.0.1 (Gettic, 1 January: the PC program and the Unraid part first, and self-update in the first release of the PC program):**
-1. Try Deck Lotus in a separate test copy, to see if it is good enough to build on. This comes first because both parts below need something to show.
-2. The Unraid version: a Docker container that Unraid can install and update, with the collection kept in its own folder so an update never touches it.
-3. The PC program: the same app in its own window, built on GitHub.
-4. Self-update in the PC program. Prove it with an update from one release to the next before sharing it.
-5. Looking up cards, adding them, and the collection.
+- the collection is kept in its own folder, so an update never touches it
 
 **How the self-update works:**
 - The program looks for a new version on our GitHub page when it starts, says what is new, and only updates after a click. It never installs anything in secret.

@@ -8,35 +8,38 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 
 | Version | What you get |
 |---|---|
-| [0.0.1](#version-001) | The first small version |
-| [0.0.2](#version-002) | Your cards in and out, safely |
-| [0.0.3](#version-003) | Scanning |
-| [0.0.4](#version-004) | Where every card goes |
-| [0.0.5](#version-005) | Decks |
-| [0.0.6](#version-006) | Printing and supplies |
-| [0.0.7](#version-007) | Your friends join |
-| [0.0.8](#version-008) | Claude helps |
-| [0.0.9](#version-009) | Practice and test matches |
-| [0.0.10](#version-0010) | Play together |
+| [0.0.1](#version-001) | Two empty shells: the PC program and the Unraid version |
+| [0.0.2](#version-002) | Your first cards |
+| [0.0.3](#version-003) | Your cards in and out, safely |
+| [0.0.4](#version-004) | Scanning |
+| [0.0.5](#version-005) | Where every card goes |
+| [0.0.6](#version-006) | Decks |
+| [0.0.7](#version-007) | Printing and supplies |
+| [0.0.8](#version-008) | Your friends join |
+| [0.0.9](#version-009) | Claude helps |
+| [0.0.10](#version-0010) | Practice and test matches |
+| [0.0.11](#version-0011) | Play together |
 | [Later](#ideas-for-later) | Ideas without a version yet |
 
 ## Version 0.0.1
-**The first small version.** First the Unraid version and the PC program. Then look up a card, add it, and see it in your collection.
+**Two empty shells.** They don't do anything yet. The PC program opens a black window that says more is coming, and the Unraid version shows a simple page. From here on, every new version adds something to both.
 
-Made in this order:
-
-- 📝 Install it on your own Unraid server
 - 📝 A real desktop program to download, for people who prefer that
 - 📝 The desktop program updates itself: it tells you about a new version, and you click to get it
+- 📝 Install it on your own Unraid server
+- 📝 Automatic tests before every update
+
+## Version 0.0.2
+**Your first cards.** Look up a card, add it, and see it in your collection.
+
 - 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
 - 📝 A modern dark look in black and red
 - 📝 Type a name, see suggestions as you type, and tap the right version
 - 📝 Set quantity, foil, condition and language
 - 📝 See pictures, and Cardmarket prices with a link to buy the card
 - 📝 Prices in Danish kroner to start with, or pick another currency such as euros or dollars
-- 📝 Automatic tests before every update
 
-## Version 0.0.2
+## Version 0.0.3
 **Your cards in and out, safely.** So nothing you add can get lost.
 
 - 📝 Automatic backups, and an easy way to put one back
@@ -47,12 +50,12 @@ Made in this order:
 - 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
 - 📝 A setup guide for beginners
 
-## Version 0.0.3
+## Version 0.0.4
 **Scanning.** Add cards with the camera instead of typing.
 
 - 📝 Scan cards with your phone camera, or with a webcam on your PC
 
-## Version 0.0.4
+## Version 0.0.5
 **Where every card goes.** The storage part.
 
 - 📝 Every card has a place: a box, a binder or a deck box
@@ -63,7 +66,7 @@ Made in this order:
 - 📝 Search for a card and see where it is
 - 📝 When a box is full, get told how to split it without sorting everything again
 
-## Version 0.0.5
+## Version 0.0.6
 **Decks.** Build and check decks with the cards you own.
 
 - 📝 Made for Commander and Jumpstart first
@@ -76,7 +79,7 @@ Made in this order:
 - 📝 Jumpstart: keep each themed pack together, pick two for a game, and get a list to split them again afterwards
 - 📝 Jumpstart checklist: see which themes and versions of a set you have, and which are missing
 
-## Version 0.0.6
+## Version 0.0.7
 **Printing and supplies.** Proxies, boxes, sleeves and deck boxes.
 
 - 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
@@ -84,7 +87,7 @@ Made in this order:
 - 📝 Keep count of your spare deck boxes and sleeves, by color
 - 📝 Ask "what if I buy 5 more decks?" and see which sleeves and boxes you need to buy
 
-## Version 0.0.7
+## Version 0.0.8
 **Your friends join.** Everyone gets their own login and collection.
 
 - 📝 Several people on one server, each with their own login and collection
@@ -92,12 +95,12 @@ Made in this order:
 - 📝 Other themes to choose from, for each person
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
 
-## Version 0.0.8
+## Version 0.0.9
 **Claude helps.** Connect Claude to your collection.
 
 - 📝 Let Claude look at your collection and help you build decks
 
-## Version 0.0.9
+## Version 0.0.10
 **Practice and test matches.** Find out how good a deck really is.
 
 - 📝 A practice table to play your deck alone, with undo
@@ -105,7 +108,7 @@ Made in this order:
 - 📝 Choose the opponents: your friends' decks, ready-made Commander decks, or other decks you search for
 - 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
 
-## Version 0.0.10
+## Version 0.0.11
 **Play together.** With friends, near or far away.
 
 - 📝 Play against your friends
