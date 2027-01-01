@@ -1,6 +1,6 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Version 0.0.1 is out, and 0.0.2 is next. Everything can still change.
+What Deckbeard should be able to do, one small version at a time. Version 0.0.1 is out, and 0.1.0 is next. Everything can still change.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new/choose).
 

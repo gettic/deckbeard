@@ -6,7 +6,7 @@ You don't have to be good with computers to use this guide. If something is hard
 
 ## Where are we now?
 
-**Version 0.0.1 is the very first one, and it's only an empty shell.** You can install it and it can update itself, but it can't do anything with your cards yet. That starts in version 0.0.2. See [What works now](What-works-now).
+**Version 0.0.1 is the very first one, and it's only an empty shell.** You can install it and it can update itself, but it can't do anything with your cards yet. That starts in version 0.1.0. See [What works now](What-works-now).
 
 ## What do you want to do?
 
