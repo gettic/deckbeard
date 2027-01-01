@@ -30,18 +30,19 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 | [0.15.0](#version-0150) | Print proxies |
 | [0.16.0](#version-0160) | Sleeves and deck boxes |
 | [0.17.0](#version-0170) | Make your own boxes |
-| [0.18.0](#version-0180) | Share with your friends |
-| [0.19.0](#version-0190) | Borrow and trade |
-| [0.20.0](#version-0200) | Around the table |
-| [0.21.0](#version-0210) | Connect your own AI |
-| [0.22.0](#version-0220) | Your AI can help with changes |
-| [0.23.0](#version-0230) | An AI inside Deckbeard |
-| [0.24.0](#version-0240) | Practice alone |
-| [0.25.0](#version-0250) | Test matches |
-| [0.26.0](#version-0260) | Play against the computer |
-| [0.27.0](#version-0270) | Play with a webcam |
-| [0.28.0](#version-0280) | Play with digital cards |
-| [0.29.0](#version-0290) | More ways to play |
+| [0.18.0](#version-0180) | Your own database |
+| [0.19.0](#version-0190) | Share with your friends |
+| [0.20.0](#version-0200) | Borrow and trade |
+| [0.21.0](#version-0210) | Around the table |
+| [0.22.0](#version-0220) | Connect your own AI |
+| [0.23.0](#version-0230) | Your AI can help with changes |
+| [0.24.0](#version-0240) | An AI inside Deckbeard |
+| [0.25.0](#version-0250) | Practice alone |
+| [0.26.0](#version-0260) | Test matches |
+| [0.27.0](#version-0270) | Play against the computer |
+| [0.28.0](#version-0280) | Play with a webcam |
+| [0.29.0](#version-0290) | Play with digital cards |
+| [0.30.0](#version-0300) | More ways to play |
 | [1.0.0](#version-100) | Everything above is in, and tested |
 | [Later](#ideas-for-later) | Ideas that have to wait, and why |
 
@@ -84,6 +85,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 - 📝 A backup before every update, and easy buttons to choose which one to put back
 - 📝 A copy of your collection outside your house, so it is safe even if your server breaks. Google Drive and MEGA first
+- 📝 Sign in with Google in the PC program, without making your own key. Deckbeard can only see the files it made itself
 - 📝 Download your own collection whenever you want
 - 📝 Undo your last changes
 - 📝 A second login step, such as a code from your phone
@@ -98,6 +100,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 - 📝 Add a whole ready-made Commander deck by picking its name, without scanning
 - 📝 Mark a deck as still in its packaging, with its own place on the shelf
 - 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
+- 📝 An extra copy you can read: a Google Sheet with one line per card, kept up to date by the server, also when your PC is off. You can load your cards back from it
 
 🧪 **You can test:** Load your own file from ManaBox or Moxfield, and add a ready-made deck by its name. Is anything missing?
 
@@ -118,7 +121,9 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 - 📝 Load your deck lists
 - 📝 Mark a deck as built, still an idea, or taken apart
-- 📝 See which decks a card is in, and how many copies are still free
+- 📝 While you build, every card shows how many you own, how many are in your other built decks (with their names), and how many are free. A tester asked for this
+- 📝 It counts all versions of a card together, and one click shows exactly which ones you have
+- 📝 A clear mark when a deck needs more copies than you have free. Only built decks use up cards, ideas don't
 - 📝 See which cards you own, which are missing and which are in another deck. Also if you own that exact version, or another one
 - 📝 Mark a stand-in card (proxy) in a deck, and see where the real one is
 - 📝 See what the missing cards cost on Cardmarket, and get a list to buy them there
@@ -239,6 +244,16 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 🧪 **You can test:** Print the small test piece. Do your cards fit?
 
 ## Version 0.18.0
+**Your own database.** For people who already run one. Everyone else can skip this.
+
+- 📝 Keep your cards in a database you already have: MySQL, MariaDB or PostgreSQL. The built-in one stays the normal choice, with nothing to set up
+- 📝 A button that tests the connection first
+- 📝 Move all your cards over safely, and back again. The old copy is kept until you say it can go
+- 📝 Backups work the same, no matter which one you use
+
+🧪 **You can test:** Move your cards to your own database, and back again. Is everything still there?
+
+## Version 0.19.0
 **Share with your friends.** You choose what they can see.
 
 - 📝 Choose what your friends can see: nothing, your decks, or your collection too
@@ -251,7 +266,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Look at a friend's page. Can you see only what they wanted to show?
 
-## Version 0.19.0
+## Version 0.20.0
 **Borrow and trade.** Know who has your cards.
 
 - 📝 Ask a friend for a card you want to borrow
@@ -260,7 +275,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Lend a card to a friend, and get it back.
 
-## Version 0.20.0
+## Version 0.21.0
 **Around the table.** For game night.
 
 - 📝 One phone on the table keeps life, commander damage and turns, and saves the game
@@ -273,7 +288,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Use it for one real game night.
 
-## Version 0.21.0
+## Version 0.22.0
 **Connect your own AI.** Claude, or another AI app, can look at your collection. This is a choice, and everything else works without it.
 
 - 📝 Let your AI look at your collection and help you build decks. Made with Claude first, and open for every AI app that can use the same kind of connection (MCP)
@@ -283,7 +298,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Ask your AI where a card is, and for ideas for a deck.
 
-## Version 0.22.0
+## Version 0.23.0
 **Your AI can help with changes.** Always with your yes first.
 
 - 📝 The AI shows a preview before big changes, and you can undo them
@@ -294,7 +309,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Let your AI change a deck, and undo it.
 
-## Version 0.23.0
+## Version 0.24.0
 **An AI inside Deckbeard.** Choose which one, also free ones at home. Everything still works without it.
 
 - 📝 Ask an AI inside Deckbeard, without another app. You choose which one: Claude, ChatGPT, Gemini or others, with your own key
@@ -305,7 +320,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Ask the same question to two AIs. Which answer was best, and was anything wrong?
 
-## Version 0.24.0
+## Version 0.25.0
 **Practice alone.** Try your deck without other players.
 
 - 📝 A practice table to play your deck alone, with undo
@@ -313,7 +328,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Play a few turns alone, and take one back.
 
-## Version 0.25.0
+## Version 0.26.0
 **Test matches.** Find out how good a deck really is.
 
 - 📝 Let your deck play hundreds of test matches against other decks
@@ -323,7 +338,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Let a deck play 200 matches. Does the report fit with what you know about the deck?
 
-## Version 0.26.0
+## Version 0.27.0
 **Play against the computer.** For practice, and for learning Magic.
 
 - 📝 Play your own deck against the computer
@@ -333,7 +348,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Play one game. Did the computer do anything that isn't allowed?
 
-## Version 0.27.0
+## Version 0.28.0
 **Play with a webcam.** With your real cards and your friends, far apart.
 
 - 📝 Play far apart with your real cards over webcam, and click a card to see what it is (no phone needed)
@@ -342,7 +357,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Play one game with a friend. Can you see and click the cards?
 
-## Version 0.28.0
+## Version 0.29.0
 **Play with digital cards.** In the browser, with your friends.
 
 - 📝 Play far apart with digital cards in the browser
@@ -350,7 +365,7 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 
 🧪 **You can test:** Play one game with a friend. Did anything stop or get stuck?
 
-## Version 0.29.0
+## Version 0.30.0
 **More ways to play.** Together against zombies, or against an AI.
 
 - 📝 Team up with your friends against a zombie deck that plays itself (Horde)
