@@ -431,6 +431,73 @@ Read any skill fully before installing it, as was done with mtg-master.
   - everything that reads EDHREC automatically
 - Before building: try it in a test copy, since so far we only read about it. Decide then how we take over their later updates.
 
+### Commander brackets (rules of 14 December 2026)
+From [Wizards' announcement](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026), read in full:
+
+| Bracket | Name now | Game Changer cards | Two-card combos, several extra turns | Turns before someone loses |
+|---|---|---|---|---|
+| 1 | Exhibition | none | no | about 9 |
+| 2 | Battlecruiser | none | no | about 8 |
+| 3 | Clash | up to 3, no permanent fast mana | no | about 7 |
+| 4 | High-Power | up to 6, at most 3 of them fast mana | yes | about 5 |
+| 5 | Unlimited | no limit | yes | no limit |
+
+- Destroying or locking everyone's lands is only for bracket 5.
+- Ten cards joined the Game Changers list and four left it. Scryfall already has the new list, but doesn't say which cards are fast mana.
+- Wizards looks again on 8 March, 21 June, 4 October and 13 December 2027.
+- For the app: keep the rules in a small file with a date, so they can change without a new version of the app. Show "checked with the rules of 14 December 2026" with each result.
+- Our deck skills had the old rules. They are updated.
+
+### Last deep dive (1 January 2027, read about only, nothing tried)
+**All of this is ideas. Gettic hasn't chosen any of it yet.** The programs and shops are in FINDS.md.
+
+**The best ones**
+- **"Is this card free, or is it in a deck?"** as a main feature: "Sol Ring: 6 owned, 4 in decks, 2 free in box C2".
+- **Mark a deck as built, still an idea, or taken apart.** Only built decks use up cards.
+- **Stand-in cards (proxies):** one real Sol Ring, stand-ins in the other decks, and the app knows where the real one is. The app prints plain text slips only. Wizards [shut down the card maker Card Conjurer](https://techraptor.net/tabletop/news/wizards-cds-card-conjurer-causing-closure) over logos, card text and art.
+- **Cardmarket's daily price file,** also for sealed boxes and sleeves. Start with Scryfall's euro prices, which come from Cardmarket. Not clear yet: their terms ask for a written agreement to show prices on other sites. That is probably only about their API, and a short email would settle it.
+
+**What players ask for**
+
+| What they want | Where | For our app |
+|---|---|---|
+| See which deck each copy is in, and which are free | [Moxfield, 644 votes, in progress](https://moxfield.nolt.io/776) | See above |
+| Mark a deck as really built | [Moxfield, 35 votes](https://moxfield.nolt.io/1111), [Archidekt](https://archidekt.com/forum/thread/5220688/1) | Built, idea, taken apart |
+| Lock cards so they are never suggested | [Moxfield](https://moxfield.nolt.io/1027) | "Don't touch" on a card, binder or deck |
+| Sort by how many decks use a card, and real boxes with names | [Archidekt](https://archidekt.com/forum/thread/19791) | A binder for much-used cards that fills itself |
+| Original or stand-in | [Deck Lotus 34](https://github.com/madeofpendletonwool/deck-lotus/issues/34) | See above |
+| Cardmarket prices in euros | [OpenMTG 18](https://github.com/DredBaron/OpenMTG/issues/18) | Already in the plan |
+| Only cards you have more than one of | [Bindarr 164](https://github.com/thenotoriousJeremy/bindarr/issues/164) | A "spares" view for trading |
+| Keep empty spaces in a binder | [Bindarr 74](https://github.com/thenotoriousJeremy/bindarr/issues/74) | For collecting a full set |
+| Sign in with an account from your own server | [Bindarr 43](https://github.com/thenotoriousJeremy/bindarr/issues/43) | An option for people with their own copy |
+
+**Collection and storage**
+- Box check-up: scan one box now and then, and see what is missing or in the wrong place.
+- A token card with two sides counts as one card, and is found by either side.
+- Put a ready-made deck back to how it was bought, with a list of what to swap.
+- If a new deck needs a card from another deck: move it, use a stand-in, or buy one.
+- Tap a sticker (NFC) on a deck box with the phone to open that deck. A printed code does the same.
+- Scanning: a card has to leave the picture before it can count again, with a clear sound and a running total.
+
+**Buying**
+- A list of missing cards for a Cardmarket Wants list. The text format still has to be tested.
+- "Bought, on its way", so nothing is bought twice. When it arrives, one tap adds it and says where it goes.
+- Leave out cards that are free, and cards marked "never buy".
+
+**Decks and playing**
+- "Which decks can I nearly build?": ready-made and friends' decks, sorted by how few cards are missing.
+- One buying list across all decks: which card helps the most decks for the budget.
+- When a set comes out, show only the cards that fit your decks. [24 Commander decks are planned for 2027](https://draftsim.com/mtg-2027-commander-precons/).
+- A message when the banned list or the brackets change, with the decks it touches.
+- Planechase and other extra ways to play on the shared screen.
+
+**Running it**
+- Updates that undo themselves: make a backup, update, and go back if something breaks.
+- Follow the [rules of Unraid's app store](https://ca.unraid.net/submit/help) from the start.
+- Give Claude a small number of tools, because every tool takes up some of its reading space.
+
+**Not checked:** Cardmarket's price file was not opened. Reddit, YouTube and Discord gave almost nothing. Some project pages were not read, which FINDS.md says per project.
+
 ### Scanning with the camera (looked up 1 January 2027, from project descriptions, nothing tried)
 Two ways to recognise a card:
 - **By its picture:** works without readable text. Reprints with the same art can look the same.

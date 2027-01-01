@@ -20,6 +20,11 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 See your collection without internet, and undo a whole scan
 - 💡 A want list, with a message when a card gets cheaper
 - 💡 See what your collection is worth over time
+- 💡 See at once how many copies of a card are free and which decks use the others
+- 💡 Mark a stand-in card (proxy) in a deck, and see where the real one is
+- 💡 See only your spares, for trading
+- 💡 A buying list for the cards you miss, and "bought, on its way" so you don't buy twice
+- 💡 Prices for sealed boxes and sleeves
 
 ## 2. Storage
 - 📝 Every card has a place: a box, a binder or a deck box
@@ -38,6 +43,9 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 "No sorting" mode: put cards where there is room, and the app remembers the exact spot
 - 💡 Print a small test piece first to check that your cards fit
 - 💡 Scan the code on a box to see what should be inside
+- 💡 Box check-up: scan a box and see what is missing or in the wrong place
+- 💡 Keep empty spaces in a binder for cards you still need
+- 💡 A "don't touch" mark for cards that should never be suggested
 
 ## 3. Decks
 - 📝 Made for Commander and Jumpstart first
@@ -69,6 +77,11 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Save a practice game, watch it again and share it with a link
 - 💡 Suggestions for cards you already own, with the box they are in
 - 💡 "This new card fits in one of your decks"
+- 💡 Mark a deck as built, still an idea, or taken apart
+- 💡 "Which decks can I nearly build?"
+- 💡 Put a ready-made deck back to how you bought it
+- 💡 New set out? See only the cards that fit your decks
+- 💡 A message when the banned list or the brackets change, with the decks it touches
 
 ## 4. Playing with others
 - 📝 Several people on one server, each with their own login and collection
@@ -90,6 +103,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Ask a rules question during a game
 - 💡 Choose what your friends can see: nothing, your decks, or your collection too
 - 💡 Get a suggestion for a deck you haven't played for a while
+- 💡 Planechase and other extra ways to play on a shared screen
 
 ## 5. Running it
 - 📝 Install it on your own Unraid server
@@ -103,6 +117,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 A safe way for friends to get in from outside
 - 📝 A setup guide for beginners
 - 📝 Automatic tests before every update
+- 💡 Updates that go back by themselves if something breaks
 - 📝 Let Claude look at your collection and help you build decks
 - 💡 Claude shows a preview before big changes, and you can undo them
 - 💡 Claude knows which copies are free and which are already in a deck

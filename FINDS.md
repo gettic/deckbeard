@@ -18,7 +18,7 @@ Almost everything here was only read about, not tried. Where something was tried
 3. Nothing good left? Check "What we searched for" at the bottom, and search wider than that.
 4. Write down here what was tried and how it went, so nobody does it twice.
 
-**Parts:** [Apps to build on](#apps-to-build-on) · [Recognizing cards](#recognizing-cards) · [Card data and prices](#card-data-and-prices) · [Storage, labels and boxes](#storage-labels-and-boxes) · [Playing by the rules and test matches](#playing-by-the-rules-and-test-matches) · [Playing with friends](#playing-with-friends) · [Building and checking decks](#building-and-checking-decks) · [Claude](#claude) · [Files from other apps](#files-from-other-apps) · [Running it](#running-it) · [Tried or checked](#tried-or-checked) · [What we searched for](#what-we-searched-for)
+**Parts:** [Apps to build on](#apps-to-build-on) · [Recognizing cards](#recognizing-cards) · [Card data and prices](#card-data-and-prices) · [Storage, labels and boxes](#storage-labels-and-boxes) · [Playing by the rules and test matches](#playing-by-the-rules-and-test-matches) · [Playing with friends](#playing-with-friends) · [Building and checking decks](#building-and-checking-decks) · [Claude](#claude) · [Shops and buying](#shops-and-buying) · [Files from other apps](#files-from-other-apps) · [Running it](#running-it) · [Tried or checked](#tried-or-checked) · [What we searched for](#what-we-searched-for)
 
 ## Apps to build on
 | | Name | What it is good for | License |
@@ -63,8 +63,14 @@ If scanning is slow or gets too many cards wrong, this is the part to read.
 | 🔁 | [MTGJSON](https://mtgjson.com) | Card data as files, and [ready-made decks](https://mtgjson.com/api/v5/DeckList.json) | Yes, free |
 | ⭐ | [Jumpstart packs in MTGJSON](https://mtgjson.com/api/v5/DeckList.json) | 570 themed packs, 2020 to 2026. Loaded and counted: the first set is complete, 46 themes in 121 versions of 20 cards | Yes, free |
 | 🔁 | [Wizards' Jumpstart lists](https://magic.wizards.com/en/news/feature/jumpstart-decklists-2020-06-18) | The official lists of the first set, to check against | To read and link |
-| 👀 | Cardmarket price file | Daily prices for Europe | Terms could not be read yet |
+| 🔁 | [Cardmarket price file](https://insight.cardmarket.com/en/Articles/scryfall-x-cardmarket) | Daily prices for Europe, [also for boosters, sleeves and other supplies](https://news.cardmarket.com/en/FoW/adding-non-singles-and-accessories-to-the-price-guide) | They say anyone may use the file in their app. Their [terms](https://help.cardmarket.com/en/general-terms-and-conditions) ask for a written agreement to show prices on other sites, probably only for their API. Ask them first. The file itself was not opened yet |
+| 👀 | [TCGCSV](https://tcgcsv.com/docs) | US prices from TCGplayer, also for sealed boxes | At most once a day, and TCGplayer's own rules apply. Bindarr users report being blocked |
 | 👀 | [Keyrune](https://github.com/andrewgioia/keyrune) | Set symbols as a font | The symbols belong to Wizards, check first |
+
+**Hardware**
+- 👀 [3D-printed card feeder](https://hackaday.com/2025/03/26/3d-printed-scanner-automates-deck-management-for-trading-card-gamers): pulls cards past your phone one by one, with a motor and a ring light. Readers guessed about $110 in parts, and one says the design files cost money. No license found.
+
+**Known problem:** Deck Lotus users saw [the same card counted again and again in poor light](https://github.com/madeofpendletonwool/deck-lotus/issues/75). Ours should wait until the card has left the picture.
 
 ## Storage, labels and boxes
 No app was found that works out the whole storage setup for you. That part we make ourselves.
@@ -72,6 +78,8 @@ No app was found that works out the whole storage setup for you. That part we ma
 | | Name | What it is good for | License |
 |---|---|---|---|
 | ⭐ | [ManaVault](https://github.com/cfbender/manavault) | Sorting by your own rules, with a preview | MPL-2.0 |
+| ⭐ | [Manafolio](https://github.com/batman-2099/manafolio) | Made from Bindarr. Reserves real copies for decks, box check-up ("Take Stock"), two-sided tokens, labels with codes | MIT |
+| 🔁 | [boxes.py](https://github.com/florianfesti/boxes) | Files for laser-cut boxes, for people without a 3D printer | GPL-3.0 |
 | ⭐ | [mtg-labels](https://github.com/gofrolist/mtg-labels) | Sheets of labels for sets, colors, card types, rarity and letters | MIT |
 | ⭐ | [deck-box by j0nas](https://github.com/j0nas/deck-box) | Adjustable 3D deck box for about 200 sleeved cards | MIT |
 | 🔁 | [Set label generator](https://github.com/davidfischer/mtg-printable-set-label-generator) | Labels per set | MIT |
@@ -97,6 +105,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 👀 | [mage-bench](https://github.com/GregorStocks/mage-bench) | Lets Claude play whole games | to be checked |
 | 💡 | [Magic Untold](https://magic-untold.com/) | Free story games against the computer, in the browser. Lessons for beginners, a map of matches, rewards. Its computer player is partly made from Forge | GPL-3.0 for the code, sent by the maker on request. Not the pictures, sound or stories |
 | 💡 | [NeoForge](https://github.com/AdrianLopez98/NeoForge) | A nicer look on top of Forge | GPL-3.0 |
+| 👀 | [Manabrew](https://github.com/witchesofthehill/manabrew) | Forge in the browser, with a server to run yourself. Calls itself pre-release | AGPL-3.0, Forge part GPL-3.0 (from its own text, GitHub shows no clear license) |
 
 **Running and reading test matches**
 | | Name | What to learn from it | License |
@@ -106,6 +115,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 🔁 | [Commander Bench](https://github.com/Doomslair/commander-bench) | Which cards the computer really used, games can be repeated | GPL-3.0 |
 | 💡 | [Magic Gauntlet](https://hamy.xyz/blog/2026-12_mtg-commander-magic-gauntlet) | 20,000 Forge games in about 41.5 hours | code not released |
 | 💡 | [Proliferate](https://github.com/ZBelohlavek/Proliferate) | Teaches the computer to play your deck more like you | none found |
+| 🔁 | [Proliferate](https://github.com/cmiles7888/Proliferate) by cmiles7888 (another program with the same name) | Windows program around Forge: hundreds of test games, up to 6 players, stops hopeless games early | GPL-3.0 |
 
 ## Playing with friends
 | | Name | What it is good for | License |
@@ -118,6 +128,10 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 🔁 | [SpellBot](https://github.com/lexicalunit/spellbot) | Discord bot that gets people together for a game | MIT |
 | 🔁 | [Myth Forge](https://github.com/onemorethan0/mythforgemtg) | Checks if the decks in a group are a good match | MIT |
 | 💡 | [Convoke](https://convoke.games/en) | Webcam and digital at one table, phone as camera, Horde, guilds. Its terms forbid bots and copying how it works | closed |
+| 👀 | [hexproof](https://github.com/ClayStan404/hexproof) | Online table without rules, with draft and tournaments. Page not read yet | GPL-3.0 |
+| 👀 | [Draftmancer](https://github.com/Senryoku/Draftmancer) | Drafting with friends online, for later. Page not read yet | MIT |
+| 👀 | [Planechase](https://github.com/Ionaru/planechase) | Planechase cards on a shared screen. Page not read yet | MIT |
+| 👀 | [Eternities Map](https://github.com/usulrasolas/PCEternitiesMap) | The map way of playing Planechase. Page not read yet | GPL-3.0 |
 | 💡 | [SpellTable](https://spelltable.wizards.com/) | The webcam table from Wizards, 4 players | closed |
 | 💡 | [Playgroup](https://playgroup.gg/playgroup-live) | Play in the browser, scores and leagues per group | closed |
 | 💡 | [TableCommander](https://tablecommander.com) | Free table in the browser, guests can join | closed |
@@ -138,6 +152,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 💡 | [Foilwick](https://foilwick.com) | 3D practice table, save and share a practice game | closed |
 | 💡 | [Thoughtseize](https://github.com/resumex/thoughtseize) | Improve a deck in a fixed order | none found |
 | 💡 | [magic_decks](https://github.com/anchapin/magic_decks) | Numbered versions of a deck. [Asked for permission](https://github.com/anchapin/magic_decks/issues/1) | not clear |
+| 💡 | [Playgroup research](https://playgroup.gg/research) | Results of over 890,000 real Commander games, such as how strong each ready-made deck is | No rules for reuse found. Link only |
 | ⛔ | [EDHREC](https://edhrec.com/terms) | Which cards people play | Terms forbid automatic requests. Link only |
 
 ## Claude
@@ -146,6 +161,12 @@ No app was found that works out the whole storage setup for you. That part we ma
 | ⭐ | [mtg-master](https://github.com/M-Sahin/mtg-master) | Deck building and rules. In use for planning | MIT |
 | ⭐ | [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | A nice, modern look. In use for planning | Apache-2.0 |
 | ⭐ | [mtg-skills](https://github.com/dan-blanchard/mtg-skills) by dan-blanchard, also shown as [deck-wizard](https://www.skillsdirectory.com/skills/dan-blanchard-deck-wizard) | Exact rules answers, a guide for playing a deck, printing proxies, and a debate about every swap. We use our own trimmed copy for planning. The original needs about 700 MB, ours 32 MB | 0BSD |
+| 🔁 | [Biblioplex](https://github.com/dgspai/biblioplex) | Collection and decks with 79 tools for Claude. So many take up a lot of Claude's reading space: ours should have far fewer. Also a buying list across all decks | MIT |
+| 👀 | [mtg-jumpstarts](https://github.com/teoucsb82/mtg-jumpstarts) | Gives Claude the Jumpstart deck lists, with prices. Fills a gap. Only its description was read | GPL-3.0 |
+| 👀 | [mind-the-99](https://github.com/Baalinor0/mind-the-99) | Commander skills and a connection, brand new. Only its description was read | MIT |
+| 👀 | [Leviathan skill](https://github.com/zoziapps/leviathan-agent-skill) | Builds decks from cards you own. Only its description was read | MIT |
+| 👀 | [mtg-panel-skill](https://github.com/GrooGruxKing27/mtg-panel-skill) | Several "experts" discuss your deck. Only its description was read | MIT |
+| 👀 | [spellcache](https://github.com/spellcache/spellcache) | A collection on your own server. Only its description was read | MIT |
 | 🔁 | [I Want My MTG connection](https://github.com/matthewdtowles/iwantmymtg-mcp) | Claude manages a collection and decks, and sees what shops pay for cards. Example for our own connection | MIT |
 | 💡 | [Tomebound](https://tomebound.app/blog/best-mtg-collection-app-for-ai) | Claude knows where each card is and if a deck uses it. Preview and undo for changes | closed |
 | 💡 | [CascadeMTG](https://cascademtg.com) | Collection app for phone and PC that Claude can connect to. Only read about | not checked |
@@ -165,6 +186,19 @@ No app was found that works out the whole storage setup for you. That part we ma
 | ⭐ | [claude-mtg-skills](https://github.com/guuse/claude-mtg-skills) by guuse, also shown as "Commander deck builder" on [MCP Market](https://mcpmarket.com/tools/skills/commander-deck-builder-mtg) | Builds, upgrades, rates and explains Commander decks. We use our own trimmed copy for planning. Don't install the original: one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC and Moxfield automatically | MIT |
 | ⛔ | claude-skills by mattshoe | | Fetches new code at every use and can turn off permission questions |
 
+## Shops and buying
+Nothing here is tried. Our app should never buy by itself.
+
+| | Name | What it is good for | License or limits |
+|---|---|---|---|
+| ⭐ | [Cardmarket Shopping Wizard](https://help.cardmarket.com/en/ShoppingWizard) | Our app makes a list of missing cards, you put it in a Wants list, and Cardmarket looks for a good price across sellers | The exact text format still has to be tested. Their API is [closed to new users](https://help.cardmarket.com/en/cardmarket-api) |
+| 🔁 | [CardTrader](https://www.cardtrader.com/en/docs/api/full/how-to-buy) | In Europe. An app can search and fill a cart | Needs a key, not clear who can get one |
+| 👀 | [Mana Pool](https://docs.manapool.com/) | For the US. Deck Lotus already links to it | Its rules could not be read yet |
+| 🔁 | [mtgwants](https://github.com/Firi0n/mtgwants) | Takes the cards you have off a deck list and makes a Wants list. Page not read yet | MIT |
+| 🔁 | [cardmarket-csv-parser](https://github.com/Calatayud-Digital-Solutions/cardmarket-csv-parser) | Reads Cardmarket files. Page not read yet | MIT |
+| 💡 | [Binduno](https://github.com/GixCreations/binduno) | Makes Cardmarket Wants lists from what you miss | Forbids commercial use, so ideas only |
+
+## Files from other apps
 ## Files from other apps
 | | Name | What it is good for | License |
 |---|---|---|---|
@@ -180,6 +214,8 @@ No app was found that works out the whole storage setup for you. That part we ma
 | ⭐ | [Cloudflare](https://developers.cloudflare.com/dns/proxy-status/) | The domain, and hiding the home internet address. Webcam video doesn't go through it |
 | 🔁 | [Tailscale](https://tailscale.com) | Private network, if a web address turns out too risky |
 | ⭐ | [Tauri](https://tauri.app) | The desktop program around the web app |
+| 🔁 | [MTG Collector](https://github.com/Exe64/mtg-collector) (AGPL-3.0) | Updates that go back if something breaks, tested backups, logins with a second step, price alerts |
+| ⭐ | [Rules of Unraid's app store](https://ca.unraid.net/submit/help) | What our app needs to get in: public repository, open license, profile file, valid template |
 
 ## Tried or checked
 | When | What | Result |
@@ -189,6 +225,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 1 January 2027 | Trimmed copy of claude-mtg-skills | Without the Arena part, EDHREC, Moxfield and automatic uploads. Popular Archidekt decks are used instead. All its scripts ran, on a goblin deck and a four-color deck. No whole deck built with it yet |
 | 1 January 2027 | Trimmed copy of four skills from mtg-skills | Rules lawyer, strategy guide, proxy printer, deck wizard. Without EDHREC, Arena and shopping. All their programs ran: rules and rulings, proxies and tokens as PDF, practice games, owned cards, old against new deck. No whole guide or debate done with it yet |
 | 1 January 2027 | frontend-design | Read, only written guidance |
+| 1 January 2027 | Bracket rules in our deck skills | All were older than 14 December 2026. Our copies now have the new rules, and the bracket estimate passed 18 small checks |
 | 1 January 2027 | Deck Lotus | License and code files checked, we may use it. Not run yet |
 | 1 January 2027 | Thoughtseize and magic_decks | Searched for permission to copy, none found |
 
@@ -203,3 +240,7 @@ All on 1 January 2027, on GitHub and the web:
 - Sites with decks, combos, prices and card data, and their terms
 
 **Not searched well yet:** Reddit and forums (what players say about these apps), YouTube, other languages than English, design tools for the look, and laser-cut or wooden boxes.
+
+**Last deep dive**
+- Read about only, nothing installed or tried. Reddit, YouTube and Discord gave almost nothing useful.
+- What players ask for came from the feedback pages of Moxfield and Archidekt and from requests to other apps. It is in the plan under "What players ask for".
