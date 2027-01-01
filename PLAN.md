@@ -54,6 +54,22 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - Checks: 100 cards, no doubles, colours, banned cards, bracket.
 - Tests: mana curve, mix of lands, ramp, draw and removal, sample hands, draw odds.
 
+#### Playing decks (Gettic, 1 January: all three)
+1. **Alone:** a practice table for trying a deck.
+2. **Against friends.**
+3. **Test matches:** let a deck play, for example, 200 matches against other decks, then get a report from Claude: what goes wrong, which cards to change, and how much better or worse a change made the deck.
+
+How the test matches could work:
+- A rules engine plays the matches on the server, with the computer playing both sides. Forge (see "Found online") can already do this without a screen, for Commander too.
+- Claude does not play every turn of 200 matches, since that would be slow and use up a lot of Claude usage. It picks the decks, starts the matches, reads the results and writes the report. It could play a few matches itself to look closer.
+- To test a change, both versions play against the same decks, and the report compares them.
+- Friends' decks can be opponents if they allow it.
+
+What the report has to be honest about:
+- Chance: if a deck wins half of 200 matches, the real number can be about 7 points higher or lower. So 200 matches show big problems, not small gains. To be fairly sure of a 5-point gain takes roughly 1,600 matches per version, and a 2-point gain roughly 10,000.
+- The computer player: Forge says its own is best with attacking and midrange decks, and bad with most combo decks. A combo deck can look worse than it is.
+- So the report says how sure it is, instead of giving a bare number.
+
 ### 4. Claude connects to the app
 - Gettic wants Claude to be able to connect to the app (1 January).
 - The app gets its own connection for Claude (an "MCP server"), so Claude can look up what I own, where it is, and my decks.
@@ -114,6 +130,17 @@ Read: the home, membership, about, Claude connection, terms and privacy pages. I
 
 It mentions a collection tracker, but I found nothing about scanning or where cards are stored.
 Suggestion: a simple flat practice table first. A 3D table is a lot of work and can come later, if at all.
+
+### Rules engines that can play whole matches (looked up 1 January 2027, not tried)
+| Project | What it does | License |
+|---|---|---|
+| Forge (https://github.com/Card-Forge/forge) | Plays by the full rules. Has a computer player, online play, and a test mode without a screen for any number of matches, also Commander and whole tournaments. Actively worked on. Strongest candidate | GPL-3.0 |
+| XMage (https://github.com/magefree/mage) | Another full rules engine, also actively worked on | MIT |
+| forge-mtg-mcp (https://github.com/dreadpiratepattinson/forge-mtg-mcp) | Hobby project that lets Claude play in Forge | Not checked |
+
+- Forge's notes on its computer player and test mode: https://github.com/Card-Forge/forge/blob/master/docs/AI.md
+- Forge warns that matches can get very slow when the computer has a lot to think about. How long 200 Commander matches take on an Unraid server has to be measured.
+- Suggestion: run Forge next to our app as its own part, instead of writing a rules engine ourselves.
 
 ### Scanning with the camera (looked up 1 January 2027, from project descriptions, nothing tried)
 Two ways to recognise a card:
@@ -189,7 +216,8 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 2. Storage
 3. Decks and deck tests
 4. Box maker for the 3D printer
-5. The connection for Claude (small, so it could also come right after the collection)
+5. Test matches with a report from Claude
+6. The connection for Claude (small, so it could also come right after the collection)
 
 ## Still to decide
 - What should the app do for me first?
