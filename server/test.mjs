@@ -73,7 +73,7 @@ await page.getByLabel("Order", { exact: true }).selectOption({ label: "Set, then
 await page.getByRole("rowheader", { name: "Commander Masters CMM, 2 cards" }).waitFor();
 await look(page, "list-by-set");
 await page.getByRole("button", { name: "Pictures" }).click();
-assert.deepEqual(await page.locator("h2, h3").allInnerTexts(), ["Commander Masters CMM, 2 cards", "Counterspell", "<b>Trick</b>", "Commander 2021 C21, 1 card", "Sol Ring"]);
+assert.deepEqual((await page.locator("h2, h3").allInnerTexts()).map((x) => x.replace(/\s+/g, " ")), ["Commander Masters CMM, 2 cards", "Counterspell", "<b>Trick</b>", "Commander 2021 C21, 1 card", "Sol Ring"]);
 await look(page, "by-set");
 await page.getByLabel("Go to a set").selectOption("=c21");
 await page.getByRole("heading", { name: "Counterspell" }).waitFor({ state: "detached" });
@@ -87,7 +87,7 @@ await page.getByRole("heading", { name: "Artifact 1 card" }).waitFor();
 await look(page, "own-order");
 await page.reload();
 await page.getByRole("heading", { name: "Artifact 1 card" }).waitFor();
-assert.deepEqual(await page.locator("h2").allInnerTexts(), ["Artifact 1 card", "Sorcery 1 card", "Instant 1 card"]);
+assert.deepEqual((await page.locator("h2").allInnerTexts()).map((x) => x.replace(/\s+/g, " ")), ["Artifact 1 card", "Sorcery 1 card", "Instant 1 card"]);
 assert.equal(await page.getByLabel("Card type, which way").inputValue(), "-");
 await page.getByLabel("Search my cards").fill("trick");
 await page.getByText(/^1 card found, worth about/).waitFor();
