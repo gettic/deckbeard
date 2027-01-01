@@ -60,6 +60,7 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
 - 📝 Test a deck: mana curve, sample hands and draw odds
 - 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
+- 💡 A small 3D-printed tool that rounds the corners of proxies, with the files free to download
 - 📝 A practice table to play your deck alone, with undo
 - 📝 Play against your friends
 - 📝 Let your deck play hundreds of test matches against other decks

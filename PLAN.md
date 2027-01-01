@@ -81,6 +81,7 @@ The December brief is kept on Gettic's PC in `plans\first-brief-2026-12-12.md`. 
 - No card pictures in our GitHub: every copy of the app gets them from Scryfall itself, within Scryfall's rules.
 - For playing at home, not for sale and not for official tournaments.
 - **Risk:** Wizards says it has [no wish to police playtest cards for personal use](https://magic.wizards.com/en/news/announcements/proxies-policy-and-communication-2016-01-14), but describes those as cards without the official art, and its [fan rules](https://company.wizards.com/en/legal/fancontentpolicy) leave proxies out. So this stays a separate part that can be taken out if Wizards ever objects.
+- **Idea for later (Gettic, 1 January):** a small 3D-printed corner cutter, pressed down like a stamp, so the corners get the right round shape. Printed plastic can't cut paper well, so it needs a small metal blade: either a printed guide for a blade, or a printed holder that lines the card up in a bought 3 mm corner punch. The model file would be free in our GitHub.
 - A first version works on the PC as the proxy-printer skill.
 
 #### Playing decks (Gettic, 1 January: all three)

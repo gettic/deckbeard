@@ -201,12 +201,18 @@ Nothing here is tried. Our app should never buy by itself.
 | 💡 | [Binduno](https://github.com/GixCreations/binduno) | Makes Cardmarket Wants lists from what you miss | Forbids commercial use, so ideas only |
 
 ## Files from other apps
-## Files from other apps
 | | Name | What it is good for | License |
 |---|---|---|---|
 | ⭐ | [MtgCsvHelper](https://github.com/StepKie/MtgCsvHelper) | Converts card files between ManaBox, Moxfield, Archidekt, Deckbox, Dragon Shield and more | Apache-2.0 |
 | ⭐ | ManaBox: [cards](https://manabox.app/guides/collection/import-export/), [decks](https://manabox.app/guides/decks/import-export/) | Files in and out. No automatic link found | guides |
 | 🔁 | Deck Lotus | Already loads files from eight apps | MIT |
+
+## Printing and cutting proxies
+
+| | What | Why |
+|---|---|---|
+| 💡 | [3D-printed corner cutting jigs](https://ibookbinding.com/tools/corner-cutting-jig/corner-cutting-jigs-find) by iBookBinding | Shows how a printed guide holds the paper while a metal blade cuts the round corner. Made for books; the license is not checked |
+| 💡 | [3 mm corner punches](https://tabletop-companion-astro.pages.dev/mtg/proxy/paper-cutters) | The size players use for Magic cards. 2.5 mm is a little closer to some, but costs more |
 
 ## Running it
 | | Name | What it is good for |
