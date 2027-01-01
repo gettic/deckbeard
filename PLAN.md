@@ -256,6 +256,7 @@ Read any skill fully before installing it, as was done with mtg-master.
 
 **Skills for Claude**
 - Best fit: mtg-commander-deck-claude-skills (https://github.com/philiptyler/mtg-commander-deck-claude-skills, MIT). Review a deck, find the weakest cards, find combos, suggest upgrades and lands, and show what a swap changed. Small, uses only Scryfall and Commander Spellbook, and leaves EDHREC alone on purpose. The code was looked through for network use and risky commands and nothing worrying was found. Not installed.
+- For a nice and modern look: frontend-design (https://github.com/anthropics/skills/tree/main/skills/frontend-design, Apache-2.0), made by Anthropic. Only written guidance, no programs. Not installed. A second opinion later could be oil-ui (https://github.com/oil-oil/oil-ui, MIT), which compares different looks side by side.
 - mtg-skills is larger: it needs an extra program (uv) and about 700 MB of card data. Good for rules questions later.
 - Not suitable: claude-mtg-skills by guuse (one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC automatically), and claude-skills by mattshoe (fetches new code every time it is used, and includes a part that turns off permission questions).
 
