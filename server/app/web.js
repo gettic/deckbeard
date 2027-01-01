@@ -17,6 +17,8 @@ const PAGE = 60;
 const ORDERS = {
   color: "coalesce(p.color, 9), o.name COLLATE NOCASE, o.setcode, o.number, o.id",
   name: "o.name COLLATE NOCASE, o.setcode, o.number, o.id",
+  // Newest set first. Some sets get new cards for years, so the newest card you have from it counts for all of them.
+  set: "max(p.released) OVER (PARTITION BY o.setcode) DESC, o.setcode, CAST(o.number AS INTEGER), o.number, o.finish, o.id",
   newest: "o.added DESC, o.id DESC",
   price: "coalesce(price, -1) DESC, o.name COLLATE NOCASE, o.id",
 };
@@ -70,10 +72,13 @@ export function makeWeb(app, { site, version }) {
       const from = whole(query.get("from") ?? 0, 0, 1e9, "The page");
       const where = "FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.person = ? AND o.name LIKE ? ESCAPE '\\'";
       const values = [person.id, `%${find}%`];
-      const one = query.has("color") ? [whole(query.get("color"), 0, 9, "The color")] : [];
-      const rows = await app.store.all(`SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, coalesce(p.color, 9) color, p.setname, p.market, p.picture IS NOT NULL picture, ${PRICE} price ${where}${one.length ? " AND coalesce(p.color, 9) = ?" : ""} ORDER BY ${order} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
+      const one = query.has("color") ? [whole(query.get("color"), 0, 9, "The color")] : query.has("set") ? [String(query.get("set")).slice(0, 20)] : [];
+      const only = query.has("color") ? " AND coalesce(p.color, 9) = ?" : query.has("set") ? " AND o.setcode = ?" : "";
+      const rows = await app.store.all(`SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, coalesce(p.color, 9) color, p.setname, p.market, p.picture IS NOT NULL picture, ${PRICE} price ${where}${only} ORDER BY ${order} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
       const colors = await app.store.all(`SELECT coalesce(p.color, 9) color, count(*) kinds, sum(o.quantity) cards, sum(o.quantity * coalesce(${PRICE}, 0)) worth, sum(CASE WHEN ${PRICE} IS NULL THEN o.quantity ELSE 0 END) noprice ${where} GROUP BY 1 ORDER BY 1`, ...values);
-      return { rows, colors, more: rows.length === PAGE };
+      const sets = query.get("order") !== "set" ? undefined
+        : await app.store.all(`SELECT o.setcode, max(p.setname) setname, sum(o.quantity) cards ${where} GROUP BY o.setcode ORDER BY max(p.released) DESC, o.setcode`, ...values);
+      return { rows, colors, sets, more: rows.length === PAGE };
     },
     "POST cards": async ({ person, body }) => {
       const card = await app.store.get("SELECT id, name, setcode, number, finishes FROM printings WHERE id = ?", String(body.printing ?? ""));

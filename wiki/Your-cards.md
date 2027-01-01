@@ -12,7 +12,7 @@ Made a mistake? Click **Undo** next to the card under **Just added**.
 
 ## Look at your cards
 
-Click **My cards**. You can search, change the order, and choose between pictures and a list. With **Color, then A to Z**, click a color to see only those cards.
+Click **My cards**. You can search, change the order, and choose between pictures and a list. With **Color, then A to Z**, click a color to see only those cards. With **Set, then card number**, every set has its own heading, with the newest set first, and you can go straight to one set.
 
 Clicked **Add** once too often? **Take one away** takes one copy out of your collection.
 

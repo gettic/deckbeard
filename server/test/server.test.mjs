@@ -90,6 +90,13 @@ test("search, pick a version, add it, and take it back", async () => {
   assert.ok(Math.abs(got.colors[1].worth - (3 * 1.2 + 3)) < 1e-9);
   assert.equal((await owner.go("cards?color=0")).body.rows.length, 1);
   assert.equal((await owner.go("cards?q=%25")).body.rows.length, 0);
+  // By set: the newest set first, and 10 comes after 8.
+  const more = []; for (const n of [1, 9, 7]) more.push((await add(owner, { printing: sample[n].id })).body);
+  const sets = (await owner.go("cards?order=set")).body;
+  assert.deepEqual(sets.rows.map((r) => `${r.setcode} ${r.number}`), ["cmm 1", "cmm 1", "cmm 5", "cmm 8", "cmm 10", "c21 263"]);
+  assert.deepEqual(sets.sets.map((s) => [s.setname, s.cards]), [["Commander Masters", 7], ["Commander 2021", 1]]);
+  assert.deepEqual((await owner.go("cards?order=set&set=c21")).body.rows.map((r) => r.number), ["263"]);
+  for (const c of more) await owner.go("take", { id: c.id, quantity: 1 });
   assert.equal((await owner.go("take", { id: first.id, quantity: 2 })).body.quantity, 1);
   await until(async () => (await owner.go("state")).body.rate.DKK === 7.5);
   assert.equal((await owner.go("currency", { currency: "USD" })).status, 200);

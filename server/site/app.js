@@ -11,7 +11,7 @@ function el(tag, props = {}, ...inside) {
     else if (k in e && !["list", "form"].includes(k)) e[k] = v;
     else e.setAttribute(k, v === true ? "" : v);
   }
-  e.append(...inside.flat().filter((x) => x != null && x !== false));
+  e.append(...inside.flat(Infinity).filter((x) => x != null && x !== false));
   return e;
 }
 const tell = (text) => { said.textContent = ""; requestAnimationFrame(() => { said.textContent = text; }); };
@@ -97,24 +97,26 @@ function troublePage({ text, backup, kind }) {
 }
 
 // My cards
-const look = { order: "color", view: "pictures", q: "", color: null };
+const look = { order: "color", view: "pictures", q: "", color: null, set: "" };
 try { look.view = localStorage.getItem("view") === "list" ? "list" : "pictures"; look.order = localStorage.getItem("order") || "color"; } catch {}
 const keep = (k, v) => { look[k] = v; try { localStorage.setItem(k, v); } catch {} };
 async function cardsPage(mine) {
   const sum = el("p", { class: "quiet" }), body = el("div"), strip = el("div", { class: "dividers", role: "group", "aria-label": "Choose a color" });
+  const sets = el("select", { onchange() { look.set = sets.value; load(); } }), jump = field("Go to a set", sets); jump.classList.add("jump"); jump.hidden = true;
   let call = 0, rows = [], last = {};
   const search = el("input", { type: "search", value: look.q, maxLength: 100 });
   let wait; search.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => { look.q = search.value.trim(); load(); }, 250); });
-  const order = choose({ color: "Color, then A to Z", name: "A to Z", newest: "Newest first", price: "Most valuable first" }, look.order, () => { keep("order", order.value); load(); });
+  const order = choose({ color: "Color, then A to Z", name: "A to Z", set: "Set, then card number", newest: "Newest first", price: "Most valuable first" }, look.order, () => { keep("order", order.value); load(); });
   const views = ["pictures", "list"].map((v) => el("button", { type: "button", onclick() { keep("view", v); draw(); } }, v === "list" ? "List" : "Pictures"));
-  main.replaceChildren(el("div", { class: "top" }, el("div", {}, el("h1", {}, "My cards"), sum), field("Search my cards", search), field("Order", order), el("div", { class: "view", role: "group", "aria-label": "Show as" }, views)), strip, body);
+  main.replaceChildren(el("div", { class: "top" }, el("div", {}, el("h1", {}, "My cards"), sum), field("Search my cards", search), field("Order", order), el("div", { class: "view", role: "group", "aria-label": "Show as" }, views)), strip, jump, body);
 
   async function load(more) {
-    const now = ++call, ask1 = (color) => ask(`cards?${new URLSearchParams({ q: look.q, order: order.value, from: more ? rows.length : 0, ...(color != null && { color }) })}`);
+    const now = ++call, bySet = order.value === "set", ask1 = (color) => ask(`cards?${new URLSearchParams({ q: look.q, order: order.value, from: more ? rows.length : 0, ...(color != null && { color }), ...(bySet && look.set && { set: look.set }) })}`);
     try {
       let got = await ask1(order.value === "color" ? look.color ?? 0 : null);
       if (now !== call || mine !== page) return;
       if (order.value === "color" && got.colors.length && !got.colors.some((c) => c.color === (look.color ?? 0))) { look.color = got.colors[0].color; return load(); }
+      if (bySet && look.set && !got.sets.some((s) => s.setcode === look.set)) { look.set = ""; return load(); }
       look.color ??= 0; last = got;
       const at = rows.length;
       rows = more ? [...rows, ...got.rows] : got.rows;
@@ -129,6 +131,9 @@ async function cardsPage(mine) {
     sum.textContent = `${many(total, "card", "cards")}${look.q ? " found" : ""}, worth about ${price(worth, true)}${none ? `. ${many(none, "card has", "cards have")} no price` : ""}`;
     const colored = order.value === "color" && total > 0;
     strip.hidden = !colored;
+    const setCards = (code) => last.sets.find((s) => s.setcode === code)?.cards ?? 0, setName = (c) => c.setname ?? c.setcode.toUpperCase();
+    jump.hidden = !last.sets || !total;
+    if (last.sets) { sets.replaceChildren(el("option", { value: "" }, "All sets"), ...last.sets.map((s) => el("option", { value: s.setcode }, `${setName(s)} (${round.format(s.cards)})`))); sets.value = look.set; }
     strip.replaceChildren(...Object.entries(COLORS).map(([id, name]) => [Number(id), name, last.colors.find((c) => c.color === Number(id))?.cards ?? 0]).filter(([id, , n]) => id !== 9 || n)
       .map(([id, name, n]) => el("button", { type: "button", "aria-pressed": String(id === look.color), disabled: !n, onclick() { look.color = id; load().then(() => strip.querySelector("[aria-pressed=true]")?.focus()); } }, el("i", { class: `pip c${id}` }), name, el("span", {}, round.format(n)))));
     if (!total) {
@@ -137,11 +142,15 @@ async function cardsPage(mine) {
     }
     const less = (c) => el("button", { class: "link", type: "button", "aria-label": `Take one ${c.name} away`, async onclick() {
       try { const { quantity } = await ask("take", { id: c.id, quantity: 1 }); tell(quantity ? `${quantity} ${c.name} left` : `${c.name} is gone`); call++; await load(); } catch (error) { tell(error.message); alertBox(error.message); } } }, "Take one away");
+    // One part for each set, or everything in one part.
+    const parts = [];
+    for (const c of rows) last.sets && parts.at(-1)?.[0].setcode === c.setcode || !last.sets && parts.length ? parts.at(-1).push(c) : parts.push([c]);
+    const setSize = (c) => `${c.setcode.toUpperCase()}, ${many(setCards(c.setcode), "card", "cards")}`;
     const list = look.view === "list"
       ? el("div", { class: "list-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, ["Card", "Set and number", "Foil", "Condition"].map((t) => el("th", { scope: "col" }, t)), el("th", { class: "n", scope: "col" }, "Copies"), el("th", { class: "n", scope: "col" }, "Price"), el("th", {}, el("span", { class: "hide" }, "Change")))),
-        el("tbody", {}, rows.map((c) => el("tr", { tabIndex: -1, "data-row": true }, el("td", {}, c.name), el("td", {}, place(c)), el("td", {}, FOIL[c.finish]), el("td", {}, CONDITION[c.condition]), el("td", { class: "n" }, round.format(c.quantity)), el("td", { class: "n" }, price(c.price)), el("td", { class: "n" }, shop(c.market, c.name), " ", less(c)))))))
-      : el("ul", { class: "grid" }, rows.map((c) => el("li", { class: "own", tabIndex: -1, "data-row": true }, el("div", { class: "pile" }, Array.from({ length: Math.min(2, c.quantity - 1) }, () => el("i")), picture(c.printing, c.name, c.picture)),
-        el("h3", {}, c.name), el("p", {}, place(c), c.finish !== "nonfoil" && el("span", {}, FOIL[c.finish])), el("p", {}, el("b", {}, many(c.quantity, "copy", "copies")), el("span", {}, price(c.price))), shop(c.market, c.name), less(c))));
+        parts.map((part) => el("tbody", {}, last.sets && el("tr", {}, el("th", { class: "set", colSpan: 7, scope: "rowgroup" }, setName(part[0]), " ", el("small", {}, setSize(part[0])))), part.map((c) => el("tr", { tabIndex: -1, "data-row": true }, el("td", {}, c.name), el("td", {}, place(c)), el("td", {}, FOIL[c.finish]), el("td", {}, CONDITION[c.condition]), el("td", { class: "n" }, round.format(c.quantity)), el("td", { class: "n" }, price(c.price)), el("td", { class: "n" }, shop(c.market, c.name), " ", less(c))))))))
+      : parts.map((part) => [last.sets && el("h2", { class: "set" }, setName(part[0]), " ", el("small", {}, setSize(part[0]))), el("ul", { class: "grid" }, part.map((c) => el("li", { class: "own", tabIndex: -1, "data-row": true }, el("div", { class: "pile" }, Array.from({ length: Math.min(2, c.quantity - 1) }, () => el("i")), picture(c.printing, c.name, c.picture)),
+        el("h3", {}, c.name), el("p", {}, place(c), c.finish !== "nonfoil" && el("span", {}, FOIL[c.finish])), el("p", {}, el("b", {}, many(c.quantity, "copy", "copies")), el("span", {}, price(c.price))), shop(c.market, c.name), less(c))))]);
     body.replaceChildren(el("section", { class: "part" }, colored && el("h2", {}, COLORS[look.color], " ", el("small", {}, many(last.colors.find((c) => c.color === look.color)?.cards ?? 0, "card", "cards"))), list,
       last.more && el("button", { class: "btn plain more", type: "button", onclick() { this.disabled = true; load(true); } }, "Show more")));
   }
