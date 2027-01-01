@@ -1,11 +1,11 @@
 <div align="center">
 
-# $\color{#BF8700}{\textsf{\textbf{Made with AI}}}$
+# $\color{#D29A00}{\text{𝗠𝗮𝗱𝗲 𝘄𝗶𝘁𝗵 𝗔𝗜}}$
 
-### $\color{#E5383B}{\textsf{\textbf{by a player,}}}$ $\color{#E5383B}{\textsf{\textbf{not a programmer}}}$
+### $\color{#F0383B}{\text{𝗯𝘆 𝗮 𝗽𝗹𝗮𝘆𝗲𝗿,}}$ $\color{#F0383B}{\text{𝗻𝗼𝘁 𝗮 𝗽𝗿𝗼𝗴𝗿𝗮𝗺𝗺𝗲𝗿}}$
 
-**Everything here, the code, the plans and the artwork, is** $\color{#BF8700}{\textsf{\textbf{made with AI}}}$ **(Claude and free image tools).**<br>
-$\color{#E5383B}{\textsf{\textbf{I'm no programmer.}}}$ **I'm just an** $\color{#BF8700}{\textsf{\textbf{old-school nerd}}}$ **who loves playing** $\color{#E5383B}{\textsf{\textbf{Magic}}}$**, so I wanted to make this.**
+**Everything here, the code, the plans and the artwork, is** $\color{#D29A00}{\text{𝗺𝗮𝗱𝗲 𝘄𝗶𝘁𝗵 𝗔𝗜}}$ **(Claude and free image tools).**<br>
+$\color{#F0383B}{\text{𝗜'𝗺 𝗻𝗼 𝗽𝗿𝗼𝗴𝗿𝗮𝗺𝗺𝗲𝗿.}}$ **I'm just an** $\color{#D29A00}{\text{𝗼𝗹𝗱-𝘀𝗰𝗵𝗼𝗼𝗹 𝗻𝗲𝗿𝗱}}$ **who loves playing** $\color{#F0383B}{\text{𝗠𝗮𝗴𝗶𝗰}}$**, so I wanted to make this.**
 
 </div>
 
