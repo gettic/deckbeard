@@ -100,6 +100,12 @@ test("search, pick a version, add it, and take it back", async () => {
   assert.equal(await shown("set", "&group=c21"), "263"); assert.equal(await shown("mana", "&group=2.0"), "8 5");
   assert.equal(await heads("type"), "0,3,4,5"); assert.equal(await heads("-type"), "5,4,3,0"); assert.equal(await heads("rarity"), "mythic,uncommon");
   assert.equal(await heads("name"), "B,C,J,S"); assert.equal(await heads("foil"), "nonfoil,foil"); assert.equal(await heads("copies"), "3,1"); assert.equal(await heads("price"), "");
+  assert.deepEqual((await by("color,name", "&group=0")).letters, ["J"]); assert.deepEqual((await by("color,price", "&group=0")).letters, []);
+  const [grunt] = (await by("color,name", "&group=0")).rows;
+  assert.deepEqual([grunt.cost, grunt.type, grunt.rarity], ["{1}{W}", "Creature — Giant Soldier", "uncommon"]);
+  assert.equal((await owner.go("more", { id: grunt.id, quantity: 2 })).body.quantity, 3); assert.equal((await owner.go("take", { id: grunt.id, quantity: 2 })).body.quantity, 1);
+  assert.equal((await owner.go("more", { id: 99999, quantity: 1 })).status, 404); assert.equal((await owner.go("more", { id: grunt.id, quantity: -1 })).status, 400);
+  assert.equal((await owner.go("panel", { panel: "ember" })).status, 200); assert.equal((await owner.go("state")).body.person.panel, "ember"); assert.equal((await owner.go("panel", { panel: "x" })).status, 400);
   for (const key of ["color", "name", "set", "number", "type", "rarity", "mana", "price", "added", "copies", "condition", "foil", "language"]) for (const way of ["", "-"]) {
     const got = await by(way + key); assert.equal(got.rows.length, 6, key);
     if (got.parts.length) assert.deepEqual([...new Set(got.rows.map((r) => r.part))], got.parts.map((p) => p.part), `The headings of ${way}${key} are in another order than the cards`);
@@ -126,7 +132,7 @@ test("a friend has their own cards, and can't do what only the owner can", async
   assert.equal((await friend.go("login", { name: "Morgana", password: secret })).status, 200);
   assert.equal((await friend.go("cards")).body.rows.length, 0);
   const mine = (await owner.go("cards")).body.rows[0].id;
-  assert.equal((await friend.go("take", { id: mine, quantity: 1 })).status, 404);
+  assert.equal((await friend.go("take", { id: mine, quantity: 1 })).status, 404); assert.equal((await friend.go("more", { id: mine, quantity: 1 })).status, 404);
   assert.equal((await friend.go("people", { name: "Other", password: secret })).status, 403);
   assert.equal((await friend.go("space")).status, 403);
   assert.deepEqual((await friend.go("people")).body.map((p) => p.name), ["Morgana"]);

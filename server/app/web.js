@@ -14,7 +14,8 @@ const SAFE = {
 };
 const CONDITIONS = ["MT", "NM", "EX", "GD", "LP", "PL", "PO"];
 const LANGS = ["en", "de", "fr", "it", "es", "pt", "ja", "ko", "ru", "zhs", "zht"];
-const PAGE = 60;
+const PAGE = 200;
+const PANELS = ["grey", "ember"]; // the color behind the big card
 const PRICE = "CASE o.finish WHEN 'nonfoil' THEN p.eur WHEN 'foil' THEN p.eur_foil END";
 const whole = (v, low, high, what) => { const n = Number(v); if (!Number.isInteger(n) || n < low || n > high) throw new Refused(400, `${what} has to be a whole number from ${low} to ${high}.`); return n; };
 const oneOf = (v, list, what) => { if (!list.includes(v)) throw new Refused(400, `Choose the ${what} again.`); return v; };
@@ -63,18 +64,19 @@ export function makeWeb(app, { site, version }) {
       const order = readOrder(query.get("order") ?? person.order);
       const find = String(query.get("q") ?? "").trim().slice(0, 100).replace(/[\\%_]/g, "\\$&");
       const from = whole(query.get("from") ?? 0, 0, 1e9, "The page");
-      const mine = `WITH mine AS (SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, o.added, p.color, p.kind, p.rarity, p.mana, p.setname, p.market,
+      const mine = `WITH mine AS (SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, o.added, p.color, p.type, p.cost, p.kind, p.rarity, p.mana, p.setname, p.market,
         p.picture IS NOT NULL picture, ${PRICE} price, max(p.released) OVER (PARTITION BY o.setcode) setdate, coalesce(n.find, lower(o.name)) find
         FROM owned o LEFT JOIN printings p ON p.id = o.printing LEFT JOIN names n ON n.card = p.card WHERE o.person = ? AND o.name LIKE ? ESCAPE '\\')`;
       const values = [person.id, `%${find}%`], group = order.group ?? "''";
       const one = order.group && query.has("group") ? [String(query.get("group")).slice(0, 40)] : [];
-      const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, market, picture, price, ${group} part FROM mine
+      const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, type, rarity, cost, market, picture, price, ${group} part FROM mine
         ${one.length ? `WHERE ${group} = ?` : ""} ORDER BY ${order.sql} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
       const all = await app.store.get(`${mine} SELECT coalesce(sum(quantity), 0) cards, coalesce(sum(quantity * price), 0) worth, coalesce(sum(CASE WHEN price IS NULL THEN quantity END), 0) noprice FROM mine`, ...values);
       // The headings, in the same order as the cards.
       const parts = order.group ? await app.store.all(`${mine}, sorted AS (SELECT *, ${group} part, row_number() OVER (ORDER BY ${order.sql}) place FROM mine)
         SELECT part, ${order.title} title, sum(quantity) cards FROM sorted GROUP BY part ORDER BY min(place)`, ...values) : [];
-      return { rows, all, parts, more: rows.length === PAGE };
+      const letters = one.length && order.letter ? (await app.store.all(`${mine} SELECT DISTINCT ${order.letter} letter FROM mine WHERE ${group} = ? ORDER BY 1`, ...values, ...one)).map((r) => r.letter) : [];
+      return { rows, all, parts, letters, more: rows.length === PAGE };
     },
     "POST order": async ({ person, body }) => {
       const { text } = readOrder(String(body.order));
@@ -90,6 +92,18 @@ export function makeWeb(app, { site, version }) {
         ON CONFLICT DO UPDATE SET quantity = quantity + excluded.quantity, added = CURRENT_TIMESTAMP RETURNING id, quantity`, ...values, quantity, card.name, card.setcode, card.number);
       app.changed();
       return { id: row.id, added: quantity, quantity: row.quantity, name: card.name, setcode: card.setcode, number: card.number };
+    },
+    "POST panel": async ({ person, body }) => {
+      await app.store.run("UPDATE people SET panel = ? WHERE id = ?", oneOf(body.panel, PANELS, "color"), person.id);
+      return { panel: body.panel };
+    },
+    /** One or more extra copies of a card you already have. */
+    "POST more": async ({ person, body }) => {
+      const quantity = whole(body.quantity, 1, 999, "How many");
+      const row = await app.store.get("UPDATE owned SET quantity = quantity + ? WHERE id = ? AND person = ? RETURNING quantity", quantity, Number(body.id), person.id);
+      if (!row) throw new Refused(404, "That card isn't in your collection any more.");
+      app.changed();
+      return { quantity: row.quantity };
     },
     /** Takes away some copies. Used by Undo, and by the minus button. */
     "POST take": async ({ person, body }) => {

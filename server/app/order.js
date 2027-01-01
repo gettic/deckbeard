@@ -36,6 +36,8 @@ export function readOrder(text) {
     text: steps.map((s) => (s.turned ? "-" : "") + s.key).join(),
     sql: [...steps.flatMap((s) => KEYS[s.key].by.flatMap((by) => sort(by, s.turned))), "find", "setcode", "CAST(number AS INTEGER)", "number", "id"].join(", "),
     group: first.group ? `ifnull(CAST(${first.group} AS TEXT), '')` : null,
+    // The letters you can jump to inside one heading, such as inside Red.
+    letter: steps[1]?.key === "name" ? LETTER : null,
     title: first.title ?? "NULL",
   };
 }

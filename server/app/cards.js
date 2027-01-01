@@ -10,7 +10,7 @@ export const TABLES = (db) => `
   CREATE TABLE ${db}.names (card TEXT PRIMARY KEY, name TEXT NOT NULL, find TEXT NOT NULL, extra INTEGER NOT NULL, versions INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
   CREATE TABLE ${db}.printings (
     id TEXT PRIMARY KEY, card TEXT NOT NULL, name TEXT NOT NULL, setcode TEXT NOT NULL, setname TEXT NOT NULL, number TEXT NOT NULL,
-    released TEXT NOT NULL, lang TEXT NOT NULL, rarity TEXT NOT NULL, finishes TEXT NOT NULL, type TEXT NOT NULL, color INTEGER NOT NULL, kind INTEGER NOT NULL, mana REAL,
+    released TEXT NOT NULL, lang TEXT NOT NULL, rarity TEXT NOT NULL, finishes TEXT NOT NULL, type TEXT NOT NULL, color INTEGER NOT NULL, kind INTEGER NOT NULL, mana REAL, cost TEXT NOT NULL,
     picture TEXT, eur REAL, eur_foil REAL, market TEXT) WITHOUT ROWID;
   CREATE INDEX ${db}.by_card ON printings (card);
   CREATE TABLE ${db}.facts (key TEXT PRIMARY KEY, value TEXT NOT NULL);`;
@@ -44,7 +44,7 @@ export async function buildList(packed, path, { updated = "", least = 0 } = {}) 
   try {
     db.exec(`PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF; BEGIN; ${TABLES("main")}`);
     const name = db.prepare("INSERT INTO names (card, name, find, extra, versions) VALUES (?, ?, ?, ?, 1) ON CONFLICT DO UPDATE SET versions = versions + 1, extra = min(extra, excluded.extra)");
-    const printing = db.prepare(`INSERT OR REPLACE INTO printings VALUES (${Array(18).fill("?")})`);
+    const printing = db.prepare(`INSERT OR REPLACE INTO printings VALUES (${Array(19).fill("?")})`);
     let count = 0;
     for await (const line of createInterface({ input: packed.pipe(createGunzip().on("error", (e) => packed.destroy(e))) })) {
       if (!line.startsWith("{")) continue;
@@ -57,7 +57,7 @@ export async function buildList(packed, path, { updated = "", least = 0 } = {}) 
       name.run(key, k.name, findable(k.name), extra);
       const front = k.image_uris ?? k.card_faces?.[0]?.image_uris;
       printing.run(k.id, key, k.name, k.set, k.set_name, k.collector_number, k.released_at, k.lang, k.rarity, k.finishes.join(), k.type_line ?? "",
-        colorOf(k), kindOf(k), k.cmc ?? k.card_faces?.[0]?.cmc ?? null, front?.normal ?? null, k.prices?.eur ?? null, k.prices?.eur_foil ?? null, k.purchase_uris?.cardmarket ?? null);
+        colorOf(k), kindOf(k), k.cmc ?? k.card_faces?.[0]?.cmc ?? null, k.mana_cost ?? k.card_faces?.[0]?.mana_cost ?? "", front?.normal ?? null, k.prices?.eur ?? null, k.prices?.eur_foil ?? null, k.purchase_uris?.cardmarket ?? null);
       count++;
     }
     if (count < least) throw new Error(`The new card list has only ${count} cards, so it isn't used.`);

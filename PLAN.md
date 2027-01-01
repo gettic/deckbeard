@@ -757,14 +757,15 @@ The PC program doesn't have to talk to the server yet.
   - If the server can't be reached, or it's another one than before, the program says so clearly. It never shows an empty collection instead.
   - If the address is plain http and not on the home network, it warns before you log in.
 
-**The look of 0.1.0: NOT decided.** Gettic didn't like these drawings (1 January). A new design comes from a separate thread, and it goes on top of the working parts. All looks are in `server/site/style.css`, and what the pages do is in `server/site/app.js`. The points below are only the old idea:
-- The ground is the dark red of the wizard's robe, with black for the top and for boxes you type in. The black borders of the cards then stand out.
-- My cards looks like a card box: a row of dividers, one for each color, with how many cards are in it. Click one to jump there. Extra copies show as more cards behind the first.
-- Two ways to show the cards: pictures, or a list with more cards on the screen.
-- Fire only around the card you have picked. Nothing else glows.
-- Fonts, all free under the OFL license: Grenze Gotisch only for the name Deckbeard, Grenze for headings, Alegreya Sans for the rest.
-- Themes stay possible: all colors have a name in one place.
-- Made with the accessibility skill too: text stands out clearly from its background, buttons are big enough for a thumb, everything works with only the keyboard, and color is never the only sign of something.
+**The look (Gettic, 1 January: "yes this is the one"):** nearly black with a warm red glow, light text, and one red line around the card you picked.
+- At the left: the menu, **Add cards**, and a list to jump to a color (or to a set, a type and so on, whatever the cards are sorted by). The wizard with his ring of cards is at the bottom.
+- In the middle: big card pictures with how many you have and what one costs, and the letters A to Z to jump to. It can also be a list.
+- At the right: the card you picked, big, with its price, how many you have, and a link to Cardmarket.
+- The color behind that big card is a choice for each person (Gettic's wish). Dark grey is the standard.
+- "Lies in" and "Used in" next to the big card come with Storage and Decks, not before.
+- No real card pictures in this project on GitHub, also not in the guide.
+- Themes stay possible: all colors have a name in one place. All looks are in `server/site/style.css`, and what the pages do is in `server/site/app.js`.
+- Text stands out clearly from its background, buttons are big enough for a thumb, everything works with only the keyboard, and color is never the only sign of something.
 
 **One menu for the whole roadmap.** Things only show up once they work, so there are no dead buttons. In 0.1.0 it's only My cards and Add cards.
 
