@@ -750,6 +750,13 @@ The PC program doesn't have to talk to the server yet.
   - If the server can't be reached, or it's another one than before, the program says so clearly. It never shows an empty collection instead.
   - If the address is plain http and not on the home network, it warns before you log in.
 
+**The look of 0.1.0 (drawn with the frontend-design skill, shown to Gettic on 1 January):**
+- The ground is the dark red of the wizard's robe, with black for the top and for boxes you type in. The black borders of the cards then stand out.
+- My collection looks like a card box: a divider with a tab for each color, each tab a bit further to the right. Extra copies show as more cards behind the first.
+- Fire only around the card you have picked. Nothing else glows.
+- Fonts, all free under the OFL license: Grenze Gotisch only for the name Deckbeard, Grenze for headings, Alegreya Sans for the rest.
+- Themes stay possible: all colors have a name in one place.
+
 **Logins in 0.1.0, made so a stranger can't take over:**
 - The server may already be open to the internet when it updates, so "the first one to open the page is the owner" isn't safe. The first time, Deckbeard writes a short code in its log on Unraid, and the page asks for it. Only someone who can open your Unraid can read it. The page and the wiki explain where to find it.
 - The code is random, works once, and a new one is made at every start until there is an owner. Wrong codes are slowed down just like wrong passwords.
