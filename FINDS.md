@@ -95,6 +95,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 👀 | [convoke-engine](https://github.com/poitch/convoke-engine) | XMage's cards without Java. Brand new | Apache-2.0 |
 | 👀 | [Argentum](https://github.com/wingedsheep/argentum-engine) | Plays in the browser, still missing cards | MIT |
 | 👀 | [mage-bench](https://github.com/GregorStocks/mage-bench) | Lets Claude play whole games | to be checked |
+| 💡 | [Magic Untold](https://magic-untold.com/) | Free story games against the computer, in the browser. Lessons for beginners, a map of matches, rewards. Its computer player is partly made from Forge | GPL-3.0 for the code, sent by the maker on request. Not the pictures, sound or stories |
 | 💡 | [NeoForge](https://github.com/AdrianLopez98/NeoForge) | A nicer look on top of Forge | GPL-3.0 |
 
 **Running and reading test matches**
@@ -152,7 +153,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 👀 | [Savecraft PC program](https://github.com/joshsymonds/savecraft-client) | Only the part that runs on a PC. Reads MTG Arena's log: decks and matches, not the cards you own. Could help if we add Arena later, and as an example of an installer and updater for our desktop program. Sends what it reads to their service, so never install it as it is | Apache-2.0 |
 | 👀 | [mtg-brain](https://github.com/brunocmattos/mtg-brain) | Search cards and rules by meaning. In Portuguese | MIT |
 | 💡 | [mtg-rules-judge](https://github.com/simonboudreault/mtg-rules-judge) | Rules answers with the exact rule quoted | none found |
-| ⛔ | [claude-mtg-skills](https://github.com/guuse/claude-mtg-skills) by guuse, also shown as "Commander deck builder" on [MCP Market](https://mcpmarket.com/tools/skills/commander-deck-builder-mtg) | Ideas only. Builds, upgrades, rates and explains Commander decks. Don't install: one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC automatically | MIT |
+| ⭐ | [claude-mtg-skills](https://github.com/guuse/claude-mtg-skills) by guuse, also shown as "Commander deck builder" on [MCP Market](https://mcpmarket.com/tools/skills/commander-deck-builder-mtg) | Builds, upgrades, rates and explains Commander decks. We use our own trimmed copy for planning. Don't install the original: one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC and Moxfield automatically | MIT |
 | ⛔ | claude-skills by mattshoe | | Fetches new code at every use and can turn off permission questions |
 
 ## Files from other apps
@@ -176,6 +177,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 |---|---|---|
 | 1 January 2027 | mtg-master | Read in full, its three scripts ran fine |
 | 1 January 2027 | Commander deck skills | Code read, nothing risky. Scripts ran on a small sample deck |
+| 1 January 2027 | Trimmed copy of claude-mtg-skills | Without the Arena part, EDHREC, Moxfield and automatic uploads. Popular Archidekt decks are used instead. All its scripts ran, on a goblin deck and a four-color deck. No whole deck built with it yet |
 | 1 January 2027 | frontend-design | Read, only written guidance |
 | 1 January 2027 | Deck Lotus | License and code files checked, we may use it. Not run yet |
 | 1 January 2027 | Thoughtseize and magic_decks | Searched for permission to copy, none found |

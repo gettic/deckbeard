@@ -9,3 +9,7 @@ data/
 backups/
 *.db
 *.csv
+
+# Card database and decks of the deck skills
+.mtg/
+*.sqlite

@@ -210,6 +210,14 @@ Sent by Gettic on 1 January. A paid companion for 14 games, also Magic. Website 
 - Code (https://github.com/joshsymonds/savecraft-client, sent by Gettic): only the PC part is still open. The newest deck advice is closed, but the version from July 2026 is still public in the old repository (https://github.com/joshsymonds/savecraft.gg). Both are Apache-2.0, so we may reuse them with credit. Most useful for us: its rules search and lands check as examples for our connection for Claude. File names and descriptions read, code not read in full.
 - Its Commander advice leans on EDHREC, which we can't read automatically, and the program for the PC reads MTG Arena's log. We don't need either.
 
+### Magic Untold (https://magic-untold.com/)
+Sent by Gettic on 1 January. A free fan game: stories you play alone in the browser, with real cards and rules, against the computer. Website read only, not played. Ideas:
+- Lessons for beginners: short matches with one new thing at a time, and the cards you can play glow green. Good for friends who are new to Magic.
+- Take back a whole turn with one button.
+- Practice puzzles: start in the middle of a game, against an opponent that always does the same, so you can learn to win it.
+- A solo path: a map of matches against the computer, where wins open the next one. Ours could use your own decks.
+- Its computer player is partly made from Forge and runs in the browser. The code is GPL-3.0, which fits with ours, but you have to ask the maker by email to get it. The stories, pictures, sound and voices may not be used.
+
 ### Programs that can play Magic by the rules (looked up 1 January 2027, none tried)
 | Project | What it does | License | Good for |
 |---|---|---|---|
@@ -326,13 +334,12 @@ Read any skill fully before installing it, as was done with mtg-master.
 - Best fit: mtg-commander-deck-claude-skills (https://github.com/philiptyler/mtg-commander-deck-claude-skills, MIT). Review a deck, find the weakest cards, find combos, suggest upgrades and lands, and show what a swap changed. Small, uses only Scryfall and Commander Spellbook, and leaves EDHREC alone on purpose. All code was checked for risky commands and nothing worrying was found. Downloaded on 1 January with Gettic's yes, for planning and deck work on the PC. The scripts ran on a small sample deck. Not part of the app.
 - For a nice and modern look: frontend-design (https://github.com/anthropics/skills/tree/main/skills/frontend-design, Apache-2.0), made by Anthropic. Only written guidance, no programs. Downloaded on 1 January with Gettic's yes. It calls near-black with one bright red accent a common standard look, so our black and red needs its own touch. A second opinion later could be oil-ui (https://github.com/oil-oil/oil-ui, MIT), which compares different looks side by side.
 - mtg-skills is larger: it needs an extra program (uv) and about 700 MB of card data. Good for rules questions later.
-- Not suitable: claude-mtg-skills by guuse (one part reads the memory of the running MTG Arena game, which antivirus programs may flag, and it reads EDHREC automatically), and claude-skills by mattshoe (fetches new code every time it is used, and includes a part that turns off permission questions).
-  Gettic sent it again on 1 January through MCP Market. Description read, not installed. Its license (MIT) allows borrowing these ideas:
-  - Build the best deck for the chosen bracket first, then make it cheaper: swap the most expensive cards for cheaper ones that do the same job. Ours can swap to cards you already own first.
-  - A strict score: a deck that only works gets 3 of 5 stars, and the score says what is weak and the cheapest way to fix it.
-  - Say which bracket a deck really is, and what would move it up or down.
-  - A guide per deck: how it wins, what each card is for in one line, and what to do early, in the middle and late in the game.
-  - The Commander deck skills we already have cover reviewing, weakest cards, combos, upgrades and lands. New here are the star score, building within a budget and the guide.
+- Not suitable: claude-skills by mattshoe (fetches new code every time it is used, and includes a part that turns off permission questions).
+- In use for planning, as our own trimmed copy: claude-mtg-skills by guuse (MIT, Gettic's idea on 1 January to take out what we don't want). It finds cards, and builds, upgrades, rates and explains Commander decks.
+  - Taken out: the part that reads the memory of MTG Arena (never downloaded), reading EDHREC and Moxfield automatically, and uploading decks to GitHub by itself.
+  - Put in: a count of which cards popular public Archidekt decks with the same commander play. It reads one deck a second, keeps the answer for a week and lists the decks it used.
+  - Weaker than the original: it looks at 12 to 25 decks, where EDHREC uses many more, so for rare commanders it is only a hint. No ready average deck, and no lists per theme or budget. A Moxfield deck has to be pasted.
+  - Ideas for the app: build the best deck for the chosen bracket first and then make it cheaper with cards that do the same job (ours can use cards you own first), a strict score where a deck that only works gets 3 of 5 stars, which bracket a deck really is and what would move it, and a guide per deck.
 
 ### Third search (1 January 2027, read about only, none tried)
 

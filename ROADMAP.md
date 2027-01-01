@@ -62,6 +62,9 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 Keep older versions of a deck, so you can compare them or go back
 - 💡 See the known card combos in your deck
 - 💡 Copy a deck to MTG Arena (later, with the other formats)
+- 💡 Learn Magic in short practice matches, one new thing at a time
+- 💡 A solo path: win matches against the computer to open the next one
+- 💡 Practice puzzles: start in the middle of a game and find the way to win
 - 💡 Save a practice game, watch it again and share it with a link
 - 💡 Suggestions for cards you already own, with the box they are in
 - 💡 "This new card fits in one of your decks"
