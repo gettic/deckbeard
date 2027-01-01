@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="242" height="30" viewBox="0 0 242 30" role="img" aria-label="artwork: free AI image tools">
+  <clipPath id="r"><rect width="242" height="30" rx="5"/></clipPath>
+  <g clip-path="url(#r)"><rect width="80" height="30" fill="#3a3a40"/><rect x="80" width="162" height="30" fill="#c8102e"/></g>
+  <g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+    <text x="40.0" y="20" fill="#fff" textLength="58">artwork</text>
+    <text x="161.0" y="20" fill="#fff" textLength="140">free AI image tools</text>
+  </g>
+</svg>
