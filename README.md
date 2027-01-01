@@ -1,10 +1,12 @@
-# Made with AI, by a player, not a programmer
+<p align="center">
+  <img src="art/made-with-ai.png" width="800" alt="Made with AI, by a player, not a programmer. Everything here, the code, the plans and the artwork, is made with AI (Claude and free image tools). I'm no programmer. I'm just an old-school nerd who loves playing Magic, so I wanted to make this.">
+</p>
 
-**Everything here, the code, the plans and the artwork, is made with AI (Claude and free image tools). I'm no programmer. I'm just an old-school nerd who loves playing Magic, so I wanted to make this.**
+<h1 align="center">MTG Wizzard</h1>
 
-# MTG Wizzard
-
-<img src="art/mascot.jpg" width="420" alt="An old wizard with cards flying around him in red fire">
+<p align="center">
+  <img src="art/mascot.jpg" width="420" alt="An old wizard with cards flying around him in red fire">
+</p>
 
 An all-in-one app for your Magic: The Gathering cards, running on your own server:
 
