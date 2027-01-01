@@ -151,6 +151,8 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
         .inner_size(1280.0, 820.0)
         .min_inner_size(420.0, 360.0)
         .theme(Some(tauri::Theme::Dark))
+        // So the page doesn't offer you the program you're already in.
+        .initialization_script("window.deckbeardProgram = true")
         .menu(menu)
         // Only your server is shown in here. Other links open in your browser.
         .on_navigation(move |to| {

@@ -5,7 +5,9 @@ import { promisify } from "node:util";
 const slow = promisify(scrypt);
 const COST = { N: 2 ** 15, r: 8, p: 3, maxmem: 128 * 1024 * 1024 };
 const DAY = 24 * 60 * 60 * 1000;
-const KEEP = 90 * DAY;
+// "Stay logged in" lasts until you log out, or don't use it on that device for 90 days. Without it the browser forgets the login when it
+// closes, and here it ends after a day without use, for browsers that remember it anyway.
+const OLD = `used < ? - CASE stay WHEN 1 THEN ${90 * DAY} ELSE ${DAY} END`;
 const hashOf = (text) => createHash("sha256").update(text).digest("hex");
 
 export class Refused extends Error {
@@ -86,11 +88,11 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       return { id: Number(lastInsertRowid), name, owner: !!owner };
     });
   }
-  async function begin(person) {
+  async function begin(person, stay) {
     const token = randomBytes(32).toString("base64url");
-    await store.run("DELETE FROM devices.logins WHERE used < ?", now() - KEEP);
-    await store.run("INSERT INTO devices.logins VALUES (?, ?, ?)", hashOf(token), person.id, now());
-    return { token, person: { id: person.id, name: person.name, owner: !!person.owner } };
+    await store.run(`DELETE FROM devices.logins WHERE ${OLD}`, now());
+    await store.run("INSERT INTO devices.logins (token, person, used, stay) VALUES (?, ?, ?, ?)", hashOf(token), person.id, now(), stay ? 1 : 0);
+    return { token, stay: !!stay, person: { id: person.id, name: person.name, owner: !!person.owner } };
   }
   async function change(id, password) {
     const packed = await pack(goodPassword(password));
@@ -106,15 +108,15 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       ownerCode = makeCode();
       log(`\n  Nobody has a login yet. Open Deckbeard in your browser and type this code:\n\n      ${ownerCode}\n\n  Only someone who can read this log can make the first login.\n`);
     },
-    async first({ code, name, password }) {
+    async first({ code, name, password, stay }) {
       if (!ownerCode) throw new Refused(409, "There is already an owner. Log in instead.");
       brake.check("first");
       if (!same(code, ownerCode)) { brake.wrong("first"); throw new Refused(403, "That isn't the code. Look for the newest one in the log."); }
       const person = await add(name, password, true);
       ownerCode = null;
-      return begin(person);
+      return begin(person, stay === true);
     },
-    async login({ name, password }, known) {
+    async login({ name, password, stay }, known) {
       name = String(name ?? "").trim().slice(0, 60);
       const person = await store.get("SELECT * FROM people WHERE name = ?", name);
       // A device you logged in with before has its own count, so a stranger guessing can't keep you out.
@@ -125,17 +127,18 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       mine.wrong(key); // counted before the slow part, so many tries at once don't slip through
       if (!(await matches(String(password ?? "").slice(0, 200), person?.password ?? nobody)) || !person) throw new Refused(401, "Wrong name or password.");
       mine.right(key);
-      return begin(person);
+      return begin(person, stay === true);
     },
     /** Changes when the password does. Useless for logging in by itself. */
     knownMark: (person) => hashOf(`known:${store.id}:${person.id}:${person.password}`),
     async markFor(id) { const p = await store.get("SELECT id, password FROM people WHERE id = ?", id); return p && this.knownMark(p); },
     async who(token) {
       if (!token) return null;
-      const row = await store.get("SELECT p.id, p.name, p.owner, p.currency, p.sort, p.panel, p.sets, p.show, l.used FROM devices.logins l JOIN people p ON p.id = l.person WHERE l.token = ? AND l.used > ?", hashOf(token), now() - KEEP);
+      const row = await store.get(`SELECT p.id, p.name, p.owner, p.currency, p.sort, p.panel, p.sets, p.show, l.used, l.stay FROM devices.logins l JOIN people p ON p.id = l.person WHERE l.token = ? AND NOT (${OLD})`, hashOf(token), now());
       if (!row) return null;
-      if (now() - row.used > DAY) await store.run("UPDATE devices.logins SET used = ? WHERE token = ?", now(), hashOf(token));
-      return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show };
+      const again = now() - row.used > DAY / 24;
+      if (again) await store.run("UPDATE devices.logins SET used = ? WHERE token = ?", now(), hashOf(token));
+      return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show, stay: !!row.stay, again };
     },
     logout: (token) => store.run("DELETE FROM devices.logins WHERE token = ?", hashOf(token ?? "")),
     people: () => store.all("SELECT id, name, owner FROM people ORDER BY name"),
@@ -149,7 +152,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
         brake.right(`change:${me.id}`);
       } else if (!me.owner || person.owner) throw new Refused(403, "Only the owner can do that.");
       await change(person.id, password);
-      return person.id === me.id ? begin(person) : null;
+      return person.id === me.id ? begin(person, me.stay) : null;
     },
     /** From the server's own console, never from the web. */
     async forgot(name) {
@@ -158,14 +161,14 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       forgotten = { code: makeCode(), person: person.id, until: now() + 15 * 60 * 1000 };
       return { code: forgotten.code, name: person.name };
     },
-    async useForgotten({ code, password }) {
+    async useForgotten({ code, password, stay }) {
       brake.check("forgot");
       if (!forgotten || forgotten.until < now() || !same(code, forgotten.code)) { brake.wrong("forgot"); throw new Refused(403, "That code is wrong or too old. Make a new one on the server."); }
       const { person } = forgotten;
       goodPassword(password);
       forgotten = null;
       await change(person, password);
-      return begin(await store.get("SELECT * FROM people WHERE id = ?", person));
+      return begin(await store.get("SELECT * FROM people WHERE id = ?", person), stay === true);
     },
   };
 }

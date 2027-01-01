@@ -15,6 +15,7 @@ const SAFE = {
 const CONDITIONS = ["MT", "NM", "EX", "GD", "LP", "PL", "PO"];
 const LANGS = ["en", "de", "fr", "it", "es", "pt", "ja", "ko", "ru", "zhs", "zht"];
 const PAGE = 200;
+const YEAR = 400 * 24 * 60 * 60;
 const PANELS = ["grey", "ember", "night", "forest", "dusk", "black"]; // the color behind the big card
 const KIND = "o.id, o.printing, o.finish, o.condition, o.lang, o.quantity";
 const PRICE = "CASE o.finish WHEN 'nonfoil' THEN p.eur WHEN 'foil' THEN p.eur_foil END";
@@ -193,6 +194,10 @@ export function makeWeb(app, { site, version }) {
       if (app.trouble && name !== "GET state") throw new Refused(503, "Deckbeard can't open your collection right now.");
       const token = cookies.deckbeard;
       const person = app.trouble ? null : await app.logins.who(token);
+      // Without an age the browser forgets it when it closes. 400 days is the most a browser allows, and it starts over each time you use it.
+      const set = [];
+      const cookie = (k, v, age) => set.push(`${k}=${v}; Path=/; HttpOnly; SameSite=Lax${age == null ? "" : `; Max-Age=${age}`}${secure ? "; Secure" : ""}`);
+      if (person?.stay && person.again) { cookie("deckbeard", token, YEAR); res.setHeader("Set-Cookie", set.splice(0)); }
       const picture = url.pathname.match(/^\/api\/picture\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/);
       if (!Object.hasOwn(open, name) && !person) throw new Refused(401, "Log in first.");
       if (picture && req.method === "GET") {
@@ -210,13 +215,11 @@ export function makeWeb(app, { site, version }) {
         return res.end(drawing);
       }
       if (!work) throw new Refused(404, "There is nothing here.");
-      const set = [];
-      const cookie = (k, v, age) => set.push(`${k}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure ? "; Secure" : ""}`);
       const result = await work({
         person, token, query: url.searchParams, known: cookies.deckbeard_known,
         body: req.method === "POST" ? await readBody(req) : {},
-        enter: async ({ token: fresh, person: who }) => {
-          cookie("deckbeard", fresh, 7776000); cookie("deckbeard_known", await app.logins.markFor(who.id), 31536000);
+        enter: async ({ token: fresh, stay, person: who }) => {
+          cookie("deckbeard", fresh, stay ? YEAR : null); cookie("deckbeard_known", await app.logins.markFor(who.id), YEAR);
           return { person: who };
         },
         leave: () => cookie("deckbeard", "", 0),

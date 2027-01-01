@@ -25,6 +25,7 @@ const password = "a long enough password";
 
 const page = await open({ viewport: { width: 1280, height: 800 } });
 await page.getByRole("heading", { name: "Make the first login" }).waitFor();
+assert.equal(await page.getByRole("link", { name: "Download the PC program" }).count(), 1);
 await look(page, "first-login");
 await page.getByLabel("Code from the log").fill("AAAA-AAAA-AAAA");
 await page.getByLabel("Your name").fill("Merlin");
@@ -44,8 +45,8 @@ const addOne = async (text, number, seen) => {
   await name.fill(text);
   if (number) await page.getByRole("option").first().waitFor(); // the others: Enter before the list is there
   await page.keyboard.press("Enter");
-  await page.getByText(/There (is|are) \d+ version/).waitFor();
-  if (number) { await page.keyboard.type(number); await page.getByText("1 version fits.").waitFor(); await page.keyboard.press("Enter"); }
+  await page.locator(".what").getByText(/^\d+ versions?, newest first/).waitFor();
+  if (number) { await page.keyboard.type(number); await page.locator(".what").getByText("1 version fits.").waitFor(); await page.keyboard.press("Enter"); }
   await page.keyboard.press("Enter");
   await page.locator(".just").getByText(seen).waitFor();
 };
@@ -83,11 +84,11 @@ await page.getByRole("row", { name: /Counterspell/ }).waitFor();
 await look(page, "list");
 await order("Set, then card number");
 await page.locator("th.part").first().waitFor();
-assert.deepEqual(await headings(), ["Commander Masters CMM, 2 cards", "Commander 2021 C21, 1 card"]);
+assert.deepEqual(await headings(), ["Commander Masters CMM · 2 cards", "Commander 2021 C21 · 1 card"]);
 await look(page, "list-by-set");
 await page.getByRole("button", { name: "Pictures" }).click();
 await card("Counterspell").waitFor();
-assert.deepEqual(await headings(), ["Commander Masters CMM, 2 cards", "Commander 2021 C21, 1 card"]);
+assert.deepEqual(await headings(), ["Commander Masters CMM · 2 cards", "Commander 2021 C21 · 1 card"]);
 await look(page, "by-set");
 await page.getByRole("button", { name: /^Commander 2021/ }).click();
 await card("Counterspell").waitFor({ state: "detached" }); await card("Sol Ring").waitFor();
@@ -109,7 +110,7 @@ await page.getByRole("searchbox", { name: "Search my cards" }).fill(""); await c
 // The page of one card, where you can say that it's another kind. Only the keyboard.
 await card("Counterspell").click(); await page.keyboard.press("Enter");
 await page.getByRole("heading", { name: "Counterspell" }).waitFor();
-await page.getByRole("button", { name: "Change Near mint, not foil" }).press("Enter");
+await page.getByRole("button", { name: "Change Near mint" }).press("Enter");
 await page.getByLabel("Foil", { exact: true }).selectOption("Etched foil"); await page.getByLabel("Condition").selectOption("Excellent");
 await page.getByRole("button", { name: "Save" }).press("Enter");
 await page.getByText("Excellent, etched foil").waitFor();
@@ -124,17 +125,17 @@ await look(page, "settings");
 // The groups under Settings each have their own address, so Back works.
 const group = async (name) => { await page.locator(".rail").getByRole("link", { name, exact: true }).click(); await page.waitForFunction((n) => document.title.startsWith(`${n}, Settings`), name); };
 await group("Theme"); assert.match(page.url(), /#me\/theme$/);
-await Promise.all([saved("show"), page.getByLabel("Show the picked card").selectOption("row")]);
+await Promise.all([saved("show"), page.getByRole("radio", { name: "Under the row" }).check({ force: true })]);
 await look(page, "settings-theme");
 await group("Server"); await page.getByText(/of at most 5 GB used/).waitFor(); await look(page, "settings-server");
-await page.goBack(); await page.getByLabel("Show the picked card").waitFor();
-await group("My account"); await page.getByLabel("Old password").waitFor(); await look(page, "settings-account");
-await group("People");
+await page.goBack(); await page.getByRole("group", { name: "Show the picked card" }).waitFor();
+assert.ok(await page.getByRole("radio", { name: "Under the row" }).isChecked());
+await group("Accounts"); await page.getByLabel("Old password").waitFor();
 await page.getByLabel("Their name").fill("Morgana");
 await page.getByLabel("Their first password").fill(password);
 await page.getByRole("button", { name: "Add a friend" }).click();
 await page.getByText("Friend", { exact: true }).waitFor();
-await look(page, "settings-people");
+await look(page, "settings-accounts");
 
 // The picked card in a strip under its row: with the mouse, and with the keyboard.
 await page.getByRole("link", { name: "Cards", exact: true }).click();
@@ -157,8 +158,23 @@ if (installer) {
 assert.ok((await page.getByRole("link", { name: "Tell us" }).getAttribute("href")).endsWith(`&version=${version}`));
 await page.getByText(`Version ${version}`).waitFor();
 
+// Logging in again on the PC: only the name is remembered, and only when you want that.
+const logOut = async () => { await page.getByRole("link", { name: "Settings" }).first().click(); await group("Accounts"); await page.getByRole("button", { name: "Log out" }).click(); await page.getByRole("button", { name: "Log in" }).waitFor(); };
+const loginCookie = async () => (await page.context().cookies()).find((c) => c.name === "deckbeard");
+const logIn = async () => { await page.getByLabel("Password").fill(password); await page.keyboard.press("Enter"); await page.getByText(/worth about/).waitFor(); };
+assert.equal((await loginCookie()).expires, -1, "Without Stay logged in, the browser has to forget it");
+await logOut(); assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "");
+await page.getByLabel("Name", { exact: true }).fill("Merlin"); await page.getByLabel("Remember my username").check(); await page.getByLabel("Stay logged in").check();
+await look(page, "log-in"); await logIn();
+assert.ok((await loginCookie()).expires > Date.now() / 1000 + 300 * 86400, "Stay logged in has to last");
+await logOut(); assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "Merlin"); assert.equal(await page.getByLabel("Password").inputValue(), "");
+assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes(password), "The password is kept in the browser");
+await page.getByLabel("Remember my username").uncheck(); await logIn();
+await logOut(); assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "");
+
 const phone = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-await phone.getByLabel("Name").fill("Morgana");
+await phone.getByLabel("Name", { exact: true }).waitFor(); assert.equal(await phone.getByRole("link", { name: "Download the PC program" }).count(), 0);
+await phone.getByLabel("Name", { exact: true }).fill("Morgana");
 await phone.getByLabel("Password").fill("wrong password");
 await phone.getByRole("button", { name: "Log in" }).tap();
 await phone.getByText("Wrong name or password.").waitFor();
@@ -180,14 +196,16 @@ await phone.getByRole("link", { name: "Open card" }).waitFor();
 await look(phone, "phone-big-card");
 await phone.goBack(); await phone.getByRole("button", { name: "Show big card" }).waitFor();
 await phone.getByRole("button", { name: "Close" }).tap(); await phone.getByRole("button", { name: "Show big card" }).waitFor({ state: "hidden" });
-// Settings on a phone: the groups are a row at the top, and someone who isn't the owner doesn't see the owner's.
+// Settings on a phone starts with a list of the groups, and someone who isn't the owner doesn't see the owner's.
 await phone.getByRole("link", { name: "Settings" }).last().tap();
-const groups = phone.locator(".top .groups a"); await groups.first().waitFor();
-assert.deepEqual(await groups.allInnerTexts(), ["General", "Theme", "My account", "About"]);
-await groups.filter({ hasText: "My account" }).tap(); await phone.getByRole("button", { name: "Log out" }).waitFor();
+const groups = phone.locator(".list a"); await groups.first().waitFor();
+assert.deepEqual(await groups.locator("b").allInnerTexts(), ["General", "Theme", "Accounts", "About"]);
+await groups.filter({ hasText: "Accounts" }).tap(); await phone.getByRole("button", { name: "Log out" }).waitFor();
 await look(phone, "phone-settings");
-await phone.goto(new URL("#me/people", phone.url()).href); await phone.getByLabel("Show prices in").waitFor(); assert.equal(await phone.getByLabel("Their name").count(), 0);
-await phone.goto(new URL("#me/account", phone.url()).href); await phone.getByRole("button", { name: "Log out" }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
+assert.equal(await phone.getByLabel("Their name").count(), 0);
+await phone.getByRole("link", { name: "Settings" }).first().tap(); await groups.first().waitFor();
+await phone.goto(new URL("#me/server", phone.url()).href); await groups.first().waitFor(); assert.equal(await phone.getByText(/GB used/).count(), 0);
+await phone.goto(new URL("#me/accounts", phone.url()).href); await phone.getByRole("button", { name: "Log out" }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
 
 await browser.close();
 assert.deepEqual(problems, [], "The browser complained");

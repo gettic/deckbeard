@@ -70,7 +70,7 @@ export function openStore(data, config) {
 
   // Logged-in devices. Kept on the fast drive, so a visit doesn't wake the big disk.
   db.exec(`ATTACH ${literal(join(config, "devices.db"))} AS devices;
-    CREATE TABLE IF NOT EXISTS devices.logins (token TEXT PRIMARY KEY, person INTEGER NOT NULL, used INTEGER NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS devices.logins (token TEXT PRIMARY KEY, person INTEGER NOT NULL, used INTEGER NOT NULL, stay INTEGER NOT NULL);`);
   // Logins belong to one collection. In another one, the same number can be somebody else.
   if (before?.id !== id) { db.exec("DELETE FROM devices.logins"); writeFileSync(seen, JSON.stringify({ id })); }
 
