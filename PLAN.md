@@ -781,7 +781,7 @@ The PC program doesn't have to talk to the server yet.
 - the collection is kept in its own folder, so an update never touches it
 
 **How the self-update works:**
-- The program looks for a new version on our GitHub page when it starts, says what is new, and only updates after a click. It never installs anything in secret.
+- The program looks for a new version on our GitHub page when it starts, every hour, and when you come back to it (from 0.0.4, after Gettic's test on 1 January), says what is new, and only updates after a click. It never installs anything in secret.
 - Every update is signed with our own free key, and the program refuses anything else. [Tauri's updater](https://v2.tauri.app/plugin/updater/) always requires this. It is not the paid Windows signature, so the warning stays.
 - The key is kept as a secret on GitHub, never in the code. If it is lost, people have to download the program again by hand, so it needs a safe backup.
 - On Windows the program closes while it updates.

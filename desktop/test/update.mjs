@@ -31,13 +31,18 @@ function onlyOne(version) {
 mkdirSync("pictures", { recursive: true });
 
 let damaged = false;
+let released = false;
+let looks = 0;
 let downloads = 0;
 if (feed) {
   const setup = readdirSync(feed).find((f) => f.endsWith("-setup.exe"));
   const latest = JSON.parse(readFileSync(join(feed, "latest.json"), "utf8"));
   latest.platforms["windows-x86_64"].url = "http://127.0.0.1:8787/setup.exe";
   createServer((req, res) => {
-    if (req.url === "/latest.json") return res.end(JSON.stringify(latest));
+    if (req.url === "/latest.json") {
+      looks++;
+      return res.end(JSON.stringify(released ? latest : { ...latest, version: "0.0.0" }));
+    }
     downloads++;
     const file = readFileSync(join(feed, setup));
     if (damaged) file[file.length >> 1] ^= 255;
@@ -78,6 +83,25 @@ const oldText = await text(page, "version");
 console.log("Opened:", oldText);
 assert.notEqual(oldText, `Version ${newVersion}`);
 assert.match(await page.locator("main").textContent(), /More is coming later/);
+
+if (feed) {
+  // The new version comes out while the program is open. Only the clock is moved, the rest is real.
+  const later = (minutes) => page.evaluate((m) => { const now = Date.now; Date.now = () => now() + m * 60000; }, minutes);
+  await status(page, "You have the newest version. Last checked at");
+  await later(11);
+  const before = looks;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  for (let i = 0; i < 20 && looks === before; i++) await sleep(500);
+  assert.equal(looks, before + 1, "It did not look when the window came back");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await sleep(2000);
+  assert.equal(looks, before + 1, "It looks too often");
+  released = true;
+  await later(61);
+  await page.waitForFunction(() => !document.getElementById("update").hidden, null, { timeout: 90000 });
+  assert.equal(await text(page, "version"), oldText);
+  console.log("It finds a new version while it stays open");
+}
 await status(page, `Version ${newVersion} is ready`);
 await page.screenshot({ path: "pictures/before-update.png" });
 
@@ -94,7 +118,7 @@ if (feed) {
   assert.equal(await text(page, "version"), oldText);
   damaged = false;
   console.log("A damaged update is refused");
-  await page.click("#again");
+  await page.click("#check");
   await status(page, `Version ${newVersion} is ready`);
 }
 
