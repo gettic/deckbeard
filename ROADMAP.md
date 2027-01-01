@@ -57,7 +57,15 @@ What MTG Wizzard should be able to do. Nothing is built yet, and everything can 
 - 💡 See what your friends own, if they allow it
 - 💡 A list of lent cards: who has what
 - 💡 Trade lists
-- 💡 Keep score of real games with one phone on the table, and see how your decks do
+- 💡 One phone on the table keeps life, commander damage and turns, and saves the game
+- 💡 Scores per player and per deck from your real games
+- 💡 Play far apart with your real cards over webcam or phone camera, and click a card to see what it is
+- 💡 Play far apart with digital cards in the browser
+- 💡 Plan a game night, send an invite link, and let guests join without an account
+- 💡 See the bracket of each deck before you start, so the decks fit together
+- 💡 Ask a rules question during a game
+- 💡 Choose what your friends can see: nothing, your decks, or your collection too
+- 💡 Get a suggestion for a deck you haven't played for a while
 
 ## 5. Running it
 - 📝 Install it on your own Unraid server

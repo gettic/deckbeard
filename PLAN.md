@@ -95,6 +95,33 @@ What the report has to be honest about:
 - The computer player: Forge says its own is best with attacking and midrange decks, and bad with most combo decks. A combo deck can look worse than it is.
 - So the report says how sure it is, instead of giving a bare number.
 
+#### Playing with friends, worked out (1 January 2027, suggestions; projects read about only, none tried)
+Ways to play:
+
+| Way | What it is | What to build on |
+|---|---|---|
+| Around one table | One phone in the middle keeps life, commander damage, poison, turns and time. The game is saved by itself | The Gathering (https://github.com/cfbender/the-gathering, MPL-2.0) and Deck Lotus (MIT) both do this |
+| Far apart, with real cards | Everyone points a phone or webcam at their own cards. Click a card in someone's picture to see what it is | The Gathering: 2 to 10 players, rejoin after losing the connection, watchers |
+| Far apart, with digital cards | Play in the browser with the decks in the app. The program knows the rules, but not every card works yet | phase (Apache-2.0), which has its own server for playing together |
+| Digital cards without rules | A free table where players move the cards themselves. Every card works | Could grow from our own practice table |
+
+Around the game:
+- Groups: a server can hold several groups of friends, each with their own games and scores.
+- Game night: pick a date, see who comes, and get an invite link. Messages through Discord could be a choice.
+- Before the game: everyone picks a deck, and the app shows the Commander bracket of each, so the decks fit together.
+- Guests can join one game without an account.
+- After the game: who won, with which deck, how long it took and how fun it was. Then scores per person and per deck. Real results also help the deck reports, next to the computer matches.
+- Deck chooser: suggests a deck you haven't played for a while.
+- Rules question during a game: Claude looks it up in the official rules and names the rule.
+- Each person chooses what friends can see: nothing, decks only, or the collection too. Prices are a separate choice.
+- Borrowing: ask for a card, the owner says yes, and the app remembers who has it and which box it goes back to.
+- Trades: compare want lists with spare cards, and show if a trade is about even.
+
+Watch out for:
+- Webcam video does not go through a normal web proxy or Cloudflare's proxy. It needs its own open ports on the router, which shows the home internet address to the players, or a relay service. Cloudflare has one that The Gathering's guide calls free up to 1,000 GB a month.
+- Hidden cards stay hidden: the server must never send someone's hand to the other players.
+- Suggested order: the life counter with game history first (small, and useful right away), then webcam or digital play.
+
 ### 4. Claude connects to the app
 - Gettic wants Claude to be able to connect to the app (1 January).
 - The app gets its own connection for Claude (an "MCP server"), so Claude can look up what I own, where it is, and my decks.
@@ -204,14 +231,15 @@ One person's folders for building MTG Arena decks with Claude. Last changed Augu
 | App | What it already has | License |
 |---|---|---|
 | Bindarr (https://github.com/thenotoriousJeremy/bindarr, demo: https://bindarr.dev/demo/) | Docker, own logins, phone scanning, binders by page and pocket, boxes by row and divider, decks, trades, ManaBox and Moxfield files, Android app. Most used of these | MIT |
+| Deck Lotus (https://github.com/madeofpendletonwool/deck-lotus), found later on 1 January | The closest to our plan. Docker, own logins, decks, collection, boxes and binders with pick and put-back lists, practice table, life counter, loans and trades, nine color themes, backups, an Android app that scans without pressing a button, a connection for Claude, and test matches between decks through phase. Made mostly by one person since October 2025 | MIT |
 | PakTrak (https://github.com/Addison16/PakTrak) | Unraid guide, scans a binder page or a stack, binders and boxes, decks that show where each card is, friends, works offline, dark mode. Started September 2026 | AGPL-3.0 |
 | OpenMTG (https://github.com/DredBaron/OpenMTG) | Docker, own logins, live Scryfall search, decks, trades, lent cards, locations | AGPL-3.0 |
 | Scrybox (https://github.com/Brenttime/scrybox) | Magic-only version of Bindarr, syncs decks from Moxfield. Storage places were removed | MIT |
 | MTG Library (https://github.com/daveSoupy/MTG-Card-Library) | Warns when two decks want the same card, and makes a pick list per box. One user, no login | MIT |
 | SortR (https://github.com/OutMyFocus/SortR) | Sorting rules by price, color, type or deck, and "sort in passes": how to sort a big pile with few piles on the table. Also runs a 3D-printed sorting machine | MIT |
 
-- None of their descriptions mention these parts of our plan: working out the whole storage setup for you, files for boxes that fit, Claude connected to your collection, and test matches with a report.
-- Choice to make before building: start from Bindarr (MIT lets us change and share it if we keep its license text), or make everything ourselves and borrow ideas. Suggestion: try Bindarr and PakTrak in a test copy first, and lean towards building on Bindarr so the time goes into the new parts.
+- Correction: Deck Lotus does have a connection for Claude and test matches between decks. None of the descriptions mention working out the whole storage setup for you, or files for boxes that fit.
+- Choice to make before building: start from an existing app, or make everything ourselves and borrow ideas. Suggestion since finding Deck Lotus: compare it with Bindarr in a test copy first, and lean towards building on Deck Lotus (MIT lets us change and share it if we keep its license text). Our time then goes into storage planning, boxes, playing with friends and the look.
 - PakTrak and OpenMTG are AGPL, the same as ours, so their code may be used with credit.
 - Ideas to borrow: pick list per box when building a deck, sorting a pile in passes, the same card wanted by two decks, working offline, undo a whole scan, lent cards.
 
@@ -366,7 +394,8 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 6. The connection for Claude (small, so it could also come right after the collection)
 
 ## Still to decide
-- Build on Bindarr, or make everything ourselves?
+- Build on Deck Lotus or Bindarr, or make everything ourselves?
+- Playing far apart: webcam with real cards, digital cards, or both?
 - What should the app do for me first?
 - Which Unraid server?
 - Which boxes and binders do I have now, and roughly how many cards?
