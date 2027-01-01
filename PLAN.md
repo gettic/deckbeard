@@ -683,9 +683,9 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - The policy doesn't say if "MTG" in an app name is allowed. Decide on the name before the first version comes out.
 
 ## Order: small versions (Gettic, 1 January)
-The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.01. Which feature goes in which version is a suggestion from Claude, and can change.
+The [roadmap](ROADMAP.md) is sorted into versions, starting with 0.0.1. Which feature goes in which version is a suggestion from Claude, and can change.
 
-Version 0.01 is done when:
+Version 0.0.1 is done when:
 - it runs in Docker, and opens in the browser on PC and phone, in black and red
 - you can type a name, pick the right version, set quantity, foil, condition and language, and see it in your collection
 - each card shows its picture, its Cardmarket price in kroner with the euro price next to it, and a link to Cardmarket

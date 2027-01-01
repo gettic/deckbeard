@@ -8,19 +8,19 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 
 | Version | What you get |
 |---|---|
-| [0.01](#version-001) | The first small version |
-| [0.02](#version-002) | Your cards in and out, safely |
-| [0.03](#version-003) | Scanning |
-| [0.04](#version-004) | Where every card goes |
-| [0.05](#version-005) | Decks |
-| [0.06](#version-006) | Printing and supplies |
-| [0.07](#version-007) | Your friends join |
-| [0.08](#version-008) | Claude helps |
-| [0.09](#version-009) | Practice and test matches |
-| [0.10](#version-010) | Play together |
+| [0.0.1](#version-001) | The first small version |
+| [0.0.2](#version-002) | Your cards in and out, safely |
+| [0.0.3](#version-003) | Scanning |
+| [0.0.4](#version-004) | Where every card goes |
+| [0.0.5](#version-005) | Decks |
+| [0.0.6](#version-006) | Printing and supplies |
+| [0.0.7](#version-007) | Your friends join |
+| [0.0.8](#version-008) | Claude helps |
+| [0.0.9](#version-009) | Practice and test matches |
+| [0.0.10](#version-0010) | Play together |
 | [Later](#ideas-for-later) | Ideas without a version yet |
 
-## Version 0.01
+## Version 0.0.1
 **The first small version.** Look up a card, add it, and see it in your collection.
 
 - 📝 Install it on your own Unraid server
@@ -33,7 +33,7 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 - 📝 Prices in Danish kroner to start with, or pick another currency such as euros or dollars
 - 📝 Automatic tests before every update
 
-## Version 0.02
+## Version 0.0.2
 **Your cards in and out, safely.** So nothing you add can get lost.
 
 - 📝 Automatic backups, and an easy way to put one back
@@ -44,12 +44,12 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 - 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
 - 📝 A setup guide for beginners
 
-## Version 0.03
+## Version 0.0.3
 **Scanning.** Add cards with the camera instead of typing.
 
 - 📝 Scan cards with your phone camera, or with a webcam on your PC
 
-## Version 0.04
+## Version 0.0.4
 **Where every card goes.** The storage part.
 
 - 📝 Every card has a place: a box, a binder or a deck box
@@ -60,7 +60,7 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 - 📝 Search for a card and see where it is
 - 📝 When a box is full, get told how to split it without sorting everything again
 
-## Version 0.05
+## Version 0.0.5
 **Decks.** Build and check decks with the cards you own.
 
 - 📝 Made for Commander and Jumpstart first
@@ -73,7 +73,7 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 - 📝 Jumpstart: keep each themed pack together, pick two for a game, and get a list to split them again afterwards
 - 📝 Jumpstart checklist: see which themes and versions of a set you have, and which are missing
 
-## Version 0.06
+## Version 0.0.6
 **Printing and supplies.** Proxies, boxes, sleeves and deck boxes.
 
 - 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
@@ -81,7 +81,7 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 - 📝 Keep count of your spare deck boxes and sleeves, by color
 - 📝 Ask "what if I buy 5 more decks?" and see which sleeves and boxes you need to buy
 
-## Version 0.07
+## Version 0.0.7
 **Your friends join.** Everyone gets their own login and collection.
 
 - 📝 Several people on one server, each with their own login and collection
@@ -89,12 +89,12 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 - 📝 Other themes to choose from, for each person
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
 
-## Version 0.08
+## Version 0.0.8
 **Claude helps.** Connect Claude to your collection.
 
 - 📝 Let Claude look at your collection and help you build decks
 
-## Version 0.09
+## Version 0.0.9
 **Practice and test matches.** Find out how good a deck really is.
 
 - 📝 A practice table to play your deck alone, with undo
@@ -102,7 +102,7 @@ What MTG Wizzard should be able to do, one small version at a time. Nothing is b
 - 📝 Choose the opponents: your friends' decks, ready-made Commander decks, or other decks you search for
 - 📝 Get a report from Claude: what goes wrong, which cards to change, and whether a change made the deck better or worse
 
-## Version 0.10
+## Version 0.0.10
 **Play together.** With friends, near or far away.
 
 - 📝 Play against your friends
