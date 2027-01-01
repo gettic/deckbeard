@@ -1,6 +1,6 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Nothing is built yet, and everything can still change.
+What Deckbeard should be able to do, one small version at a time. Version 0.0.1 is out, and 0.0.2 is next. Everything can still change.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new/choose).
 
@@ -24,10 +24,10 @@ What Deckbeard should be able to do, one small version at a time. Nothing is bui
 ## Version 0.0.1
 **Two empty shells.** First the Unraid version: a small website where you download the installer for the PC program. Then the PC program, which opens a black window that says more is coming. From here on, every new version adds something to both.
 
-- 📝 Install it on your own Unraid server
-- 📝 Download the PC program from its website: one installer, nothing else to install, for people who prefer that
-- 📝 The desktop program updates itself: it tells you about a new version, and you click to get it
-- 📝 Automatic tests before every update
+- ✅ Install it on your own Unraid server
+- ✅ Download the PC program from its website: one installer, nothing else to install, for people who prefer that
+- ✅ The desktop program updates itself: it tells you about a new version, and you click to get it
+- ✅ Automatic tests before every update
 
 ## Version 0.0.2
 **Your first cards.** Look up a card, add it, and see it in your collection.

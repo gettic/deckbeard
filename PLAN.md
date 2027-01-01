@@ -2,7 +2,9 @@
 
 **The name:** Deckbeard, chosen by Gettic on 1 January 2027: a wizard with a big beard, and a joke on "neckbeard", because Magic players are big nerds. Until then it was called MTG Wizzard. "Cardkeeper" was dropped because 62 GitHub projects already use it.
 
-We are only collecting inputs. Nothing gets built until Gettic says so.
+**Building since 1 January 2027, when Gettic said go.** Version 0.0.1 is out. New ideas still go in here first.
+
+**The guide:** the [wiki](https://github.com/gettic/deckbeard/wiki) is for people who are not tech nerds (Gettic, 1 January). Every change people can see is written there too, in the same go. The pages are in the `wiki` folder and are copied to the wiki by themselves.
 
 ## The goal
 One app that:
