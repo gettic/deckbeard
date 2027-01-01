@@ -43,7 +43,7 @@ What Deckbeard should be able to do, one small version at a time. Nothing is bui
 **Your cards in and out, safely.** So nothing you add can get lost.
 
 - 📝 Automatic backups, and an easy way to put one back
-- 📝 A copy of your collection outside your house, so it is safe even if your server breaks. Lots of places to choose from, such as Google Drive, OneDrive, Dropbox, Proton Drive, MEGA or your own second server
+- 📝 A copy of your collection outside your house, so it is safe even if your server breaks. Google Drive and MEGA first
 - 📝 Download your own collection whenever you want
 - 📝 Load and save card files for ManaBox and Moxfield
 - 📝 Add a whole ready-made Commander deck by picking its name, without scanning
@@ -128,6 +128,7 @@ Not promised, and not in a version yet. Tell us which ones you want most.
 - 💡 See only your spares, for trading
 - 💡 Mark cards as "bought, on its way" so you don't buy twice
 - 💡 Prices for sealed boxes and sleeves
+- 💡 More places for the copy outside your house: OneDrive, Dropbox, Proton Drive, your own second server and many more
 
 ### Storage
 - 💡 See how many cards would move before you switch to another way
