@@ -1,0 +1,44 @@
+# Roadmap
+
+What MTG Wizzard should be able to do. Nothing is built yet, and everything can still change.
+
+**Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/mtg-wizzard/issues/new/choose).
+
+💡 idea   📝 planned   🔨 being built   ✅ ready to use
+
+## 1. Your collection
+- 📝 Scan cards with your phone camera
+- 📝 Type a name, see suggestions as you type, and tap the right version
+- 📝 Set quantity, foil, condition and language
+- 📝 See pictures and prices
+- 📝 Choose where your collection lives: this app, ManaBox or Moxfield
+- 📝 Load and save card files for ManaBox and Moxfield
+- 💡 The same for Archidekt, Deckbox and Dragon Shield
+
+## 2. Storage
+- 📝 Every card has a place: a box, a binder or a deck box
+- 📝 Scan one card and see where it goes, or scan a pile and get one sorted list
+- 📝 Search for a card and see where it is
+- 📝 When a box is full, get told how to split it without sorting everything again
+- 📝 Files for 3D printing boxes that fit your cards
+- 💡 Printed labels and dividers that match your boxes
+
+## 3. Decks
+- 📝 Load your deck lists
+- 📝 See which cards you own, which are missing and which are in another deck
+- 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
+- 📝 Test a deck: mana curve, sample hands and draw odds
+- 💡 Suggestions for cards you already own, with the box they are in
+- 💡 "This new card fits in one of your decks"
+
+## 4. Playing with others
+- 📝 Several people on one server, each with their own login and collection
+- 💡 See what your friends own, if they allow it
+- 💡 A list of lent cards: who has what
+- 💡 Trade lists
+
+## 5. Running it
+- 📝 Install it on your own Unraid server
+- 📝 Dark mode
+- 📝 Works in the browser on phone and PC
+- 📝 Let Claude look at your collection and help you build decks

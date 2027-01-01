@@ -1,11 +1,15 @@
 # MTG Wizzard
 
-An all-in-one app for a Magic: The Gathering collection, to run on your own server:
+An all-in-one app for your Magic: The Gathering cards, running on your own server:
 
 - keep track of your cards, added with your phone camera or by typing
 - build and test decks
-- work out which card goes in which box, binder or deck box
+- find out which card goes in which box, binder or deck box
 
-**Status: planning.** There is no app yet. See [PLAN.md](PLAN.md).
+**We are still planning. There is no app to try yet.**
 
-This is an unofficial fan project, not made or approved by Wizards of the Coast.
+- **[See the roadmap](ROADMAP.md)**: everything we want it to do
+- **[Share an idea](https://github.com/gettic/mtg-wizzard/issues/new/choose)**: tell us what you would want (needs a free GitHub account)
+- [The full plan](PLAN.md): our working notes, with sources
+
+MTG Wizzard is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

@@ -160,7 +160,10 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - It also holds the ready-made Docker image, so an Unraid user can install and update it from the Unraid page.
 - No personal data, passwords or card lists ever go on GitHub.
 - Since the code is shared anyway, an AGPL license would fit and lets us use the CollectorVision scanner. The mtg-master code (MIT) can be used too, with credit.
-- Before it goes public: check Wizards' Fan Content Policy and Scryfall's rules for free fan apps, and whether the name "MTG Wizzard" is fine.
+- The GitHub is public from the start, with `ROADMAP.md` for friends to read and an idea form for their input (Gettic, 1 January). The roadmap is updated with every change to this plan.
+- Wizards' Fan Content Policy (https://company.wizards.com/en/legal/fancontentpolicy, read 1 January): the app must be free and carry their "unofficial" note, and may not use their logos, trademarks or mana symbols. So we draw our own color marks.
+- The policy doesn't say if "MTG" in an app name is allowed. Decide on the name before the first version comes out.
+- Still to check: Scryfall's rules for apps.
 
 ## Suggested order
 1. Collection, in Docker from the start
@@ -173,7 +176,7 @@ Because every card gets its place from day one, nothing has to be sorted twice.
 - What should the app do for me first?
 - Which Unraid server?
 - How friends reach the server safely from outside.
-- When to make the GitHub public. It is private for now: https://github.com/gettic/mtg-wizzard
+- Which license the code gets (AGPL is the suggestion). Until then others can read it but not reuse it.
 - Which boxes and binders do I have now, and roughly how many cards?
 
 ## Ideas to spitball
