@@ -1,0 +1,32 @@
+name: I tested it
+description: Tell us how it went. Half a test helps too.
+title: "Test: "
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you! Everyone can read this, so please leave out names, passwords, e-mail addresses and the address of anyone's Deckbeard page. Look at your pictures too. Need the steps? See [How to help](https://github.com/gettic/deckbeard/wiki/How-to-help)."
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you have to stop and think?
+      description: The most important one. If you were in doubt, others will be too.
+    validations:
+      required: true
+  - type: textarea
+    id: warning
+    attributes:
+      label: Did Windows or your antivirus warn you? What did it say?
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked, and what didn't?
+      description: The web page, the install, opening the program, the update
+  - type: input
+    id: pc
+    attributes:
+      label: Your Windows version and antivirus
+      placeholder: Windows 11, and the name of your antivirus
+  - type: input
+    id: phone
+    attributes:
+      label: Your phone and browser
