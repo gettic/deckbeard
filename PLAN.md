@@ -752,10 +752,26 @@ The PC program doesn't have to talk to the server yet.
 
 **The look of 0.1.0 (drawn with the frontend-design skill, shown to Gettic on 1 January):**
 - The ground is the dark red of the wizard's robe, with black for the top and for boxes you type in. The black borders of the cards then stand out.
-- My collection looks like a card box: a divider with a tab for each color, each tab a bit further to the right. Extra copies show as more cards behind the first.
+- My cards looks like a card box: a row of dividers, one for each color, with how many cards are in it. Click one to jump there. Extra copies show as more cards behind the first.
+- Two ways to show the cards: pictures, or a list with more cards on the screen.
 - Fire only around the card you have picked. Nothing else glows.
 - Fonts, all free under the OFL license: Grenze Gotisch only for the name Deckbeard, Grenze for headings, Alegreya Sans for the rest.
 - Themes stay possible: all colors have a name in one place.
+- Made with the accessibility skill too: text stands out clearly from its background, buttons are big enough for a thumb, everything works with only the keyboard, and color is never the only sign of something.
+
+**One menu for the whole roadmap.** Things only show up once they work, so there are no dead buttons. In 0.1.0 it's only My cards and Add cards.
+
+| In the menu | What goes there over time |
+| --- | --- |
+| Cards | My cards, sealed boxes, sleeves and deck boxes, cards lent out |
+| Decks | My decks (with how many you own, use and have free), Jumpstart, proxies |
+| Places | Boxes, binders and shelves, and where each card goes |
+| Play | Practice, test matches, playing with friends |
+| Shop | Cards I want, prices, Cardmarket |
+| Add cards (always there) | By name, by webcam, by phone, from a file |
+| Your name | Your password, colors, friends, backups, AI helpers, space used |
+
+On a phone, Cards, Decks, Add, Places and More are at the bottom, where a thumb reaches. Play, Shop and the rest are under More.
 
 **Logins in 0.1.0, made so a stranger can't take over:**
 - The server may already be open to the internet when it updates, so "the first one to open the page is the owner" isn't safe. The first time, Deckbeard writes a short code in its log on Unraid, and the page asks for it. Only someone who can open your Unraid can read it. The page and the wiki explain where to find it.
