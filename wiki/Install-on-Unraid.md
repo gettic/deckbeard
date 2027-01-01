@@ -1,4 +1,43 @@
-It only takes a few minutes, and you don't need to type any commands.
+Everything is filled in for you. You only have to get our template onto your server once, by pasting one line.
+
+## 1. Get the template
+
+1. Open your Unraid page, and click the **Terminal** button at the top right. It looks like this: **>_**
+2. Copy this line, paste it in the black window, and press Enter:
+
+   ```
+   wget -O /boot/config/plugins/dockerMan/templates-user/my-Deckbeard.xml https://raw.githubusercontent.com/gettic/deckbeard/main/unraid/deckbeard.xml
+   ```
+
+3. Close the window.
+
+All it does is put one small file, our template, in the folder where Unraid keeps your own templates. You can [read the file here](https://github.com/gettic/deckbeard/blob/main/unraid/deckbeard.xml) first if you like.
+
+## 2. Install Deckbeard
+
+1. Go to **Docker**, and click **Add Container** at the bottom.
+2. Open the **Template** list at the top, and choose **Deckbeard**. All the boxes are filled in.
+3. Do you want your cards on another drive? Then change the folder at **Your collection**. Otherwise, leave everything as it is.
+4. Click **Apply**, wait until it's finished, and click **Done**.
+5. Open `http://YOUR-SERVER:21993` in your browser, with your server's own address in place of `YOUR-SERVER`. You should see the wizard.
+
+   <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/website.png" width="640" alt="The Deckbeard website with the wizard on the left">
+
+This version doesn't save anything yet, so both folders stay empty for now. They are there from the start, so you don't have to change anything later.
+
+We also want to get Deckbeard into Unraid's **Apps** tab, so you can install it with a few clicks and skip the first part.
+
+## Updating
+
+On the **Docker** page, click **Check for Updates**. If there is a new version, click **apply update** next to Deckbeard.
+
+## Something unclear?
+
+[Tell us where you got stuck](https://github.com/gettic/deckbeard/issues/new/choose), so we can make it easier.
+
+## Without the template
+
+You can also fill in the form yourself.
 
 1. Open your Unraid page, go to **Docker**, and click **Add Container** at the bottom.
 2. Fill in two boxes:
@@ -26,13 +65,10 @@ It only takes a few minutes, and you don't need to type any commands.
 
    Click **Add**.
 6. Click **Apply**, wait until it's finished, and click **Done**.
-7. Open `http://YOUR-SERVER:21993` in your browser, with your server's own address in place of `YOUR-SERVER`. You should see the wizard.
 
-   <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/website.png" width="640" alt="The Deckbeard website with the wizard on the left">
+Then open the page like above.
 
-This version doesn't save anything yet, so both folders stay empty for now. They are there from the start, so you don't have to change anything later.
-
-## If you want the wizard as the icon
+### If you want the wizard as the icon
 
 Switch on **Advanced View** at the top right of the same page before step 6, and fill in:
 
@@ -40,11 +76,3 @@ Switch on **Advanced View** at the top right of the same page before step 6, and
 - **WebUI:** `http://[IP]:[PORT:21993]/`
 
 The WebUI line lets you open Deckbeard by clicking its icon.
-
-## Updating
-
-On the **Docker** page, click **Check for Updates**. If there is a new version, click **apply update** next to Deckbeard.
-
-## Something unclear?
-
-[Tell us where you got stuck](https://github.com/gettic/deckbeard/issues/new/choose), so we can make it easier.
