@@ -2,6 +2,7 @@
 
 **Get started**
 - [Install on Unraid](Install-on-Unraid)
+- [Open it from outside](Open-it-from-outside)
 - [The PC program](The-PC-program)
 - [Updating](Updating)
 

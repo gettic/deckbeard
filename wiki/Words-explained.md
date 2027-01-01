@@ -11,4 +11,11 @@
 | Installer | The file you open to put a program on your PC |
 | Version | Each new edition gets a number. A higher number is newer |
 | Scryfall | A website that knows every Magic card. Deckbeard will get card names and pictures from there |
-| Proxy | A printed stand-in for a real card, for playing at home |
+| Terminal | A black window where you write commands instead of clicking |
+| nano | A simple text editor for the terminal |
+| VPN | A private, encrypted way between your devices over the internet |
+| Tailscale | A VPN that is easy to set up, and that Unraid has a switch for |
+| WireGuard | The VPN that is built into Unraid |
+| Router | The box at home that connects you to the internet |
+| Reverse proxy | A small program that takes visitors from a web address to the right app |
+| Proxy (card) | A printed stand-in for a real card, for playing at home |

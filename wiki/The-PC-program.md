@@ -47,6 +47,16 @@ An update keeps your choice. To change it, remove Deckbeard first (see the botto
 
 This program isn't signed, so Windows or your antivirus may warn you about it. Signing means paying a company every year to confirm who made a program, and we don't do that.
 
+Windows may show this window. The color can be different on your PC. If you got the installer from our page or your own server and want to go on:
+
+1. Click **More info**.
+
+   <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/windows-1-more-info.png" width="380" alt="Windows protected your PC, with the words More info under the text">
+
+2. Check that the name after **App** starts with **Deckbeard**, and click **Run anyway**. The number in the name is the version, so yours can be higher.
+
+   <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/windows-2-run-anyway.png" width="380" alt="The same window after clicking More info, now with the button Run anyway">
+
 Don't trust it? No problem, just keep using the web version. Please don't turn off your antivirus for us.
 
 ## What you will see
