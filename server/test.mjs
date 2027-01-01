@@ -42,7 +42,7 @@ const name = page.getByLabel("Card name");
 await name.and(page.locator(":enabled")).waitFor({ timeout: 60000 });
 const addOne = async (text, number, seen) => {
   await name.fill(text);
-  await page.getByRole("option").first().waitFor();
+  if (number) await page.getByRole("option").first().waitFor(); // the others: Enter before the list is there
   await page.keyboard.press("Enter");
   await page.getByText(/There (is|are) \d+ version/).waitFor();
   if (number) { await page.keyboard.type(number); await page.getByText("1 version fits.").waitFor(); await page.keyboard.press("Enter"); }

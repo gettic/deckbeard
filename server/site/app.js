@@ -164,36 +164,40 @@ async function addPage(mine) {
   name.disabled = find.disabled = !ready;
   if (!ready) { setTimeout(async () => { if (mine !== page) return; try { state.cards = (await ask("state")).cards; } catch {} if (mine === page) addPage(mine); }, 5000); return; }
 
-  let hits = [], at = -1, call = 0, all = [], most = 10, card = null, pick = null, wait;
+  let hits = [], at = -1, call = 0, all = [], most = 10, card = null, pick = null, wait, behind = false, eager = false;
   const close = () => { list.hidden = true; name.setAttribute("aria-expanded", "false"); name.removeAttribute("aria-activedescendant"); at = -1; };
   const mark = (i) => { at = i; [...list.children].forEach((li, n) => { li.setAttribute("aria-selected", String(n === i)); if (n === i) { name.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); } }); };
   const oops = (error) => { wrong.textContent = error.message; };
-  name.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(async () => {
-    const now = ++call;
+  // Someone who types fast presses Enter before the list is there. Then the list on the screen is still the old one,
+  // so wait for the new one and take its first card.
+  name.addEventListener("input", () => { clearTimeout(wait); behind = true; eager = false; const now = ++call; wait = setTimeout(async () => {
     try {
       const got = await ask(`names?${new URLSearchParams({ q: name.value })}`);
       if (now !== call || mine !== page) return;
-      wrong.textContent = ""; hits = got;
+      wrong.textContent = ""; hits = got; behind = false;
       list.replaceChildren(...hits.map((h, i) => el("li", { id: `n${i}`, role: "option", "aria-selected": "false", onpointerdown(e) { e.preventDefault(); take(h); } }, h.name, el("span", {}, h.extra ? "Token or art card" : many(h.versions, "version", "versions")))));
       list.hidden = !hits.length; name.setAttribute("aria-expanded", String(!!hits.length)); at = -1;
       if (name.value.trim().length > 1 && !hits.length) info.textContent = "No card has that name. Check the spelling, or type only a part of it.";
       else tell(many(hits.length, "card", "cards"));
-    } catch (error) { oops(error); }
+      if (eager && hits.length) take(hits[0]);
+    } catch (error) { if (now === call) { behind = false; oops(error); } }
   }, 120); });
   name.addEventListener("keydown", (e) => {
+    if (behind && e.key === "Enter") { e.preventDefault(); eager = true; return; }
     if (list.hidden) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); mark((at + (e.key === "ArrowDown" ? 1 : at < 0 ? 0 : -1) + hits.length) % hits.length); }
     else if (e.key === "Enter") { e.preventDefault(); take(hits[Math.max(0, at)]); }
     else if (e.key === "Escape") close();
   });
-  name.addEventListener("blur", close);
+  name.addEventListener("blur", () => { eager = false; close(); });
   name.addEventListener("focus", () => name.select());
 
   async function take(h) {
-    const now = ++call; clearTimeout(wait); close(); card = h; name.value = h.name; find.value = ""; most = 10;
+    const now = ++call; clearTimeout(wait); close(); card = h; name.value = h.name; find.value = ""; most = 10; behind = eager = false;
+    all = []; pick = null; versions.replaceChildren(); hold.replaceChildren(); info.textContent = `Looking up ${h.name}.`; // so nobody adds the card from before
     try { const got = await ask(`versions?${new URLSearchParams({ card: h.card })}`); if (now !== call || mine !== page) return; all = got; wrong.textContent = ""; draw(); if (all.length > 1) find.focus(); else hold.querySelector(".btn")?.focus(); } catch (error) { oops(error); }
   }
-  find.addEventListener("input", () => { most = 10; draw(); });
+  find.addEventListener("input", () => { most = 10; if (all.length) draw(); });
   find.addEventListener("keydown", (e) => { if (e.key === "Enter" && pick) { e.preventDefault(); hold.querySelector(".btn").focus(); } });
   function draw() {
     const words = find.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
