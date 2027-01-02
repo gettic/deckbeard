@@ -563,7 +563,7 @@ async function cardsPage(mine) {
   function item(c, i) {
     const own = { "data-i": i, tabIndex: -1, "aria-selected": "false", class: c.quantity ? "" : "none" }, isNew = fresh.has(c.id) && el("span", { class: "new" }, "New");
     if (small.matches && view() !== "list") {
-      const known = c.price != null && (c.spentfor > 0 ? [c.price * c.spentfor - c.spent, c.spent] : c.beganfor > 0 ? [c.price * c.beganfor - c.began, c.began] : null);
+      const known = c.price != null && (c.spentfor > 0 ? [c.price - c.spent / c.spentfor, c.spent / c.spentfor] : c.beganfor > 0 ? [c.price - c.began / c.beganfor, c.began / c.beganfor] : null);
       return el("li", { ...own, class: `cd tile ${own.class}`, role: "option", "aria-label": `${c.name}, ${place(c)}, ${kind(c)}, ${many(c.quantity, "copy", "copies")}, ${price(c.price)}${isNew ? ", new" : ""}` }, onCard(picture(c.printing, c.name, c.picture), [round.format(c.quantity), c.finish !== "nonfoil" && el("i", {}, "Foil")], short(c.price)), isNew,
         el("p", { class: "st" }, setSign(c.setcode, c.rarity), el("span", {}, c.setcode.toUpperCase()), el("small", {}, c.number)), el("p", { class: "gain" }, known && Math.abs(known[0]) >= .005 ? gainOf(...known) : el("span", {}, "No change")), special(c) && el("p", { class: "sp" }, special(c)));
     }
@@ -969,12 +969,12 @@ function counted(m) {
 }
 /** In the big card: what you paid, or what it cost when you added it, and what that is now. */
 function paidRows(c) {
-  const row = (label, was, n, guess) => el("div", { class: "row paid" }, el("span", {}, label, n < c.quantity && ` (${round.format(n)} of ${round.format(c.quantity)})`), el("span", {}, el("b", {}, guess && !hidden() ? "~" : "", total(was)), c.price != null && change(c.price * n - was, was)));
+  const row = (label, was, n, guess) => el("div", { class: "row paid" }, el("span", {}, label, n < c.quantity ? ` (${round.format(n)} of ${round.format(c.quantity)})` : n > 1 && ` for ${round.format(n)} copies`), el("span", {}, el("b", {}, guess && !hidden() ? "~" : "", total(was)), c.price != null && change(c.price * n - was, was)));
   return el("div", { class: "paids" }, c.quantity > 0 && [c.source in FROM && el("div", { class: "row kind" }, el("span", {}, "From"), el("b", {}, FROM[c.source])), c.spentfor > 0 && row("You paid", c.spent, c.spentfor, c.guessed), c.beganfor > 0 && row("Price back then", c.began, c.beganfor),
     c.packed > 0 && el("div", { class: "row paid" }, el("span", {}, "From", c.packed < c.quantity && ` (${round.format(c.packed)} of ${round.format(c.quantity)})`), el("a", { class: "link", href: "#money" }, c.pack))]);
 }
 /** What was typed before, to change it. */
-const asTyped = (b) => b.paid == null ? "" : (b.guess ? "~" : "") + String(b.paid / 100).replace(".", ",");
+const asTyped = (b) => b.paid == null ? "" : (b.guess ? "~" : "") + (b.paid / 100).toFixed(b.paid % 100 ? 2 : 0).replace(".", ",");
 /** A price with a button that says it's a guess. That is a ~ in front, which you can also type yourself. */
 function guessable(input) {
   const on = () => input.value.trim().startsWith("~"), b = el("button", { class: "btn guess", type: "button", title: "I don't know exactly, this is a guess", onclick() { input.value = on() ? input.value.trim().slice(1) : `~${input.value.trim()}`; draw(); input.focus(); } }, "~ Guess"), draw = () => b.setAttribute("aria-pressed", String(on()));
