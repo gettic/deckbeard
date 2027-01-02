@@ -27,7 +27,7 @@ Click **Guess**, or write `~` in front, such as `~50`. Deckbeard shows the `~`, 
 
 ## A card you already have
 
-Open the card, and click **Fill in price** or **Change** under your copies. If only some of them cost that much, say how many.
+Open the card, and click **Fill in price** or **Change price** under your copies. If only some of them cost that much, say how many.
 
 ## The two numbers
 

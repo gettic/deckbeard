@@ -137,7 +137,7 @@ await page.getByRole("searchbox", { name: "Search my cards" }).fill(""); await c
 // The page of one card, where you can say that it's another kind. Only the keyboard.
 await card("Counterspell").click(); await page.keyboard.press("Enter");
 await page.getByRole("heading", { name: "Counterspell" }).waitFor();
-await page.getByRole("button", { name: "Change Near mint" }).press("Enter");
+await page.getByRole("button", { name: "Change details, Near mint" }).press("Enter");
 await page.getByLabel("Foil", { exact: true }).selectOption("Etched foil"); await page.getByLabel("Condition").selectOption("Excellent");
 await page.getByRole("button", { name: "Save" }).press("Enter");
 await page.getByText("Excellent, etched foil").waitFor();

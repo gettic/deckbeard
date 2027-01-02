@@ -20,7 +20,7 @@ Click **Cards**. You see all your cards, and the ones you just added say **New**
 
 Click a card to see it big, with its price and how many you have. Use the minus and plus to change how many, or type the number. Took out the last one by mistake? Press plus to put it back.
 
-Click **Open card** for everything about that card. There you can also click **Change**, for example when one of your copies is foil or in another language.
+Click **Open card** for everything about that card. There you can also click **Change details**, for example when one of your copies is foil or in another language.
 
 **Did you pick the wrong version?** Click **Wrong version?** and choose the right one. What you paid stays the same.
 

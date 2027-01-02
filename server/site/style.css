@@ -308,3 +308,4 @@ main:not(.picking) .left:not(.adds) .cd.tile[aria-selected=true]:not(:focus-visi
 .sums,.packtop,.packs,.none-yet{max-width:1500px}@media(min-width:1900px){.money .sums,.packtop,.packs,.none-yet{max-width:none}.money .packs{grid-template-columns:repeat(2,minmax(0,1fr))}.money .packs>:only-child{grid-column:1/-1}}
 @media(min-width:2200px){.money .sums{grid-template-columns:repeat(3,1fr)}.money .box .overview .ring{width:230px}.money .box .ring b{font-size:30px}.money .box .stats dd{font-size:21px}.tile .big{font-size:42px}.tile dd{font-size:21px}}
 @media(min-width:1101px){.haspan .pan:not(.shelf)>.colors{position:fixed;right:calc(var(--panw) + 10px);top:30px;z-index:6}}
+@media(max-width:560px){.buys form>.whence{grid-column:1/-1}}.buys .sofar{white-space:normal}

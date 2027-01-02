@@ -721,7 +721,7 @@ async function cardPage(mine, id) {
 /** Some copies of the same kind, where you can say that they are another kind. */
 function copyRow(x, card, worth, again, buys) {
   const note = el("p", { class: "hint" }), box = el("div", { class: "cop" });
-  const change = el("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-label": `Change ${kind(x)}`, onclick() { const on = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", String(on)); box.querySelector("form")?.remove(); if (on) { box.append(edit()); box.querySelector("select").focus(); } } }, ico("change"), "Change");
+  const change = el("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-label": `Change details, ${kind(x)}`, onclick() { const on = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", String(on)); box.querySelector("form")?.remove(); if (on) { box.append(edit()); box.querySelector("select").focus(); } } }, ico("change"), "Change details");
   const edit = () => {
     const finish = choose(Object.fromEntries(Object.entries(FOIL).filter(([f]) => card.finishes.includes(f) || f === x.finish)), x.finish), condition = choose(CONDITION, x.condition), lang = choose(LANG, x.lang), count = x.quantity > 1 && el("input", { type: "number", min: 1, max: x.quantity, value: x.quantity, required: true });
     const f = form("Save", [field("Foil", finish), field("Condition", condition), field("Language", lang), count && field(`How many of the ${x.quantity}`, count)], async () => { await ask("change", { id: x.id, quantity: count ? Number(count.value) : x.quantity, finish: finish.value, condition: condition.value, lang: lang.value }); tell("Saved"); await again(); main.querySelector(".cop .btn")?.focus(); });
@@ -1033,19 +1033,19 @@ const purchaseBox = (u) => ontop(u ? "Change this purchase" : "New purchase", (d
 });
 /** Some copies that came in together: when, from where, and what they cost. */
 function boughtRow(b, x, buys, again) {
-  const box = el("li", {}), pack = b.pack && b.packpaid, was = b.paid != null ? inEuros(b.paid, b.currency) : b.worth, each = b.quantity > 1 ? " each" : "";
+  const box = el("li", {}), pack = b.pack && b.packpaid, was = b.paid != null ? inEuros(b.paid, b.currency) : b.worth, each = b.quantity > 1 ? " each" : "", blank = b.paid == null && !b.purchase;
   const edit = () => {
     const now = b.purchase ? `p${b.purchase}` : b.source ?? "", money = b.currency ?? myMoney(), paid = moneyBox(b.source === "gift" ? "" : asTyped(b)), count = b.quantity > 1 && el("input", { type: "number", min: 1, max: b.quantity, value: b.quantity, required: true });
     const from = fromBox(buys, now, async () => { if (from.value === "new") { const made = await purchaseBox(); if (made) buys.unshift((await ask("purchases")).find((u) => u.id === made)); from.fill(buys, made ? `p${made}` : now); } fits(); });
     const paidField = priceField(`You paid${each} (${money})`, paid), skip = el("input", { type: "checkbox", class: "tick", checked: !!b.skip }), skipRow = el("label", { class: "check wide" }, skip, "Don't count this in won or lost"), fits = () => { paidField.hidden = !hasOwnPrice(from.value); skipRow.hidden = /^(p|new)/.test(from.value); }; fits();
     const many = () => count ? Number(count.value) : 1;
-    const f = form("Save", [field("Where is it from?", from), paidField, count && field(`How many of the ${b.quantity}`, count), skipRow], async () => { await ask("paid", { bought: b.id, quantity: many(), paid: paidField.hidden ? "" : paid.value, currency: money, skip: skip.checked, ...fromBody(from.value) }); tell("Saved"); await again(); main.querySelector(".buys .btn")?.focus(); });
+    const whence = field("Where is it from?", from); whence.className = "whence"; const f = form("Save", [whence, paidField, count && field(`How many of the ${b.quantity}`, count), skipRow], async () => { await ask("paid", { bought: b.id, quantity: many(), paid: paidField.hidden ? "" : paid.value, currency: money, skip: skip.checked, ...fromBody(from.value) }); tell("Saved"); await again(); main.querySelector(".buys .btn")?.focus(); });
     f.lastChild.classList.add("wide"); return f;
   };
-  const open = el("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-label": `Change what you paid, ${many(b.quantity, "copy", "copies")} from ${dayOf(b.added)}`, onclick() { const on = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", String(on)); box.querySelector("form")?.remove(); if (on) { box.append(edit()); box.querySelector("select").focus(); } } }, b.paid == null && !b.purchase ? "Fill in price" : "Change");
+  const open = el("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-label": `${blank ? "Fill in price" : "Change price"}, ${many(b.quantity, "copy", "copies")} from ${dayOf(b.added)}`, onclick() { const on = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", String(on)); box.querySelector("form")?.remove(); if (on) { box.append(edit()); box.querySelector("select").focus(); } } }, blank ? "Fill in price" : "Change price");
   box.append(el("div", { class: "when" }, el("b", {}, many(b.quantity, "copy", "copies")), el("span", {}, `${dayOf(b.added)}${b.source ? ` · ${FROM[b.source]}` : ""}`)),
     el("div", { class: "was" }, pack || b.purchase ? el("a", { class: "link", href: "#money" }, `From ${b.pack}`) : b.paid != null ? el("span", {}, b.paid === 0 ? "Free" : `You paid ${secret(typedMoney(b))}${each}`) : el("span", {}, b.worth != null ? `Price back then ${price(b.worth)}${each}` : "Price not known"),
-      b.skip ? el("span", {}, "Not counted in won or lost") : !pack && was != null && x.price != null && change((x.price - was) * b.quantity, was * b.quantity)), open);
+      b.skip ? el("span", {}, "Not counted in won or lost") : !pack && was != null && x.price != null && el("span", { class: "sofar" }, change((x.price - was) * b.quantity, was * b.quantity), b.quantity > 1 && ` for ${many(b.quantity, "copy", "copies")}`)), open);
   return box;
 }
 
