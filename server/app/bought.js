@@ -8,8 +8,8 @@ import { Refused } from "./logins.js";
 const MONEY = /^[A-Z]{3}$/;
 export const PACKS = ["booster", "box", "case", "deck", "pile"]; // one price for everything that was in it
 export const SOURCES = ["booster", "box", "case", "deck", "single", "trade", "gift", "other"]; // only where it's from, without a purchase
-/** An amount in euros at today's rate. Empty if we don't know that money. */
-const inEuro = (rate, t) => `CASE ${t}.currency ${Object.entries(rate).filter(([k, v]) => MONEY.test(k) && v > 0).map(([k, v]) => `WHEN '${k}' THEN ${t}.paid / ${Number(v) * 100}`).join(" ")} END`;
+/** An amount in euros at today's rate. Empty if we don't know that money. Times 1.0, or SQLite leaves out the cents when both are whole numbers. */
+const inEuro = (rate, t) => `CASE ${t}.currency ${Object.entries(rate).filter(([k, v]) => MONEY.test(k) && v > 0).map(([k, v]) => `WHEN '${k}' THEN ${t}.paid * 1.0 / ${Number(v) * 100}`).join(" ")} END`;
 /**
  * For each card, in euros: what you paid (spent) for how many, and the price of the day (began) for the ones where you didn't say.
  * Cards from a purchase with a price are in neither. Their purchase counts as a whole, and only once.

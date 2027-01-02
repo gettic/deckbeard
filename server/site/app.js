@@ -280,18 +280,40 @@ function zoomer(box, { least, across, few }) {
   return [group, fit];
 }
 
+// Windows and panels on top of the page. Back closes the one on top, and everything else that closes one goes through Back too.
+const layers = [];
+function layer(close) { layers.push(close); history.pushState({ layer: layers.length }, ""); }
+function wentBack() {
+  const open = history.state?.layer ?? 0;
+  if (open > layers.length) return history.back(); // back from another page, to a window that isn't there any more
+  if (open === layers.length) return back?.();
+  while (layers.length > open) layers.pop()();
+}
+/** A small menu. On a phone Back closes it too, and the tap that closes it does nothing else. */
+function popup(set) {
+  let open = false, leaving = false;
+  const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+  return (on, tapped) => {
+    if (!small.matches) return set(on);
+    if (on && !open) { open = true; set(true); layer(() => { open = leaving = false; set(false); }); }
+    if (on || !open || leaving) return;
+    leaving = true; history.back();
+    if (tapped) { addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => removeEventListener("click", stop, true), 500); }
+  };
+}
+
 /** One card as big as the screen, to read it. Swipe or the arrows show the next one, and a tap or Back closes it. */
 function bigCard(cards, i, closed) {
-  const was = back, from = document.activeElement, art = el("div", { class: "art" }), says = el("p"), shut = () => history.back(); let moved = false, start = null;
+  const from = document.activeElement, art = el("div", { class: "art" }), says = el("p"), shut = () => history.back(); let moved = false, start = null;
   const box = el("dialog", { class: "bigcard", "aria-label": "The card, big" }, art, says, el("button", { type: "button", class: "x", "aria-label": "Close" }, ico("close")));
   const draw = () => { const c = cards[i]; art.replaceChildren(picture(c.printing ?? c.id, c.name, c.picture, c.name)); says.textContent = [c.name, place(c), c.variant, c.released?.slice(0, 4)].filter(Boolean).join(" · "); };
   const step = (by) => { if (!cards[i + by]) return; i += by; draw(); };
-  const end = () => { back = was; box.close(); box.remove(); closed?.(i); if (from?.isConnected) from.focus({ preventScroll: true }); return true; };
+  const end = () => { box.close(); box.remove(); closed?.(i); if (from?.isConnected) from.focus({ preventScroll: true }); };
   box.addEventListener("click", () => { if (!moved) shut(); moved = false; }); box.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });
   box.addEventListener("keydown", (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by) { e.preventDefault(); step(by); } });
   box.addEventListener("touchstart", (e) => { moved = false; start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
   box.addEventListener("touchend", (e) => { if (!start) return; const t = e.changedTouches[0], x = t.clientX - start[0], y = t.clientY - start[1]; start = null; if (Math.max(Math.abs(x), Math.abs(y)) > 20) { moved = true; setTimeout(() => { moved = false; }, 400); } if (Math.abs(x) > 50 && Math.abs(x) > 1.5 * Math.abs(y)) step(x < 0 ? 1 : -1); else if (y > 80) shut(); }, { passive: true });
-  draw(); document.body.append(box); box.showModal(); history.pushState({}, ""); back = end;
+  draw(); document.body.append(box); box.showModal(); layer(end);
 }
 /** A picture that you can press to see it big. */
 function pressable(img, name, show) {
@@ -365,11 +387,11 @@ function colorChoices(draw) {
 function panel(label, more = "") {
   const colors = el("fieldset", { class: "colors", hidden: true }, el("legend", { class: "hide" }, "Color behind the big card"), colorChoices((input, id, text) => el("label", {}, input, text, el("span", { class: `ch t-${id}` }))));
   const pal = el("button", { class: "pal", type: "button", "aria-label": "Change the color behind the big card", "aria-expanded": "false" }, ico("palette"));
-  const show = (on) => { colors.hidden = !on; pal.setAttribute("aria-expanded", String(on)); if (on) colors.querySelector(":checked")?.focus(); };
+  const show = popup((on) => { colors.hidden = !on; pal.setAttribute("aria-expanded", String(on)); if (on) colors.querySelector(":checked")?.focus(); });
   pal.addEventListener("click", () => show(colors.hidden));
   const inside = el("div", { class: "hide" }), pan = el("aside", { class: `pan t-${state.person.panel} ${more}`, "aria-label": label }, pal, colors);
   pan.addEventListener("keydown", (e) => { if (e.key === "Escape" && !colors.hidden) { e.stopPropagation(); show(false); pal.focus(); } });
-  pan.addEventListener("click", (e) => { if (!colors.hidden && !colors.contains(e.target) && !pal.contains(e.target)) show(false); });
+  pan.addEventListener("click", (e) => { if (colors.hidden || colors.contains(e.target) || pal.contains(e.target)) return; if (small.matches) { e.preventDefault(); e.stopPropagation(); } show(false); }, true);
   return { pan, tint(c) { pan.dataset.glow = c?.glow ?? ""; }, fill(...parts) { pan.replaceChildren(pal, colors, ...parts.flat(Infinity).filter(Boolean)); } };
 }
 const line = (c) => el("p", { class: "ty set-line" }, c.setname && [setSign(c.setcode, c.rarity), c.setname, " · "], place(c), c.rarity && ` · ${RARITY[c.rarity] ?? c.rarity}`, c.called && el("span", { class: "called" }, `Printed as ${c.called}`));
@@ -414,7 +436,7 @@ const wrongVersion = (x, name) => ontop("Which version do you have?", (done) => 
   find.addEventListener("input", draw);
   ask(`card?${new URLSearchParams({ id: x.printing })}`).then(({ card }) => ask(`versions?${new URLSearchParams({ card: card.card ?? "" })}`)).then((got) => { all = got; sifted.set(all); draw(); if (all.length < 2) { pair.hidden = true; wrong.textContent = "There is only one version of this card."; } }, (error) => { wrong.textContent = error.message; });
   const pair = el("div", { class: "pair" }, field("Set or number", find), x.quantity > 1 && field(`How many of the ${round.format(x.quantity)}`, count));
-  return el("div", { class: "swap" }, el("p", { class: "hint" }, `Choose the version of ${name} you really have. What you paid and where it's from stays the same.`), pair, sifted.box, wrong, list);
+  return el("div", { class: "swap" }, el("p", { class: "hint" }, `Choose the version of ${name} you really have. What you paid and where it's from stays the same.${x.beganfor > 0 || x.bought?.some((b) => b.paid == null && b.worth != null) ? " If you added it before today, its price back then goes away, because we don't know what the other version cost that day." : ""}`), pair, sifted.box, wrong, list);
 });
 
 /** The minus and plus button of cards you have, and you can type the number. The last one can be put back with plus. */
@@ -472,11 +494,11 @@ async function cardsPage(mine) {
     ask("order", { order: text }).catch((error) => tell(error.message)); // remembered for this person, on every device
     return load();
   };
-  function showOrders(on) {
+  const showOrders = popup((on) => {
     menu.hidden = !on; opener.setAttribute("aria-expanded", String(on));
     if (!on) return;
     own = me.order in ORDERS ? null : me.order; drawOrders(); menu.querySelector("[aria-pressed=true]").focus();
-  }
+  });
   function drawOrders(focus) {
     const choice = (text, name, more) => el("button", { type: "button", "aria-pressed": String(own ? text === null : text === me.order), ...more }, el("i", { class: "rd" }), name);
     menu.replaceChildren(el("h2", {}, "Order"), ...Object.entries(ORDERS).map(([text, name]) => choice(text, name, { onclick: () => use(text) })), choice(null, "Make your own", { class: "own", onclick() { own ??= me.order; drawOrders("own0"); } }), ...(own ? ownOrder() : []));
@@ -496,7 +518,7 @@ async function cardsPage(mine) {
     const all = [...menu.querySelectorAll("[aria-pressed]")], at = all.indexOf(document.activeElement);
     if (at >= 0 && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); all[(at + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length].focus(); }
   });
-  outside = (e) => { if (!menu.hidden && e.target.isConnected && !menu.contains(e.target) && !opener.contains(e.target)) showOrders(false); };
+  outside = (e) => { if (!menu.hidden && e.target.isConnected && !menu.contains(e.target) && !opener.contains(e.target)) showOrders(false, true); };
 
   // The cards
   async function load(more) {
@@ -565,7 +587,7 @@ async function cardsPage(mine) {
     if (small.matches && view() !== "list") {
       const known = c.price != null && (c.spentfor > 0 ? [c.price - c.spent / c.spentfor, c.spent / c.spentfor] : c.beganfor > 0 ? [c.price - c.began / c.beganfor, c.began / c.beganfor] : null);
       return el("li", { ...own, class: `cd tile ${own.class}`, role: "option", "aria-label": `${c.name}, ${place(c)}, ${kind(c)}, ${many(c.quantity, "copy", "copies")}, ${price(c.price)}${isNew ? ", new" : ""}` }, onCard(picture(c.printing, c.name, c.picture), [round.format(c.quantity), c.finish !== "nonfoil" && el("i", {}, "Foil")], short(c.price)), isNew,
-        el("p", { class: "st" }, setSign(c.setcode, c.rarity), el("span", {}, c.setcode.toUpperCase()), el("small", {}, c.number)), el("p", { class: "gain" }, known && Math.abs(known[0]) >= .005 ? gainOf(...known) : el("span", {}, "No change")), special(c) && el("p", { class: "sp" }, special(c)));
+        el("p", { class: "st" }, setSign(c.setcode, c.rarity), el("span", {}, c.setcode.toUpperCase()), el("small", {}, c.number)), el("p", { class: "gain" }, known ? Math.abs(known[0]) >= .005 ? gainOf(...known) : el("span", {}, "No change") : c.packed > 0 && c.price != null ? el("span", {}, "From a purchase") : "\u00a0"), special(c) && el("p", { class: "sp" }, special(c)));
     }
     if (view() !== "list") return el("li", { ...own, class: `cd ${own.class}`, role: "option", "aria-label": `${c.name}, ${place(c)}, ${kind(c)}, ${many(c.quantity, "copy", "copies")}, ${price(c.price)}${isNew ? ", new" : ""}`, title: c.name }, picture(c.printing, c.name, c.picture), isNew, el("p", {}, el("span", {}, copies(c)), el("b", {}, price(c.price))), special(c) && el("p", { class: "sp" }, special(c)));
     const full = me.sets === "name";
@@ -601,7 +623,7 @@ async function cardsPage(mine) {
     if (empty) { rail.hidden = bar.hidden = only.hidden = true;
       return views.replaceChildren(el("section", { class: "empty" }, el("img", { src: "wizard.webp", alt: "", width: 1000, height: 1223 }), el("h2", {}, "Your box is empty"), el("p", {}, "Type the name of a card you own, pick your version, and it goes in here."), el("a", { class: "btn p tall", href: "#add" }, ico("plus"), "Add your first card"))); }
     if (!views.contains(box)) views.replaceChildren(box, bar);
-    picks.forget(); pan.hidden = small.matches;
+    picks.forget(); pan.hidden = small.matches; if (up) { up = false; main.classList.remove("picking"); full(false); history.back(); }
     if (!rows.length) { bar.hidden = true; tint(); fill(el("div", { class: "nothing" }, "The card you pick shows up here.")); return box.replaceChildren(el("p", { class: "quiet" }, `None of your cards have “${look.q}” in the name.`), last.guess?.length ? meant(last.guess, (n) => { search.value = look.q = n; load(); }) : ""); }
     const set = el("th", { class: "h", scope: "col" }, "Set");
     box.replaceChildren(...(view() === "list" ? [el("table", { role: "grid", "aria-label": "My cards" }, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Card"), el("th", { class: "h", scope: "col" }, "Cost"), el("th", { class: "h t", scope: "col" }, "Card type"), set, el("th", { class: "h k", scope: "col" }, "Kind"), el("th", { class: "r", scope: "col" }, "Copies"), el("th", { class: "r", scope: "col" }, "Price each"))))] : []), more);
@@ -656,11 +678,11 @@ async function cardsPage(mine) {
 
   // The big card. On a phone it comes up from the bottom, and can fill the screen.
   const full = (on) => { pan.classList.toggle("full", on); left.inert = on; document.querySelector(".foot").inert = on; if (on) pan.querySelector(".hd .back").focus(); };
-  const close = () => { full(false); pan.hidden = true; main.classList.remove("picking"); box.querySelector("[aria-selected=true]")?.focus({ preventScroll: true }); };
-  swipeDown(pan, () => small.matches && (pan.classList.contains("full") ? history.back() : close()));
-  back = () => { if (pan.classList.contains("full")) { full(false); return true; } };
+  let up = false; const away = () => { if (!up) return; up = false; full(false); pan.hidden = true; main.classList.remove("picking"); box.querySelector("[aria-selected=true]")?.focus({ preventScroll: true }); };
+  const close = () => history.back(); // the top one first: the big card, and then the menu
+  swipeDown(pan, () => up && close());
   function showCard() {
-    const c = look.card, i = rows.indexOf(c), gone = el("p", { class: "hint gone", role: "status" }); pan.hidden = false; main.classList.add("picking"); tint(c);
+    const c = look.card, i = rows.indexOf(c), gone = el("p", { class: "hint gone", role: "status" }); pan.hidden = false; main.classList.add("picking"); tint(c); if (small.matches && !up) { up = true; layer(away); }
     let paid = paidRows(c);
     const swap = el("button", { class: "link swapper", type: "button", "aria-haspopup": "dialog", async onclick() { const got = await wrongVersion(c, c.name); if (!got || mine !== page) return; look.card = { id: got.id }; look.top = box.scrollTop; const was = look.top; if (pan.classList.contains("full")) history.back(); await load(); if (!small.matches) box.scrollTop = was; } }, "Wrong version?");
     const now = (by, wrong) => {
@@ -680,11 +702,11 @@ async function cardsPage(mine) {
     fill(el("div", { class: "hd" }, el("button", { class: "back", type: "button", onclick: () => history.back() }, ico("back"), "My cards")), el("button", { class: "grab", type: "button", "aria-label": "Close", onclick: close }),
       pressable(picture(c.printing, c.name, c.picture), c.name, () => bigCard(rows, i)), el("h2", {}, el("span", {}, c.name), costOf(c.cost)), line(c), el("div", { class: "prc" }, bigPrice(c.price), el("span", {}, trend(c))),
       el("div", { class: "row have" }, el("span", {}, "You have"), stepper(c, now)), el("div", { class: "row kind" }, el("span", {}, "Kind"), el("b", {}, kind(c))), swap, paid, gone,
-      el("div", { class: "bt" }, el("a", { class: "btn p open", href: `#card/${c.printing}` }, "Open card"), el("button", { class: "btn p show", type: "button", onclick() { history.pushState({}, ""); full(true); } }, ico("bigger"), "Show big card"), shop(c.market, c.name)));
+      el("div", { class: "bt" }, el("a", { class: "btn p open", href: `#card/${c.printing}` }, "Open card"), el("button", { class: "btn p show", type: "button", onclick() { layer(() => full(false)); full(true); } }, ico("bigger"), "Show big card"), shop(c.market, c.name)));
     now(0);
   }
   if (strip) main.firstChild.addEventListener("keydown", (e) => { if (e.key === "Escape" && look.open && !e.defaultPrevented && views.contains(e.target)) { shutStrip(); box.querySelector("[data-i][tabindex='0']")?.focus({ preventScroll: true }); } });
-  pan.addEventListener("keydown", (e) => { if (e.key === "Escape" && small.matches) pan.classList.contains("full") ? history.back() : close(); });
+  pan.addEventListener("keydown", (e) => { if (e.key === "Escape" && up && !e.defaultPrevented) close(); });
 
   const { count, top: was } = look; // coming back from one card: to the same place
   await load();
@@ -832,7 +854,7 @@ async function addPage(mine) {
     }, { root: getComputedStyle(box).overflowY === "auto" ? box : null, rootMargin: "1200px" }); watch.observe(end);
   }
   /** From the versions back to all the cards that were found, at the same place. */
-  back = () => { if (up) { up = false; putAway(); return true; } if (!asked || found || !card) return; const keepSet = asked.set; ++call; name.value = asked.q; clear(START); find.value = keepSet; for_ = keepSet && "search"; found = asked; drawFound(); picks.rest(found.at, true); return true; };
+  back = () => { if (!asked || found || !card) return; const keepSet = asked.set; ++call; name.value = asked.q; clear(START); find.value = keepSet; for_ = keepSet && "search"; found = asked; drawFound(); picks.rest(found.at, true); return true; };
 
   /** After Enter: to the cards, so the arrows work and a phone puts its keyboard away. With only one, straight to the button. */
   const toCards = () => small.matches ? document.activeElement.blur() : (fits.length === 1 ? hold.querySelector(".btn.p") : box.querySelector("[aria-selected=true]"))?.focus({ preventScroll: true });
@@ -864,7 +886,9 @@ async function addPage(mine) {
     if (!card && q.length > 1 && having?.q !== q) try { const of = await ask(`setsof?${new URLSearchParams({ q })}`); if (mine !== page || name.value.trim() !== q) return; having = { q, of: new Set(of) }; if (document.activeElement !== find) return; } catch {}
     const has = card ? new Set(all.map((v) => v.setcode)) : q.length > 1 && having?.q === q ? having.of : null;
     const rank = (s) => { const n = s.setname.toLowerCase(); return (has && !has.has(s.setcode) ? 10 : 0) + (s.setcode === text ? 0 : !text || s.setcode.startsWith(text) ? 1 : n.startsWith(text) ? 2 : ` ${n}`.includes(` ${text}`) ? 3 : 4); };
-    setHits = sets.filter((s) => s.setcode.startsWith(text) || words.every((w) => s.setname.toLowerCase().includes(w))).map((s, i) => [rank(s), i, s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 30).map(([, , s]) => s);
+    setHits = sets.filter((s) => s.setcode.startsWith(text) || words.every((w) => s.setname.toLowerCase().includes(w))).map((s, i) => [rank(s), i, s]);
+    if (text) for (const hit of setHits) if (setHits.some(([, , s]) => s !== hit[2] && hit[2].setname.startsWith(`${s.setname} `))) hit[0] += .5; // Foundations before Foundations Commander
+    setHits = setHits.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 30).map(([, , s]) => s);
     if (card) setHits = setHits.filter((s) => has.has(s.setcode));
     setList.replaceChildren(...setHits.map((s, i) => el("li", { id: `s${i}`, role: "option", "aria-selected": "false", class: has && !has.has(s.setcode) ? "not" : "", onpointerdown(e) { e.preventDefault(); useSet(s); } }, el("div", { class: "setrow" }, setSign(s.setcode), el("div", {}, s.setname, has && !has.has(s.setcode) && el("small", {}, "No card with that name")))  , el("span", {}, `${s.setcode.toUpperCase()} · ${s.year}`))));
     setList.hidden = !setHits.length; find.setAttribute("aria-expanded", String(!!setHits.length)); setAt = -1; if (setHits.length) tell(many(setHits.length, "set", "sets"));
@@ -906,7 +930,7 @@ async function addPage(mine) {
           : [el("p", { class: "a" }, setOf(v), el("b", { class: cost === "No price" ? "no" : "" }, cost)), el("p", { class: "b" }, el("span", { title: `${v.number} · ${what}` }, `${v.number} · ${what}`), el("span", {}, v.released.slice(0, 4)))]); })));
     fit(); box.scrollTop = 0; picks.forget(); if (pick) picks.go(fits.indexOf(pick), false); else { nothing(); if (fits.length) picks.rest(0); }
   }
-  const picks = pickable(box, { big: (i) => bigCard(fits, i), again() { if (!pick) return false; shut(); return true; }, count: () => found ? found.cards.length : fits.length, closed: () => !!found, pick(i) { if (found) return take(found.cards[i], i); pick = fits[i]; if (small.matches && !up && fits.length > 1) { up = true; history.pushState({}, ""); } holding(); if (small.matches) box.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" }); }, open: (i) => found ? take(found.cards[i], i) : hold.querySelector(".btn.p").focus() });
+  const picks = pickable(box, { big: (i) => bigCard(fits, i), again() { if (!pick) return false; shut(); return true; }, count: () => found ? found.cards.length : fits.length, closed: () => !!found, pick(i) { if (found) return take(found.cards[i], i); pick = fits[i]; if (small.matches && !up && fits.length > 1) { up = true; layer(() => { if (!up) return; up = false; putAway(); }); } holding(); if (small.matches) box.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" }); }, open: (i) => found ? take(found.cards[i], i) : hold.querySelector(".btn.p").focus() });
   let buys = []; const readBuys = ask("purchases").then((b) => { buys = b.filter((u) => !u.done); if (usual.from.startsWith("p") && !buys.some((u) => `p${u.id}` === usual.from)) usual.from = ""; }, () => {});
   function holding() {
     const v = pick, count = el("input", { type: "number", min: 1, max: 999, value: 1, required: true, inputMode: "numeric" });
@@ -937,7 +961,7 @@ async function addPage(mine) {
       this.disabled = true;
       try { await ask("take", { id: a.id, quantity: a.added, bought: a.bought }); added.splice(added.indexOf(a), 1); if (!added.some((x) => x.id === a.id)) fresh.delete(a.id); tell(`${a.name} taken out again`); justAdded(); name.focus(); } catch (error) { oops(error); this.disabled = false; } } }, "Undo"))))] : []));
   }
-  await readBuys; if (mine !== page) return; justAdded(); name.focus();
+  await readBuys; if (mine !== page) return; justAdded(); if (!document.activeElement?.matches("input, select")) name.focus();
 }
 
 // What you paid, and what you've won or lost
@@ -994,9 +1018,10 @@ const fromBody = (from) => /^p\d+$/.test(from) ? { purchase: Number(from.slice(1
 /** A small window on top of the page. Gives back what work() gave, or nothing if you close it. */
 function ontop(title, make) {
   return new Promise((done) => {
-    let result; const from = document.activeElement, box = el("dialog", { class: "box ontop", "aria-label": title, onclose() { box.remove(); from?.isConnected && from.focus(); done(result); } });
+    let result, gone = false; const from = document.activeElement, end = () => { box.remove(); from?.isConnected && from.focus(); done(result); };
+    const box = el("dialog", { class: "box ontop", "aria-label": title, onclose: () => gone || history.back() });
     box.append(el("div", { class: "hd" }, el("h2", {}, title), el("button", { class: "pal", type: "button", "aria-label": "Close", onclick: () => box.close() }, ico("close"))), make((r) => { result = r; box.close(); }));
-    document.body.append(box); box.showModal();
+    document.body.append(box); box.showModal(); layer(() => { gone = true; box.close(); end(); });
   });
 }
 /** Where the next cards are from, in a window of its own, so adding cards stays quick. Gives back the purchases you have now. */
@@ -1244,7 +1269,8 @@ function aboutGroup(box) {
 let outside = null, back = null;
 addEventListener("pointerdown", (e) => outside?.(e));
 document.querySelector("[data-out]").addEventListener("click", logOut);
-addEventListener("popstate", () => back?.());
+if (history.state?.layer) history.replaceState(null, ""); // after a reload nothing is open
+addEventListener("popstate", wentBack);
 // "Cards" in the menu always shows all your cards. Only the way back from a card goes to what you were looking at.
 document.addEventListener("click", (e) => { if (e.target.closest("nav a[href='#cards'], .rail a[href='#cards']") && !e.ctrlKey && !e.metaKey && (look.part != null || look.q)) { Object.assign(look, { q: "", part: null, top: 0 }); if (location.hash === "#cards" || !location.hash) { e.preventDefault(); show(); } } });
 function show() {
@@ -1273,7 +1299,7 @@ async function lookAgain() {
   let now; try { now = await ask("state?look"); } catch { return; } finally { checked = Date.now(); document.body.classList.remove("unsure"); }
   if (state !== was || !was.version && !was.trouble) return; // you did something in the meantime
   // Never while you're typing or have something open. Then it waits until you're done.
-  const busy = look.open || document.querySelector("dialog[open], .pan.full, main [aria-expanded=true]") || document.activeElement?.matches("input, textarea, select") && document.activeElement.value;
+  const busy = look.open || layers.length || document.querySelector("dialog[open], .pan.full, main [aria-expanded=true]") || document.activeElement?.matches("input, textarea, select") && document.activeElement.value;
   if (now.version && was.version && now.version !== was.version) { if (!busy) location.reload(); return; }
   if (door(now) !== door(was)) {
     note = was.first && !now.first && !now.person ? "The first login has just been made, so this is now the normal login page. Log in with that name and password." : was.person && !now.person && !now.first ? now.out ?? OUT : "";

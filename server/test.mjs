@@ -235,7 +235,21 @@ await phone.getByRole("button", { name: "Show big card" }).tap();
 await phone.getByRole("link", { name: "Open card" }).waitFor();
 await look(phone, "phone-big-card");
 await phone.goBack(); await phone.getByRole("button", { name: "Show big card" }).waitFor();
-await phone.getByRole("button", { name: "Close" }).tap(); await phone.getByRole("button", { name: "Show big card" }).waitFor({ state: "hidden" });
+await calm(); await phone.goBack(); await phone.getByRole("button", { name: "Show big card" }).waitFor({ state: "hidden" }); assert.match(phone.url(), /#cards/, "Back left My cards");
+const mine = phone.getByRole("option", { name: /^Sol Ring/ }); await calm(); await mine.tap(); await calm(); await phone.getByRole("button", { name: "Close" }).tap(); await phone.getByRole("button", { name: "Show big card" }).waitFor({ state: "hidden" }); await calm();
+// The order comes up from the bottom too. Back closes it, and so does a tap next to it, which does nothing else.
+const sheet = phone.getByRole("dialog", { name: "Order" }), orderButton = phone.getByRole("button", { name: /^Order/ }); await orderButton.tap(); await sheet.waitFor(); await phone.goBack(); await sheet.waitFor({ state: "hidden" }); assert.match(phone.url(), /#cards/); await calm();
+await orderButton.tap(); await sheet.waitFor(); await phone.locator("main a[href='#money']:visible").first().tap(); await sheet.waitFor({ state: "hidden" }); await calm(); assert.match(phone.url(), /#cards/, "The tap did more than close the order"); await calm();
+// Two quick taps, and then Back two times: still on My cards.
+const spot = await mine.boundingBox(); for (let i = 0; i < 2; i++) await phone.touchscreen.tap(spot.x + 40, spot.y + 60);
+await big.waitFor(); await calm(); await phone.goBack(); await big.waitFor({ state: "detached" }); await phone.goBack(); await phone.getByRole("button", { name: "Show big card" }).waitFor({ state: "hidden" }); await mine.waitFor(); assert.match(phone.url(), /#cards/, "Back left My cards after two taps"); await calm();
+// Back closes the window on top, and only that. From a card, one Back is enough, also when the menu was open.
+const which = phone.getByRole("dialog", { name: "Which version do you have?" }); await mine.tap(); await phone.getByRole("button", { name: "Wrong version?" }).tap(); await which.waitFor(); await phone.goBack(); await which.waitFor({ state: "detached" }); await phone.getByRole("button", { name: "Show big card" }).waitFor();
+await phone.evaluate(() => { location.hash = document.querySelector(".pan a.open").hash; }); await phone.getByRole("heading", { name: "Your copies" }).waitFor(); await phone.goBack(); await mine.waitFor(); await calm(); assert.equal(await phone.evaluate(() => history.state?.layer ?? 0), 0);
+await phone.goto(phone.url().replace(/#.*/, "#add")); await phone.getByLabel("Card name").fill("sol ring"); await phone.getByLabel("Card name").press("Enter"); await c21.waitFor(); await calm(); await c21.tap(); await add.waitFor();
+const whence = phone.getByRole("dialog", { name: "Where are these cards from?" }), bought = phone.getByRole("dialog", { name: "New purchase" });
+await phone.getByRole("button", { name: /^From/ }).tap(); await whence.waitFor(); await whence.getByRole("button", { name: "New purchase" }).tap(); await bought.waitFor(); await phone.goBack(); await bought.waitFor({ state: "detached" }); assert.ok(await whence.isVisible(), "Back closed the wrong window");
+await phone.goBack(); await whence.waitFor({ state: "detached" }); assert.ok(await add.isVisible(), "Back closed the panel under the window"); await phone.goBack(); await add.waitFor({ state: "hidden" }); await c21.waitFor(); await calm();
 // Settings on a phone starts with a list of the groups, and someone who isn't the owner doesn't see the owner's.
 await phone.getByRole("link", { name: "Settings" }).last().tap();
 const groups = phone.locator(".list a"); await groups.first().waitFor();

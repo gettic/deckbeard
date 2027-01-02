@@ -109,6 +109,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.1 
 - 💡 Turn a card with two sides over, to see the other one
 - 💡 Keep foil switched on while you add a pile of foils
 - 💡 Lower prices for worn cards
+- 💡 Cards you added in 0.1.0 have no price from back then. Let them start from the price on the day of the update, and say so
 
 🧪 **You can test:** Scan a pile of 50 cards. How many did it get wrong, and was it fast enough?
 

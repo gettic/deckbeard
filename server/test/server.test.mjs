@@ -42,6 +42,8 @@ function browser() {
 test.after(async () => { await stop(); close(); rmSync(folder, { recursive: true, force: true }); });
 
 import { digits } from "./digits.mjs";
+import { DatabaseSync } from "node:sqlite";
+import { SUMS } from "../app/bought.js";
 const owner = browser(), friend = browser(), stranger = browser();
 const secret = "a long enough password";
 const sol = sample[0], id = sol.id;
@@ -171,6 +173,11 @@ test("what you paid, and what you've won or lost", async () => {
   assert.equal(a.id, b.id); assert.deepEqual([b.quantity, b.spentfor, b.beganfor], [3, 2, 1]); near(b.spent, 2, "paid"); near(b.began, 1.2, "the price of the day");
   let m = await money(); near(m.spentnow - m.spent, 0.4, "won"); near(m.begannow - m.began, 0, "since you added it"); assert.equal(m.rest, 0);
   const shown = (await owner.go("cards")).body.rows[0]; near(shown.spent, 2, "in the list");
+  // Whole numbers on both sides: euros, and a rate with two decimals. The cents have to stay.
+  const cents = new DatabaseSync(":memory:"), sums = (rate, currency, paid) => { cents.exec("DROP TABLE IF EXISTS bought; DROP TABLE IF EXISTS purchases; CREATE TABLE bought (owned, quantity, paid INTEGER, currency, worth, guess, skip, source, purchase); CREATE TABLE purchases (id, name, paid)"); cents.prepare("INSERT INTO bought VALUES (1, 1, ?, ?, NULL, 0, 0, NULL, NULL)").run(paid, currency); return cents.prepare(SUMS(rate)).get().spent; };
+  near(sums({ EUR: 1, DKK: 7.46 }, "EUR", 99), 0.99, "99 cents"); near(sums({ EUR: 1, DKK: 7.46 }, "EUR", 1250), 12.5, "12,50 euro"); near(sums({ EUR: 1, DKK: 7.46 }, "DKK", 1250), 12.5 / 7.46, "12,50 kr");
+  const euro = (await add(owner, { paid: "0.99", currency: "EUR", condition: "MT" })).body; near(euro.spent, 0.99, "99 cents on the server"); await owner.go("take", { id: euro.id, quantity: 1 });
+  const euros = (await owner.go("purchases", { kind: "box", name: "In euros", day: "2027-01-02", paid: "119.95", currency: "EUR" })).body; near((await money()).purchases.find((u) => u.id === euros.id).cost, 119.95, "a box in euros"); await owner.go("purchases/remove", { id: euros.id });
   // Another money, a guess, a gift, and what can't be a price.
   const guess = (await add(owner, { paid: "~2.20", currency: "USD", source: "trade", condition: "EX" })).body; near(guess.spent, 2, "in dollars"); assert.equal(guess.guessed, 1); assert.equal(guess.source, "trade");
   const gift = (await add(owner, { source: "gift", condition: "GD" })).body; assert.deepEqual([gift.spent, gift.spentfor], [0, 1]);
