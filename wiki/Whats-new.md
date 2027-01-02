@@ -1,5 +1,15 @@
 What changed in each version of Deckbeard, the newest first.
 
+## 0.1.3
+
+*2 January 2027.* One quick fix. Only your server needs it.
+
+**Fixed**
+
+- Links to **Cardmarket** could end at "Sorry, you have been blocked". They open the card again.
+
+[Read the full log](https://github.com/gettic/deckbeard/releases/tag/v0.1.3)
+
 ## 0.1.2
 
 *2 January 2027.* Two quick fixes.

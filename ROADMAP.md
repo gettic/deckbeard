@@ -1,6 +1,6 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Version 0.1.2 is out, and 0.1.3 is next. Everything can still change, also the order.
+What Deckbeard should be able to do, one small version at a time. Version 0.1.3 is out, and 0.1.4 is next. Everything can still change, also the order.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
@@ -18,7 +18,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.2 
 | [0.1.0](#version-010) | Your first cards |
 | [0.1.1](#version-011) | What you paid |
 | [0.1.2](#version-012) | Two quick fixes |
-| [0.1.3](#version-013) | Finished and safe |
+| [0.1.3](#version-013) | One quick fix |
+| [0.1.4](#version-014) | Finished and safe |
 | [0.2.0](#version-020) | Scan with your webcam |
 | [0.2.1](#version-021) | An app for your Android phone |
 | [0.3.0](#version-030) | Nothing gets lost |
@@ -101,6 +102,13 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.2 
 🧪 **You can test:** Open Deckbeard in your browser with all your add-ons on. Does everything look right?
 
 ## Version 0.1.3
+**One quick fix.**
+
+- ✅ Links to **Cardmarket** open the card, and no longer end at "Sorry, you have been blocked"
+
+🧪 **You can test:** Open a few of your cards on Cardmarket. Do you land on the right card?
+
+## Version 0.1.4
 **Finished and safe.** Everything that didn't feel finished yet, and encrypted all the way for people who open Deckbeard through a proxy on another server.
 
 - 📝 Deckbeard also answers https, on the same port, with a certificate it makes itself. In your proxy you only change http to https, and the last stretch to your home is encrypted too

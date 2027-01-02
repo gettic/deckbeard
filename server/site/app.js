@@ -41,8 +41,10 @@ function priceParts(eur, rough) {
 }
 const price = (eur, rough) => eur == null ? "No price" : priceParts(eur, rough).map((p) => p.value).join("");
 const bigPrice = (eur) => el("div", { class: "big" }, eur == null ? el("small", {}, "No price") : priceParts(eur).map((p) => p.type === "currency" ? el("small", {}, p.value) : p.value));
+/** Only the card's number, or its name when Scryfall doesn't know the number. Cardmarket blocked people who came with the rest of Scryfall's link. */
+const plain = (url) => { const { origin, pathname, searchParams: has } = new URL(url), key = ["idProduct", "searchString"].find((k) => has.get(k)); return origin + pathname + (key ? `?${new URLSearchParams({ [key]: has.get(key) })}` : ""); };
 /** Only ever a link to Cardmarket itself. */
-const shop = (url, name, text = "Cardmarket") => /^https:\/\/www\.cardmarket\.com\//.test(url ?? "") && el("a", { class: "btn", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${name} on Cardmarket, opens another website` }, text, ico("out"));
+const shop = (url, name, text = "Cardmarket") => /^https:\/\/www\.cardmarket\.com\//.test(url ?? "") && el("a", { class: "btn", href: plain(url), target: "_blank", rel: "noopener noreferrer", "aria-label": `${name} on Cardmarket, opens another website` }, text, ico("out"));
 const many = (n, one, more) => `${round.format(n)} ${n === 1 ? one : more}`;
 const COLORS = { 0: "White", 1: "Blue", 2: "Black", 3: "Red", 4: "Green", 5: "Multicolor", 6: "Colorless", 7: "Land" };
 const FOIL = { nonfoil: "Not foil", foil: "Foil", etched: "Etched foil" };

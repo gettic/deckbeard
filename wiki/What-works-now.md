@@ -1,3 +1,7 @@
+## Version 0.1.3
+
+- Links to **Cardmarket** open the card, and no longer end at "Sorry, you have been blocked".
+
 ## Version 0.1.2
 
 - The page also opens when a browser add-on changes it, and it's never empty: it says what it's waiting for, or what went wrong.
@@ -37,7 +41,7 @@ It can't do decks, boxes or scanning yet.
 
 ## What comes next
 
-- **0.1.3:** encrypted all the way, also from your proxy to your home
+- **0.1.4:** encrypted all the way, also from your proxy to your home
 - **0.2.0:** add cards by showing them to your webcam
 - **0.2.1:** an app for your Android phone
 - **0.3.0:** a copy of your collection on Google Drive or MEGA

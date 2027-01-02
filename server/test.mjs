@@ -16,7 +16,10 @@ const open = async (options) => {
   page.on("pageerror", (e) => problems.push(String(e)));
   await page.goto(home); return page;
 };
+// Cardmarket blocked people when more than the card's number was in the link.
+const shops = new Set(), toShop = async (page, name) => { for (const href of await page.locator("a[href*='cardmarket.com']").evaluateAll((all) => all.map((a) => a.href))) { assert.match(href, /^https:\/\/www\.cardmarket\.com\/en\/Magic\/Products(\?idProduct=\d+|\/Search\?searchString=[^&]+)$/, `The link to Cardmarket on ${name}`); shops.add(name); } };
 const look = async (page, name) => {
+  await toShop(page, name);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} is too wide`);
   const nameless = await page.evaluate(() => [...document.querySelectorAll("input,select,button,a")].filter((e) => e.offsetParent && !(e.getAttribute("aria-hidden") || e.getAttribute("aria-label") || e.labels?.length || e.textContent.trim())).map((e) => e.outerHTML));
   assert.deepEqual(nameless, [], `Without a name on ${name}`);
@@ -168,7 +171,7 @@ await look(page, "settings-accounts");
 await page.getByRole("link", { name: "Cards", exact: true }).click();
 await page.getByText(/worth about (US)?\$\d/).waitFor();
 await card("Sol Ring").click(); await panel.getByText("Commander 2021").waitFor();
-assert.equal(await panel.getByRole("link", { name: /on Cardmarket, opens another website$/ }).getAttribute("href"), "https://www.cardmarket.com/x");
+assert.equal(await panel.getByRole("link", { name: /on Cardmarket, opens another website$/ }).getAttribute("href"), "https://www.cardmarket.com/en/Magic/Products?idProduct=1002");
 await look(page, "strip");
 await page.keyboard.press("Escape"); await panel.waitFor({ state: "detached" });
 await page.keyboard.press("Enter"); await panel.waitFor();
@@ -345,6 +348,7 @@ await late.context().clearCookies(); await comeBack(late); await late.getByText(
 // On the phone the ring is above the cards.
 await phone.locator(".ring-home .ring").waitFor(); await look(phone, "phone-ring"); await phone.getByRole("link", { name: /^See / }).tap(); await phone.getByRole("heading", { name: "Won or lost", exact: true }).waitFor(); await look(phone, "phone-won-or-lost");
 
+console.log("Links to Cardmarket checked on:", [...shops].join(", "));
 await browser.close();
 assert.deepEqual(problems, [], "The browser complained");
 console.log("Works in the browser on PC and phone, and with only the keyboard");

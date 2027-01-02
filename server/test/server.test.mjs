@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { connect } from "node:net";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -366,4 +366,12 @@ test("starting over makes old logins worthless", async () => {
 
 test("nothing but Deckbeard's own things in the folders", async () => {
   assert.deepEqual(readdirSync(config).filter((f) => !/^(cards\.db|devices\.db(-journal)?|backups|pictures|symbols|collection.*|known.*|.*\.json)$/.test(f)), []);
+});
+
+test("a link to Cardmarket has nothing after the card's number", () => {
+  const plain = new Function(`${readFileSync(new URL("../site/app.js", import.meta.url), "utf8").match(/^const plain = .*$/m)[0]} return plain;`)(), from = "https://www.cardmarket.com/en/Magic/Products", extra = "utm_campaign=card_prices&utm_medium=text&utm_source=scryfall";
+  assert.equal(plain(`${from}?idProduct=777725&referrer=scryfall&${extra}`), `${from}?idProduct=777725`);
+  assert.equal(plain(`${from}?${extra}&referrer=scryfall&idProduct=5#x`), `${from}?idProduct=5`);
+  assert.equal(plain(`${from}/Search?referrer=scryfall&searchString=Fire+%26+Ice&${extra}`), `${from}/Search?searchString=Fire+%26+Ice`);
+  assert.equal(plain(`${from}/Singles/Alpha/Card?${extra}`), `${from}/Singles/Alpha/Card`); assert.equal(plain(from), from);
 });
