@@ -353,3 +353,4 @@ body>footer{display:none}.opening{display:grid;justify-items:center;align-conten
 body{cursor:default}img,.ic,.ms,.cd,tr[data-i],button,.btn,.rail,.foot,.tog,.jump,select,summary,label,legend{-webkit-user-select:none;user-select:none}img,a{-webkit-user-drag:none}input,textarea{cursor:text;-webkit-user-select:text;user-select:text}input:is([type=checkbox],[type=radio],[type=range]){cursor:pointer}
 /* two labels on a small card don't fit next to each other, and the round button leaves room under the last card */
 .on .l:has(i){bottom:13px}@media(max-width:1100px){body main:has(.top:not(.aslist) .orders){padding-bottom:150px}}
+.hold form+.btn{justify-self:stretch;margin-top:10px}@media(max-width:1100px){.hold form+.btn{grid-column:1/-1;margin-top:0}}

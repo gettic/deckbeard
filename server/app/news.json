@@ -1,6 +1,6 @@
 [
   {
-    "version": "0.1.3",
+    "version": "0.1.4",
     "day": "2027-01-02",
     "line": "Easier to use, and nothing half finished.",
     "new": [
@@ -37,6 +37,7 @@
       "Before you go to Cardmarket the first time, you hear that it may ask you to log in there."
     ],
     "fixed": [
+      "A double click beside a card turned the whole card blue.",
       "As a list, My cards could scroll away into an empty page.",
       "Scroll bars that did nothing.",
       "Big empty areas in Settings on a wide screen.",
@@ -53,6 +54,14 @@
       "Before a new version changes the collection, it makes `before-update-N.db` next to it. `deckbeard use-backup` can now also go back from a beta.",
       "The PC program draws its own title bar, and Windows still handles it like a normal one. It remembers its size and place, and shows how far an update is. A page from the server can still only ask the program for four things, and can't read anything back.",
       "The collection gets two new columns: which news each person has seen, and who must use two-step login."
+    ]
+  },
+  {
+    "version": "0.1.3",
+    "day": "2027-01-02",
+    "line": "One quick fix.",
+    "fixed": [
+      "Links to **Cardmarket** could end at “Sorry, you have been blocked”. They open the card again."
     ]
   },
   {

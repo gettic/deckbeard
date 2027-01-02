@@ -1,6 +1,6 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Version 0.1.2 is out, and 0.1.3 is next. Everything can still change, also the order.
+What Deckbeard should be able to do, one small version at a time. Version 0.1.3 is out, and 0.1.4 is next. Everything can still change, also the order.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
@@ -18,7 +18,11 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.2 
 | [0.1.0](#version-010) | Your first cards |
 | [0.1.1](#version-011) | What you paid |
 | [0.1.2](#version-012) | Two quick fixes |
-| [0.1.3](#version-013) | Finished and safe |
+| [0.1.3](#version-013) | One quick fix |
+| [0.1.4](#version-014) | Finished and safe |
+| [0.1.5](#version-015) | Your cards on the fast drive |
+| [0.1.6](#version-016) | Read your cards |
+| [0.1.7](#version-017) | A start page |
 | [0.2.0](#version-020) | Scan with your webcam |
 | [0.2.1](#version-021) | An app for your Android phone |
 | [0.3.0](#version-030) | Nothing gets lost |
@@ -101,10 +105,45 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.2 
 🧪 **You can test:** Open Deckbeard in your browser with all your add-ons on. Does everything look right?
 
 ## Version 0.1.3
+**One quick fix.**
+
+- ✅ Links to **Cardmarket** open the card, and no longer end at "Sorry, you have been blocked"
+
+🧪 **You can test:** Open a few of your cards on Cardmarket. Do you land on the right card?
+
+## Version 0.1.4
 **Finished and safe.** Everything that didn't feel finished yet, and encrypted all the way for people who open Deckbeard through a proxy on another server.
 
 - 📝 Deckbeard also answers https, on the same port, with a certificate it makes itself. In your proxy you only change http to https, and the last stretch to your home is encrypted too
 - 📝 At home nothing changes. WebUI keeps using http, because a browser warns about a certificate that someone made themselves
+
+## Version 0.1.5
+**Your cards on the fast drive.** Your collection opens right away, also when the big disk is asleep.
+
+- 📝 Your collection lives on the fast drive of your server, with a safe copy on the big disk, made by itself right after every change
+- 📝 The big disk can sleep when you only look at your cards
+- 📝 If the two are ever different, Deckbeard changes nothing and asks you which one to use, in plain words
+
+🧪 **You can test:** Leave it alone for an hour, and then open it. Are your cards there right away?
+
+## Version 0.1.6
+**Read your cards.** Everything about the card you picked, without leaving the page.
+
+- 📝 Drag the line between your cards and the big card, and the picture grows along. It stops before the text gets squeezed, and a double click sets it back
+- 📝 The card's official text, its Oracle text, under the card. Click its name to open or close it. On Add cards too
+- 📝 The official rulings of a card in the same way, with how many there are
+- 📝 Two small buttons beside the big card: copy all its text, or only what the card does
+
+🧪 **You can test:** Look up a card you always have questions about. Does it tell you enough?
+
+## Version 0.1.7
+**A start page.** What you see first when you open Deckbeard.
+
+- 📝 The ring with your colors, and what you've won or lost
+- 📝 Two or three of your cards that went up a lot
+- 📝 The cards you added last, so you can go on where you stopped. Your decks come here too, in 0.6.0
+
+🧪 **You can test:** Use it for a few days. Does it show what you want to see first?
 
 ## Version 0.2.0
 **Scan with your webcam.** Add cards by showing them to the camera instead of typing.
@@ -183,6 +222,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.2 
 - 📝 Mark a stand-in card (proxy) in a deck, and see where the real one is
 - 📝 See what the missing cards cost on Cardmarket, and get a list to buy them there
 - 📝 A pick list per box when you put a deck together
+- 📝 The decks you worked on last are on your start page
+- 📝 The text and the rulings of every card are right there while you build
 - 📝 Put a ready-made deck back to how you bought it
 
 🧪 **You can test:** Load two of your decks. Does the app know which cards are free, and where they are?
@@ -199,7 +240,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.2 
 ## Version 0.8.0
 **Check and test a deck.** Find out if a deck follows the rules, and if it runs well.
 
-- 📝 The official rulings of each card, and which formats it may be played in
+- 📝 Which formats each card may be played in
 - 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
 - 📝 Test a deck: mana curve, sample hands and draw odds
 - 📝 Live counts while you build: lands, ramp, card draw, removal and board wipes

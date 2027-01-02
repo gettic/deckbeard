@@ -903,4 +903,16 @@ After 0.1.1 is out, in this order:
 
 How windows on top of the page work: each one is a `layer()` in app.js, and everything that closes one goes through Back. A new window has to use it too.
 
+**New ideas get a place on the roadmap (Gettic, 2 January 2027).** They don't all go in the next version. 0.1.4 only gets bugs now.
+
+**Ideas from 2 January, and where they went:**
+- **0.1.5, the fast drive, alone.** It moves everyone's collection, so nothing else may hide a fault in it. This is the first beta.
+- **0.1.6, read your cards:**
+  - The line between the cards and the big card can be dragged. You can see and grab it, with the right mouse pointer. There's a smallest and a largest size, a double click sets it back, it works with the keyboard, and each device remembers it. The same on My cards and Add cards, not on a phone. At the largest size Scryfall's bigger picture, so it's sharp.
+  - "Oracle text" and "Rulings" are two lines in the panel that open and close when you click their name. Both can be open, each device remembers which, and Rulings says how many there are, or isn't there. Real text, to mark and copy, with the real mana symbols that copy as {T} and {R}. Both sides of a card. The buttons above never move away: long text scrolls inside the panel. Rulings come from Scryfall's daily file, with their date and source. Look up its size first, and keep it within the 5 GB.
+  - Two small buttons at the side of the big card, halfway down, away from the palette: "Copy all text" (name, cost, type, text, power and toughness) and "Copy card text only" (what the card does, without its name). Two signs that are easy to tell apart. Also in the strip and on a phone.
+- **0.1.7, a start page**, and decks on it in 0.6.0. It's being drawn first.
+
+**Links to Cardmarket (0.1.3).** Only `idProduct`, or `searchString` for a card without a number. Gettic was blocked with Scryfall's `referrer` and `utm` parts behind it, and not without them. **Still to look up:** if Scryfall's rules say anything about changing these links. Their site refused automatic reading on 2 January. Deckbeard keeps naming Scryfall as the source.
+
 On the roadmap for later: a case with boxes in it, money from selling or trading a card, the best cards pulled, an overview of what pays off best, and the same numbers on each box and binder in 0.5.0.

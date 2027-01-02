@@ -27,6 +27,7 @@ public static class B {
   [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetDesktopWindow();
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
@@ -36,6 +37,13 @@ public static class B {
 }
 '@
 [void][B]::SetProcessDpiAwarenessContext([IntPtr]-4)
+# GitHub's screen is only 1024 wide, and then the buttons are outside it
+if ([Windows.Forms.Screen]::PrimaryScreen.Bounds.Width -lt 1600 -and -not $env:BIGGER) {
+  Set-DisplayResolution -Width 1920 -Height 1080 -Force | Out-Null; Start-Sleep 3
+  $env:BIGGER = 1; $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, $name); if ($Close) { $again += '-Close' }; if ($Quick) { $again += '-Quick' }
+  powershell @again; exit $LASTEXITCODE
+}
+$screen = New-Object B+R; [void][B]::GetWindowRect([B]::GetDesktopWindow(), [ref]$screen); "  the screen is $($screen.X) x $($screen.B)"; if ($screen.X -lt 1400) { throw 'The screen stays too small to test the bar' }
 $h = [B]::Ours((Get-Process deckbeard).Id)
 function Box { $r = New-Object B+R; [void][B]::GetWindowRect($h, [ref]$r); $r }
 function Inside { $r = New-Object B+R; [void][B]::GetClientRect($h, [ref]$r); $p = New-Object B+P; [void][B]::ClientToScreen($h, [ref]$p); [pscustomobject]@{ X = $p.X; Y = $p.Y; W = $r.X; H = $r.B } }
