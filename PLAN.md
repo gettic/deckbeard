@@ -886,12 +886,21 @@ On a phone, Cards, Decks, Add, Storage and More are at the bottom, where a thumb
 - Lending list: who has which card.
 - Shops and price sites for people in the US too (Gettic, 1 January: look into this later). Each person picks their own shop and currency. Scryfall's card data already has dollar prices. Candidates: TCGplayer, Mana Pool (see "Shops and buying" in FINDS.md).
 
-## 0.1.1, where we stopped on 2 January 2027
+## 0.1.1 and what comes after, 2 January 2027
 
-Saved on the branch `paid`, not tested in a browser yet, and without tests of its own.
+0.1.1 is built and tested on the branch `paid` (commit 67b6092). Publishing needs Gettic's yes.
 
-- Server, done: `bought` (a row for each time you add cards), `purchases` (one price for a whole box, case, deck or pile), where a card is from with or without a price, guesses with a ~, leaving cards out of won or lost, and a copy of the collection before the update.
-- Pages, written but never looked at: what you paid on the card, the page Won or lost, purchases, the ring with the total on a phone, and a button that hides the amounts.
-- **First, change the Add cards panel.** Adding must stay as quick as now. Now there are two extra fields in it. It should be one line above the button, such as "From: Foundations box · 900 kr" or "From: not set". Clicking it opens a small window with where it's from, the price and the purchase. The choice stays for the next cards. A setting can hide the line. Everything can be filled in later, on one card or on a group of cards just added. Show Gettic pictures of this on PC and phone before building further around it.
-- Then: tests (the numbers always add up, minus and plus, Undo, another kind, a gift, other money, no price today, a hard stop, updating from a 0.1.0 collection with cards), the guide, release notes, the version number, and pictures of the real pages. Publishing needs its own yes.
-- On the roadmap for later: a case with boxes in it, money from selling or trading a card, the best cards pulled, an overview of what pays off best, and the same numbers on each box and binder in 0.5.0.
+After 0.1.1 is out, in this order:
+
+1. Give the work folder the new name (Gettic asked for it). Nothing may be running in it while that happens.
+2. **0.1.2**, Gettic said yes to building it, publishing needs its own yes:
+   - Deckbeard also answers https on port 21993, with its own certificate kept in `/config`. Plain http keeps working, also from WebUI. The reverse proxy only changes http to https. Opening it directly with https shows a warning in the browser, and the proxy doesn't check the certificate.
+   - The set list shows up when it arrives, also if you were already typing.
+   - On a phone, the empty answer to "Where is it from?" says "Don't know", like on a PC.
+   - On a phone, Back also closes the row under the filter button.
+3. **0.2.0**, scanning with the webcam first (Gettic's choice). All cards in their account are test cards, and it will be cleared after the testing.
+4. Then the Android app. Google's developer check during 2027 has to be looked up again when we get there.
+
+How windows on top of the page work: each one is a `layer()` in app.js, and everything that closes one goes through Back. A new window has to use it too.
+
+On the roadmap for later: a case with boxes in it, money from selling or trading a card, the best cards pulled, an overview of what pays off best, and the same numbers on each box and binder in 0.5.0.
