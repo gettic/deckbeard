@@ -54,6 +54,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 | [0.29.0](#version-0290) | Play with digital cards |
 | [0.30.0](#version-0300) | More ways to play |
 | [0.31.0](#version-0310) | Standard and Pauper |
+| [0.32.0](#version-0320) | The PC program without a server |
 | [1.0.0](#version-100) | Everything above is in, and tested |
 | [Later](#ideas-for-later) | Ideas that have to wait, and why |
 | [Maybe](#maybe) | Ideas we're not sure about |
@@ -365,6 +366,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
 - 📝 Choose how the page is laid out, for scissors or a paper cutter
+- 📝 A small tool that rounds the corners of your proxies: a free file to print on a 3D printer
 - 📝 A separate place for "Test decks", made of cards you don't own, to try out with friends before you buy anything. They never count in your collection or what it's worth. Where and how, we work out when we get here
 
 🧪 **You can test:** Print one page and cut it. Do the cards fit in a sleeve?
@@ -539,6 +541,15 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 🧪 **You can test:** Build a Pauper deck with cards you own. Does the app allow the right ones?
 
+## Version 0.32.0
+**The PC program without a server.** For people who don't have an Unraid or another server.
+
+- 📝 Install the program, and start. Your collection is kept on that one PC
+- 📝 A copy of your cards made by itself, in a folder you choose
+- 📝 Get a server later? Then you move your cards to it, and nothing gets lost
+
+🧪 **You can test:** Use it on a PC without a server, and then move your cards to one. Is everything there?
+
 ## Version 1.0.0
 **Everything above is in.** No new things here, only making sure it all works.
 
@@ -550,10 +561,9 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 Not in a version yet, and why.
 
 - 💡 **More formats, such as Modern, and copying a deck to MTG Arena.** Standard and Pauper come first, in 0.31.0
-- 💡 **A small 3D-printed tool that rounds the corners of proxies, and two more page layouts.** They have to be tried with real paper first
+- 💡 **Two more page layouts for printing proxies.** They have to be tried with real paper first
 - 💡 **Which cards people play most with your commander, from EDHREC.** Needs their permission
 - 💡 **Load a deck from a Moxfield link.** Needs their permission. Pasting the list works without it
-- 💡 **The PC program without a server,** with the collection on that one PC, for people who don't have one. We want this, but much later
 - 💡 **More languages.** The app is made ready for it from the start, but someone has to check every text
 - 💡 **Draft with your friends online.** Needs the table for digital cards first
 - 💡 **The webcam follows every card by itself,** without a click. Too hard for now, because cards overlap and get turned over
