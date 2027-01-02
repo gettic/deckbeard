@@ -885,3 +885,13 @@ On a phone, Cards, Decks, Add, Storage and More are at the bottom, where a thumb
 - Print labels and dividers that match the boxes.
 - Lending list: who has which card.
 - Shops and price sites for people in the US too (Gettic, 1 January: look into this later). Each person picks their own shop and currency. Scryfall's card data already has dollar prices. Candidates: TCGplayer, Mana Pool (see "Shops and buying" in FINDS.md).
+
+## 0.1.1, where we stopped on 2 January 2027
+
+Saved on the branch `paid`, not tested in a browser yet, and without tests of its own.
+
+- Server, done: `bought` (a row for each time you add cards), `purchases` (one price for a whole box, case, deck or pile), where a card is from with or without a price, guesses with a ~, leaving cards out of won or lost, and a copy of the collection before the update.
+- Pages, written but never looked at: what you paid on the card, the page Won or lost, purchases, the ring with the total on a phone, and a button that hides the amounts.
+- **First, change the Add cards panel.** Adding must stay as quick as now. Now there are two extra fields in it. It should be one line above the button, such as "From: Foundations box · 900 kr" or "From: not set". Clicking it opens a small window with where it's from, the price and the purchase. The choice stays for the next cards. A setting can hide the line. Everything can be filled in later, on one card or on a group of cards just added. Show Gettic pictures of this on PC and phone before building further around it.
+- Then: tests (the numbers always add up, minus and plus, Undo, another kind, a gift, other money, no price today, a hard stop, updating from a 0.1.0 collection with cards), the guide, release notes, the version number, and pictures of the real pages. Publishing needs its own yes.
+- On the roadmap for later: a case with boxes in it, money from selling or trading a card, the best cards pulled, an overview of what pays off best, and the same numbers on each box and binder in 0.5.0.

@@ -27,6 +27,19 @@ const STEPS = [
    ALTER TABLE people ADD COLUMN totp_last INTEGER NOT NULL DEFAULT 0;
    CREATE TABLE codes (person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, hash TEXT NOT NULL, PRIMARY KEY (person, hash)) WITHOUT ROWID;
    CREATE TABLE resets (person INTEGER PRIMARY KEY REFERENCES people(id) ON DELETE CASCADE, hash TEXT NOT NULL, until INTEGER NOT NULL);`,
+  // What you paid, for every time you added cards. In hundredths of that money, and the price of that day in euros. Both can be unknown.
+  // A purchase is something with one price for all its cards, such as a box of boosters. Then the cards don't have a price of their own.
+  `CREATE TABLE purchases (
+     id INTEGER PRIMARY KEY, person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, kind TEXT NOT NULL, name TEXT NOT NULL, day TEXT NOT NULL, shop TEXT, setcode TEXT, setname TEXT,
+     boosters INTEGER, opened INTEGER NOT NULL DEFAULT 0, others INTEGER NOT NULL DEFAULT 0, guess INTEGER NOT NULL DEFAULT 0, -- how many boosters are in it, how many cards from it you left out, and if the price is a guess
+     inside INTEGER REFERENCES purchases(id) ON DELETE SET NULL, -- for later: a box that came in a case
+     paid INTEGER CHECK (paid >= 0), currency TEXT, done INTEGER NOT NULL DEFAULT 0, CHECK ((paid IS NULL) = (currency IS NULL)));
+   CREATE TABLE bought (
+     id INTEGER PRIMARY KEY, owned INTEGER NOT NULL REFERENCES owned(id) ON DELETE CASCADE, quantity INTEGER NOT NULL CHECK (quantity > 0),
+     added TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, paid INTEGER CHECK (paid >= 0), currency TEXT, worth REAL,
+     guess INTEGER NOT NULL DEFAULT 0, skip INTEGER NOT NULL DEFAULT 0, source TEXT, purchase INTEGER REFERENCES purchases(id) ON DELETE SET NULL, CHECK ((paid IS NULL) = (currency IS NULL)), CHECK (purchase IS NULL OR paid IS NULL));
+   CREATE INDEX bought_owned ON bought (owned); CREATE INDEX bought_purchase ON bought (purchase);
+   INSERT INTO bought (owned, quantity, added) SELECT id, quantity, added FROM owned;`,
 ];
 
 export class Trouble extends Error {
@@ -69,6 +82,8 @@ export function openStore(data, config) {
 
   const at = db.prepare("PRAGMA user_version").get().user_version;
   if (at > STEPS.length) { db.close(); throw new Trouble("newer", "This collection was used by a newer Deckbeard."); }
+  // A copy from before a new version changes anything.
+  if (at && at < STEPS.length) { const copy = join(data, `before-update-${at}.db`); rmSync(copy, { force: true }); db.exec(`VACUUM INTO ${literal(copy)}`); }
   for (let i = at; i < STEPS.length; i++) db.exec(`BEGIN; ${STEPS[i]} PRAGMA user_version = ${i + 1}; COMMIT;`);
   db.prepare("INSERT OR IGNORE INTO about VALUES ('id', ?)").run(randomUUID());
   const id = db.prepare("SELECT value FROM about WHERE key = 'id'").get().value;

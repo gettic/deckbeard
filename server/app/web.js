@@ -1,5 +1,6 @@
 // Answers the browser: the pages, and everything they ask for.
 import { readOrder } from "./order.js";
+import { SUMS, addPurchase, makeBin, purchasesOf, readFrom, savePurchase, settle, takePurchases, wonOrLost } from "./bought.js";
 import { createServer } from "node:http";
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -37,7 +38,22 @@ function loadSite(folder, version) {
 
 /** `app` is what main.js put together. It can also be in trouble, and then it only says so. */
 export function makeWeb(app, { site, version }) {
-  const files = loadSite(site, version);
+  const files = loadSite(site, version), bin = makeBin();
+  const THERE = "That card isn't in your collection any more.";
+  const money = async (db, id) => { const { owned, ...sums } = await db.get(`${SUMS(app.rate())} WHERE b.owned = ?`, id); return sums; };
+  /** Puts cards in a collection, with what was paid. Cards that are already there of the same kind get more copies. */
+  async function putIn(db, o, purchase) {
+    const row = await db.get(`INSERT INTO owned (person, printing, finish, condition, lang, quantity, name, setcode, number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT DO UPDATE SET name = excluded.name RETURNING id`, o.person, o.printing, o.finish, o.condition, o.lang, purchase.quantity, o.name, o.setcode, o.number);
+    const bought = await addPurchase(db, row.id, purchase);
+    return { id: row.id, bought, quantity: await settle(db, row.id) };
+  }
+  /** What plus puts back after minus. Its purchase can be gone by now. */
+  const putBack = async (db, key, o) => {
+    const b = bin.take(key, o);
+    return b && { ...b, purchase: b.purchase && (await db.get("SELECT id FROM purchases WHERE id = ?", b.purchase))?.id || null };
+  };
+  const today = async (db, printing, finish) => (await db.get(`SELECT ${PRICE.replaceAll("o.finish", "?")} price FROM printings p WHERE p.id = ?`, finish, printing))?.price ?? null;
 
   const open = {
     "GET state": async ({ person }) => app.trouble ? { trouble: app.trouble }
@@ -76,11 +92,11 @@ export function makeWeb(app, { site, version }) {
       const find = String(query.get("q") ?? "").trim().slice(0, 100).replace(/[\\%_]/g, "\\$&");
       const from = whole(query.get("from") ?? 0, 0, 1e9, "The page");
       const mine = `WITH mine AS (SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, o.added, p.color, p.type, p.cost, p.kind, p.rarity, p.mana, p.setname, p.market,
-        p.picture IS NOT NULL picture, ${PRICE} price, max(p.released) OVER (PARTITION BY o.setcode) setdate, coalesce(n.find, lower(o.name)) find
-        FROM owned o LEFT JOIN printings p ON p.id = o.printing LEFT JOIN names n ON n.card = p.card WHERE o.person = ? AND o.name LIKE ? ESCAPE '\\')`;
+        p.picture IS NOT NULL picture, ${PRICE} price, max(p.released) OVER (PARTITION BY o.setcode) setdate, coalesce(n.find, lower(o.name)) find, b.spent, b.spentfor, b.began, b.beganfor, b.packed, b.pack, b.guessed, b.source
+        FROM owned o LEFT JOIN (${SUMS(app.rate())} GROUP BY b.owned) b ON b.owned = o.id LEFT JOIN printings p ON p.id = o.printing LEFT JOIN names n ON n.card = p.card WHERE o.person = ? AND o.name LIKE ? ESCAPE '\\')`;
       const values = [person.id, `%${find}%`], group = order.group ?? "''";
       const one = order.group && query.has("group") ? [String(query.get("group")).slice(0, 40)] : [];
-      const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, type, rarity, cost, market, picture, price, ${group} part, ${order.letter ?? "NULL"} letter FROM mine
+      const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, type, rarity, cost, market, picture, price, spent, spentfor, began, beganfor, packed, pack, guessed, source, ${group} part, ${order.letter ?? "NULL"} letter FROM mine
         ${one.length ? `WHERE ${group} = ?` : ""} ORDER BY ${order.sql} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
       const all = await app.store.get(`${mine} SELECT coalesce(sum(quantity), 0) cards, coalesce(sum(quantity * price), 0) worth, coalesce(sum(CASE WHEN price IS NULL THEN quantity END), 0) noprice FROM mine`, ...values);
       // The headings, in the same order as the cards.
@@ -93,24 +109,26 @@ export function makeWeb(app, { site, version }) {
     "GET card": async ({ person, query }) => {
       const id = String(query.get("id") ?? "");
       const copies = await app.store.all(`SELECT ${KIND}, o.name, o.setcode, o.number, ${PRICE} price FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.person = ? AND o.printing = ? ORDER BY o.id`, person.id, id);
+      const bought = await app.store.all("SELECT b.*, u.name pack, u.kind packkind, u.paid IS NOT NULL packpaid FROM bought b JOIN owned o ON o.id = b.owned LEFT JOIN purchases u ON u.id = b.purchase WHERE o.person = ? AND o.printing = ? ORDER BY b.added DESC, b.id DESC", person.id, id);
       const card = await app.store.get("SELECT id, name, setcode, setname, number, released, finishes, rarity, type, cost, rules, flavor, stats, variant, eur, eur_foil, market, picture IS NOT NULL picture FROM printings WHERE id = ?", id);
       if (!card && !copies.length) throw new Refused(404, "That card isn't in the list any more. Search for it again.");
       const { name, setcode, number } = copies[0] ?? {};
-      return { card: card ? { ...card, finishes: card.finishes.split(",") } : { id, name, setcode, number, finishes: [], missing: true }, copies: copies.map(({ name: _, setcode: __, number: ___, ...c }) => c) };
+      return { card: card ? { ...card, finishes: card.finishes.split(",") } : { id, name, setcode, number, finishes: [], missing: true }, copies: copies.map(({ name: _, setcode: __, number: ___, ...c }) => ({ ...c, bought: bought.filter((b) => b.owned === c.id).map(({ owned, ...b }) => b) })) };
     },
     /** Says that some copies are another kind, such as foil or played. They join the copies that are already that kind. */
     "POST change": async ({ person, body }) => {
       const quantity = whole(body.quantity, 1, 1e6, "How many"), id = Number(body.id);
       const got = await app.store.together(async (db) => {
         const row = await db.get("SELECT o.*, p.finishes FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.id = ? AND o.person = ?", id, person.id);
-        if (!row) throw new Refused(404, "That card isn't in your collection any more.");
+        if (!row) throw new Refused(404, THERE);
         const finish = oneOf(body.finish, row.finishes?.split(",") ?? [row.finish], "foil"), condition = oneOf(body.condition, CONDITIONS, "condition"), lang = oneOf(body.lang, LANGS, "language");
         if (row.finish === finish && row.condition === condition && row.lang === lang) return { id, quantity: row.quantity };
-        const moved = Math.min(quantity, row.quantity);
-        if (moved === row.quantity) await db.run("DELETE FROM owned WHERE id = ?", id);
-        else await db.run("UPDATE owned SET quantity = quantity - ? WHERE id = ?", moved, id);
-        return db.get(`INSERT INTO owned (person, printing, finish, condition, lang, quantity, name, setcode, number, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT DO UPDATE SET quantity = quantity + excluded.quantity RETURNING id, quantity`, person.id, row.printing, finish, condition, lang, moved, row.name, row.setcode, row.number, row.added);
+        // They keep their date and what you paid. But the price of that day was for the other kind, such as not foil.
+        const moved = await takePurchases(db, id, Math.min(quantity, row.quantity)), price = await today(db, row.printing, finish), { day } = await db.get("SELECT CURRENT_DATE day");
+        await settle(db, id);
+        let now;
+        for (const b of moved) now = await putIn(db, { ...row, finish, condition, lang }, { ...b, worth: finish === row.finish ? b.worth : b.added.startsWith(day) ? price : null });
+        return { id: now.id, quantity: now.quantity };
       });
       app.changed();
       return got;
@@ -123,12 +141,14 @@ export function makeWeb(app, { site, version }) {
     "POST cards": async ({ person, body }) => {
       const card = await app.store.get("SELECT id, name, setcode, number, finishes FROM printings WHERE id = ?", String(body.printing ?? ""));
       if (!card) throw new Refused(404, "That card isn't in the list any more. Search for it again.");
-      const values = [person.id, card.id, oneOf(body.finish, card.finishes.split(","), "foil"), oneOf(body.condition, CONDITIONS, "condition"), oneOf(body.lang, LANGS, "language")];
+      const o = { person: person.id, printing: card.id, finish: oneOf(body.finish, card.finishes.split(","), "foil"), condition: oneOf(body.condition, CONDITIONS, "condition"), lang: oneOf(body.lang, LANGS, "language"), name: card.name, setcode: card.setcode, number: card.number };
       const quantity = whole(body.quantity, 1, 999, "How many");
-      const row = await app.store.get(`INSERT INTO owned (person, printing, finish, condition, lang, quantity, name, setcode, number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT DO UPDATE SET quantity = quantity + excluded.quantity, added = CURRENT_TIMESTAMP RETURNING id, quantity`, ...values, quantity, card.name, card.setcode, card.number);
+      const row = await app.store.together(async (db) => {
+        const got = await putIn(db, o, (quantity === 1 && await putBack(db, body.back, o)) || { quantity, ...await readFrom(db, person, body, app.rate()), worth: await today(db, card.id, o.finish) });
+        return { ...got, ...await money(db, got.id) };
+      });
       app.changed();
-      return { id: row.id, added: quantity, quantity: row.quantity, name: card.name, setcode: card.setcode, number: card.number };
+      return { ...row, added: quantity, name: card.name, setcode: card.setcode, number: card.number };
     },
     "POST panel": async ({ person, body }) => {
       await app.store.run("UPDATE people SET panel = ? WHERE id = ?", oneOf(body.panel, PANELS, "color"), person.id);
@@ -146,23 +166,48 @@ export function makeWeb(app, { site, version }) {
     /** One or more extra copies of a card you already have. */
     "POST more": async ({ person, body }) => {
       const quantity = whole(body.quantity, 1, 999, "How many");
-      const row = await app.store.get("UPDATE owned SET quantity = quantity + ? WHERE id = ? AND person = ? RETURNING quantity", quantity, Number(body.id), person.id);
-      if (!row) throw new Refused(404, "That card isn't in your collection any more.");
+      const now = await app.store.together(async (db) => {
+        const o = await db.get("SELECT * FROM owned WHERE id = ? AND person = ?", Number(body.id), person.id);
+        if (!o) throw new Refused(404, THERE);
+        const got = await putIn(db, o, (quantity === 1 && await putBack(db, body.back, o)) || { quantity, worth: await today(db, o.printing, o.finish) });
+        return { quantity: got.quantity, ...await money(db, o.id) };
+      });
       app.changed();
-      return { quantity: row.quantity };
+      return now;
     },
     /** Takes away some copies. Used by Undo, and by the minus button. */
     "POST take": async ({ person, body }) => {
       const quantity = whole(body.quantity, 1, 1e6, "How many");
-      const left = await app.store.together(async (db) => {
-        const row = await db.get("SELECT quantity FROM owned WHERE id = ? AND person = ?", Number(body.id), person.id);
-        if (!row) throw new Refused(404, "That card isn't in your collection any more.");
-        if (row.quantity > quantity) await db.run("UPDATE owned SET quantity = quantity - ? WHERE id = ?", quantity, Number(body.id));
-        else await db.run("DELETE FROM owned WHERE id = ?", Number(body.id));
-        return Math.max(0, row.quantity - quantity);
+      const now = await app.store.together(async (db) => {
+        const o = await db.get("SELECT * FROM owned WHERE id = ? AND person = ?", Number(body.id), person.id);
+        if (!o) throw new Refused(404, THERE);
+        const taken = await takePurchases(db, o.id, quantity, body.bought && Number(body.bought));
+        if (!taken.length) throw new Refused(404, THERE);
+        const left = await settle(db, o.id);
+        return { quantity: left, back: quantity === 1 ? bin.drop(o, taken[0]) : null, ...await money(db, o.id) };
       });
       app.changed();
-      return { quantity: left };
+      return now;
+    },
+    "GET money": ({ person }) => app.store.together((db) => wonOrLost(db, person.id, app.rate(), PRICE)),
+    /** A box of boosters and things like that: one price for all the cards in it. */
+    "GET sets": () => app.store.all("SELECT setcode, max(setname) setname FROM printings GROUP BY setcode ORDER BY max(released) DESC"),
+    "GET purchases": ({ person }) => purchasesOf(app.store, person.id, app.rate(), PRICE),
+    "POST purchases": async ({ person, body }) => { const got = await savePurchase(app.store, person, body, app.rate()); app.changed(); return got; },
+    /** Its cards stay in your collection. */
+    "POST purchases/remove": async ({ person, body }) => { await app.store.run("DELETE FROM purchases WHERE id = ? AND person = ?", Number(body.id), person.id); app.changed(); return {}; },
+    /** Says what you paid for some copies you already have, and where they are from. */
+    "POST paid": async ({ person, body }) => {
+      const quantity = whole(body.quantity, 1, 1e6, "How many");
+      await app.store.together(async (db) => {
+        const b = await db.get("SELECT b.* FROM bought b JOIN owned o ON o.id = b.owned WHERE b.id = ? AND o.person = ?", Number(body.bought), person.id);
+        if (!b) throw new Refused(404, THERE);
+        const from = await readFrom(db, person, body, app.rate());
+        for (const t of await takePurchases(db, b.owned, quantity, b.id)) await addPurchase(db, b.owned, { ...t, ...from });
+        await settle(db, b.owned);
+      });
+      app.changed();
+      return {};
     },
   };
   // All you can do until your two-step login is on, when the owner wants everyone to use it.
