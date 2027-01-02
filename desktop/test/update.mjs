@@ -248,7 +248,8 @@ for (const command of ["install_update", "check_for_update", "saved_server", "op
   assert.match(got, /^refused/, `The server's page may use ${command}`);
 }
 // Every kind of link to another website has to reach your own browser. This small website notes who came.
-const came = []; createServer((req, res) => { console.log("  came:", req.url, JSON.stringify(Object.fromEntries(["referer", "purpose", "sec-purpose", "sec-fetch-site", "sec-fetch-user"].map((h) => [h, req.headers[h]])))); came.push(req.url); res.end("You can close this"); }).listen(8099, "127.0.0.1");
+// The program itself also asks for a link for a moment, before it's stopped and given to your browser. That isn't a tab.
+const came = []; createServer((req, res) => { if (req.headers["sec-fetch-site"] === "none") came.push(req.url); res.end("You can close this"); }).listen(8099, "127.0.0.1");
 const leads = async (name, how) => {
   await cards.evaluate((n) => { const a = Object.assign(document.createElement("a"), { id: "try", href: `http://127.0.0.1:8099/${n}?idProduct=1&from=deckbeard`, textContent: n }); if (n !== "same") { a.target = "_blank"; a.rel = "noopener noreferrer"; } a.style.cssText = "position:fixed;top:0;left:0;z-index:99"; document.body.append(a); }, name);
   await how(cards.locator("#try")); await cards.evaluate(() => document.getElementById("try").remove());

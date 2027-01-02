@@ -31,12 +31,12 @@ public static class B {
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
   [DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint a, int w, IntPtr p, uint f);
-  public static IntPtr Main(uint id) { IntPtr got = IntPtr.Zero; EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); var s = new StringBuilder(99); GetWindowText(h, s, 99); if (p == id && IsWindowVisible(h) && s.ToString() == "Deckbeard") got = h; return true; }, IntPtr.Zero); return got; }
+  public static IntPtr Ours(uint id) { IntPtr got = IntPtr.Zero; EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); var s = new StringBuilder(99); GetWindowText(h, s, 99); if (p == id && IsWindowVisible(h) && s.ToString() == "Deckbeard") got = h; return true; }, IntPtr.Zero); return got; }
   public static bool Menu() { bool got = false; EnumWindows((h, l) => { var s = new StringBuilder(99); GetClassName(h, s, 99); if (s.ToString() == "#32768" && IsWindowVisible(h)) got = true; return true; }, IntPtr.Zero); return got; }
 }
 '@
 [void][B]::SetProcessDpiAwarenessContext([IntPtr]-4)
-$h = [B]::Main((Get-Process deckbeard).Id)
+$h = [B]::Ours((Get-Process deckbeard).Id)
 function Box { $r = New-Object B+R; [void][B]::GetWindowRect($h, [ref]$r); $r }
 function Inside { $r = New-Object B+R; [void][B]::GetClientRect($h, [ref]$r); $p = New-Object B+P; [void][B]::ClientToScreen($h, [ref]$p); [pscustomobject]@{ X = $p.X; Y = $p.Y; W = $r.X; H = $r.B } }
 function Scale { [B]::GetDpiForWindow($h) / 96 }
