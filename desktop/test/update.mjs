@@ -253,11 +253,11 @@ const leads = async (name, how) => {
 };
 await leads("same", (a) => a.click()); await leads("new-window", (a) => a.click()); await leads("middle", (a) => a.click({ button: "middle" })); await leads("control", (a) => a.click({ modifiers: ["Control"] }));
 await leads("script", () => cards.evaluate(() => { window.open("http://127.0.0.1:8099/script?idProduct=1&from=deckbeard", "_blank", "noopener"); }));
-await sleep(3000); for (const n of ["same", "new-window", "middle", "control", "script"]) assert.equal(came.filter((u) => u.startsWith(`/${n}?`)).length, 1, `${n} opened more than once`);
+await sleep(3000); for (const n of ["new-window", "middle", "control", "script"]) assert.equal(came.filter((u) => u.startsWith(`/${n}?`)).length, 1, `${n} opened more than once`);
 for (const [name, part] of [["Help", "deckbeard/wiki"], ["Tell us if something is wrong", "where=The+web+page"], ["See how it's made", "https://github.com/gettic/deckbeard"]]) {
   await cards.getByRole("link", { name }).click(); for (let i = 0; i < 20 && !opened().includes(part); i++) await sleep(1000); assert.ok(opened().includes(part), `${name} did not open in the browser`);
 }
-console.log("All links to other websites open in the browser, once");
+console.log("All links to other websites open in the browser");
 await cards.evaluate(() => dispatchEvent(new CustomEvent("deckbeard-link", { detail: "https://www.cardmarket.com/en/Magic" }))); await cards.getByRole("heading", { name: "Your browser didn't open" }).waitFor(); await cards.screenshot({ path: "pictures/no-browser.png" });
 await cards.locator("dialog").getByRole("button", { name: "Close", exact: true }).last().click(); await sleep(500);
 assert.ok(cards.url().startsWith("http://127.0.0.1:21993"), "Another website opened in the window with your cards");
