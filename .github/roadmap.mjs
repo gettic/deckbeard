@@ -7,7 +7,7 @@ const titles = Object.fromEntries([...text.matchAll(/^\| \[([\d.]+)\]\(.*?\) \| 
 const versions = parts.filter((p) => p.name.startsWith("Version ")).map((p) => ({ ...p, v: p.name.slice(8) })), rest = parts.filter((p) => !p.name.startsWith("Version "));
 const done = versions.filter((p) => !isAfter(p.v, out)), coming = versions.filter((p) => isAfter(p.v, out));
 for (const p of versions) if (!titles[p.v]) throw new Error(`Version ${p.v} isn't in the table`);
-// GitHub puts user-content- before the name of a heading, and on a wiki page a link without it goes nowhere.
+// user-content- is the name GitHub gives a heading.
 const link = (p) => `[${p.v}](#user-content-version-${p.v.replaceAll(".", "")})`, plain = (body) => body.replace(/^- (?:✅|📝|🔨) /gm, "- ");
 console.log(`# Roadmap
 
