@@ -86,7 +86,7 @@ test("backup codes work once, and new ones replace the old", async (t) => {
   assert.equal(new Set(codes).size, 10);
   await logins.code({ ticket: (await inAs("Merlin")).ticket, code: codes[0].toLowerCase().replaceAll("-", " ") });
   await assert.rejects(logins.code({ ticket: (await inAs("Merlin")).ticket, code: codes[0] }), { status: 403 });
-  assert.deepEqual(await logins.twoStep(await who()), { on: true, left: 9, everyone: false });
+  assert.deepEqual(await logins.twoStep(await who()), { on: true, left: 9, must: false, fresh: false });
   const fresh = (await logins.twoStepCodes(await who(), { code: digits(key, clock.at) })).codes;
   await assert.rejects(logins.code({ ticket: (await inAs("Merlin")).ticket, code: codes[1] }), { status: 403 });
   await logins.code({ ticket: (await inAs("Merlin")).ticket, code: fresh[1] });
@@ -123,19 +123,23 @@ test("turning it off takes the password and a code, and a lost phone has a way b
   assert.ok((await inAs("Merlin")).token);
 });
 
-test("the owner can make everyone use it", async (t) => {
-  const { logins, clock, token, inAs, turnOn, who } = await begin(t), before = (await inAs("Morgana")).token;
-  await assert.rejects(logins.twoStepEveryone(await logins.who(before), { on: true }), { status: 403 });
-  await assert.rejects(logins.twoStepEveryone(await who(), { on: true }), { status: 409 }, "without it on for the owner");
+test("the owner chooses for each person who must use it", async (t) => {
+  const { logins, clock, token, inAs, turnOn, who } = await begin(t), before = (await inAs("Morgana")).token, morgana = (await logins.who(before)).id, me = (await who()).id;
+  await assert.rejects(logins.twoStepMust(await logins.who(before), { id: me, on: true }), { status: 403 }); await assert.rejects(logins.twoStepNew(await logins.who(before), { on: true }), { status: 403 });
+  await assert.rejects(logins.twoStepMust(await who(), { id: me, on: true }), { status: 409 }, "without it on for the owner"); await assert.rejects(logins.twoStepMust(await who(), { id: 999, on: true }), { status: 404 });
   const { key } = await turnOn(token);
   assert.equal((await logins.who(before)).must, false);
-  await logins.twoStepEveryone(await who(), { on: true });
-  assert.equal((await who()).must, false); assert.equal((await logins.who(before)).must, true, "someone already logged in");
+  await logins.addFriend({ name: "Arthur", password: PASS }); const arthur = (await inAs("Arthur")).token;
+  await logins.twoStepMust(await who(), { id: morgana, on: true }); await logins.twoStepMust(await who(), { id: me, on: true });
+  assert.equal((await who()).must, false); assert.equal((await logins.who(before)).must, true, "someone already logged in"); assert.equal((await logins.who(arthur)).must, false, "only for who it was switched on");
   await assert.rejects(logins.twoStepOff(await who(), { password: PASS, code: digits(key, clock.at) }), { status: 403 });
   await turnOn(before); const friend = await logins.who(before); assert.equal(friend.must, false);
+  await logins.twoStepMust(await who(), { id: morgana, on: false }); await logins.twoStepMust(await who(), { id: morgana, on: true }); assert.ok((await logins.who(before)).twostep, "the switch logged her out, or turned hers off");
   await logins.twoStepReset(await who(), { id: friend.id }); const again = (await inAs("Morgana")).token; assert.equal((await logins.who(again)).must, true);
-  await logins.addFriend({ name: "Arthur", password: PASS }); assert.equal((await logins.who((await inAs("Arthur")).token)).must, true);
-  await logins.twoStepEveryone(await who(), { on: false }); assert.equal((await logins.who(again)).must, false);
+  // What a new login starts with, and another choice for one person.
+  await logins.twoStepNew(await who(), { on: true }); assert.equal((await logins.who(arthur)).must, false); await logins.addFriend({ name: "Gawain", password: PASS }); await logins.addFriend({ name: "Brother", password: PASS, must: false });
+  assert.deepEqual((await logins.people()).map((p) => [p.name, p.must]), [["Arthur", false], ["Brother", false], ["Gawain", true], ["Merlin", true], ["Morgana", true]]);
+  await logins.twoStepMust(await who(), { id: morgana, on: false }); assert.equal((await logins.who(again)).must, false);
 });
 
 test("Stay logged in lasts as long as you use it, and the other kind doesn't", async (t) => {

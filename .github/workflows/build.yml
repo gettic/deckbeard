@@ -4,7 +4,7 @@ on:
   push:
     branches: ["**"]
     tags: ["v*"]
-    paths: ["desktop/**", "server/**", "unraid/**", ".github/workflows/build.yml"]
+    paths: ["desktop/**", "server/**", "unraid/**", ".github/workflows/build.yml", ".github/*.m*"]
 
 permissions:
   contents: read
@@ -32,8 +32,9 @@ jobs:
           grep -qx "version = \"$v\"" desktop/src-tauri/Cargo.toml
           if [ "$GITHUB_REF_TYPE" = tag ]; then [ "$GITHUB_REF_NAME" = "v$v" ]; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - name: Check the Unraid template
-        run: python3 -c "import xml.dom.minidom as m; m.parse('unraid/deckbeard.xml'); m.parse('ca_profile.xml')"
+          node .github/notes.mjs release "$v"   # Stops when nobody wrote what's new
+      - name: Check the Unraid templates
+        run: python3 -c "import xml.dom.minidom as m; m.parse('unraid/deckbeard.xml'); m.parse('unraid/deckbeard-beta.xml'); m.parse('ca_profile.xml')"
       - uses: actions/download-artifact@v8
         with:
           name: desktop
@@ -80,7 +81,7 @@ jobs:
       - name: Build an older version, only for testing the update
         run: |
           cat > old.json <<'J'
-          {"version":"0.0.0","plugins":{"updater":{"dangerousInsecureTransportProtocol":true,"endpoints":["http://127.0.0.1:8787/latest.json","https://github.com/gettic/deckbeard/releases/latest/download/latest.json"]}}}
+          {"version":"0.0.1-beta.1","plugins":{"deckbeard":{"beta":"http://127.0.0.1:8787/beta.json"},"updater":{"dangerousInsecureTransportProtocol":true,"endpoints":["http://127.0.0.1:8787/latest.json","https://github.com/gettic/deckbeard/releases/latest/download/latest.json"]}}}
           J
           rm -rf src-tauri/target/release/bundle   # The saved files can hold an older installer
           npx --yes $TAURI build --config old.json
@@ -96,7 +97,8 @@ jobs:
           jq -n --arg v "$v" --rawfile s src-tauri/target/release/bundle/nsis/*-setup.exe.sig \
             --arg u "https://github.com/gettic/deckbeard/releases/download/v$v/$f" \
             --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            '{version:$v, notes:"", pub_date:$d, platforms:{"windows-x86_64":{signature:$s, url:$u}}}' > new/latest.json
+            --arg n "$(node ../.github/notes.mjs line "$v")" \
+            '{version:$v, notes:$n, pub_date:$d, platforms:{"windows-x86_64":{signature:$s, url:$u}}}' > new/latest.json
           cp src-tauri/Cargo.lock new/Cargo.lock.txt
       - uses: actions/setup-node@v6
         with:
@@ -146,15 +148,31 @@ jobs:
         run: |
           gunzip -c built/server/image.tar.gz | docker load
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for t in "$VERSION" latest; do
+          # A beta never becomes "latest". A normal version is also the newest beta, unless there is a beta of a later one.
+          last=$(curl -fsS https://raw.githubusercontent.com/gettic/deckbeard/feed/beta.json | jq -r .version || echo 0.0.0)
+          newest=$(printf '%s\n' "$last" "$VERSION" | tr - '~' | sort -V | tail -1 | tr '~' -)
+          tags="$VERSION"; [[ $VERSION = *-* ]] || tags="$tags latest"; [ "$newest" != "$VERSION" ] || tags="$tags beta"
+          echo "tags=$tags" >> "$GITHUB_ENV"
+          for t in $tags; do
             docker tag deckbeard "ghcr.io/gettic/deckbeard:$t"
             docker push "ghcr.io/gettic/deckbeard:$t"
           done
       - name: Publish the PC program
         run: |
-          sed "s/@VERSION@/$VERSION/g" .github/release-notes.md > notes.md
+          node .github/notes.mjs release "$VERSION" > notes.md
+          kind=(--latest); title="Deckbeard $VERSION"
+          if [[ $VERSION = *-* ]]; then kind=(--prerelease --latest=false); title="Deckbeard ${VERSION/-beta./ beta }"; fi
           gh release create "v$VERSION" built/desktop/new/*-setup.exe built/desktop/new/latest.json \
-            --title "Deckbeard $VERSION" --notes-file notes.md --verify-tag
+            --title "$title" --notes-file notes.md --verify-tag "${kind[@]}"
+      - name: Tell the PC programs that want betas
+        if: contains(env.tags, 'beta')
+        run: |
+          [[ " $tags " = *" beta "* ]] || exit 0
+          mkdir feed && cd feed && git init -q -b feed
+          cp ../built/desktop/new/latest.json beta.json
+          echo "The newest version for PC programs that get betas. Made by the release, not by hand." > README.md
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "$VERSION" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" feed
 
   check-published:
     needs: [server, publish]
@@ -169,7 +187,17 @@ jobs:
         with:
           name: desktop
           path: desktop/built
+      - name: A beta is not the version everyone gets
+        if: contains(needs.server.outputs.version, '-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ needs.server.outputs.version }}; sleep 330   # GitHub keeps the old file for five minutes
+          [ "$(gh release view --json tagName -q .tagName)" != "v$v" ]
+          curl -fsS https://raw.githubusercontent.com/gettic/deckbeard/feed/beta.json -o beta.json; [ "$(jq -r .version beta.json)" = "$v" ]
+          curl -fsSL "$(jq -r '.platforms["windows-x86_64"].url' beta.json)" -o beta.exe; cmp beta.exe ../built/new/*-setup.exe
       - name: Update from the published version
+        if: ${{ !contains(needs.server.outputs.version, '-') }}
         timeout-minutes: 10
         run: |
           npm install --no-save --no-package-lock $PLAYWRIGHT

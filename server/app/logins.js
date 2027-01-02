@@ -90,7 +90,7 @@ function goodPassword(password, name) {
   return password;
 }
 
-export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
+export function makeLogins(store, { now = Date.now, log = console.log, newest = null } = {}) {
   const brake = makeBrake(now, 5 * 60, { forget: 3600 });
   // Someone who tries many names from one place. Behind some proxies everybody has the same address, so that one never waits long.
   const places = makeBrake(now, 5 * 60, { free: 20, forget: 3600 }), crowds = makeBrake(now, 60, { free: 40, forget: 3600 });
@@ -101,13 +101,13 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
   let ownerCode = null;
 
   const hasOwner = async () => !!(await store.get("SELECT 1 FROM people WHERE owner = 1"));
-  async function add(name, password, owner) {
+  async function add(name, password, owner, must) {
     name = goodName(name);
     const packed = await pack(goodPassword(password, name));
     return store.together(async (db) => {
       if (owner && await db.get("SELECT 1 FROM people WHERE owner = 1")) throw new Refused(409, "There is already an owner. Log in instead.");
       if (await db.get("SELECT 1 FROM people WHERE name = ?", name)) throw new Refused(409, "Somebody already has that name.");
-      const { lastInsertRowid } = await db.run("INSERT INTO people (name, password, owner) VALUES (?, ?, ?)", name, packed, owner ? 1 : 0);
+      const { lastInsertRowid } = await db.run("INSERT INTO people (name, password, owner, news, must) VALUES (?, ?, ?, ?, ?)", name, packed, owner ? 1 : 0, newest, !owner && (must ?? !!(await db.get(NEW))) ? 1 : 0);
       return { id: Number(lastInsertRowid), name, owner: !!owner };
     });
   }
@@ -139,7 +139,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     return { code, name: person.name };
   }
 
-  const EVERYONE = "SELECT 1 FROM about WHERE key = 'twostep'";
+  const NEW = "SELECT 1 FROM about WHERE key = 'twostep'";
   const byId = (id) => store.get("SELECT * FROM people WHERE id = ?", id);
   const markOf = (code, id) => hashOf(`backup:${id}:${plain(code)}`);
   /** With two-step login on, a right password is only half of it. */
@@ -206,7 +206,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       if (place) { place.check(from.address); place.wrong(from.address); }
       mine.check(key);
       mine.wrong(key); // counted before the slow part, so many tries at once don't slip through
-      if (!(await matches(String(password ?? "").slice(0, 200), person?.password ?? nobody)) || !person) throw new Refused(401, "Wrong name or password.");
+      if (!(await matches(String(password ?? "").slice(0, 200), person?.password ?? nobody)) || !person) throw new Refused(401, "Wrong name or password. Big and small letters count in the password.");
       mine.right(key); if (place) place.undo(from.address);
       return passwordWasRight(person, stay === true);
     },
@@ -218,7 +218,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       if (!halfway.delete(ticket)) throw new Refused(410, "That took too long. Type your password again.");
       return begin(person, half.stay);
     },
-    twoStep: async (me) => ({ on: me.twostep, left: (await store.get("SELECT count(*) n FROM codes WHERE person = ?", me.id)).n, everyone: !!(await store.get(EVERYONE)) }),
+    twoStep: async (me) => ({ on: me.twostep, left: (await store.get("SELECT count(*) n FROM codes WHERE person = ?", me.id)).n, must: me.ruled, fresh: !!(await store.get(NEW)) }),
     async twoStepStart(me, { password }) {
       const person = await provePassword(me, password);
       if (person.totp) throw new Refused(409, "Two-step login is already on.");
@@ -247,7 +247,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       return { codes: await store.together((db) => freshCodes(db, me.id)) };
     },
     async twoStepOff(me, { password, code }) {
-      if (await store.get(EVERYONE)) throw new Refused(403, "Everyone has to use two-step login here.");
+      if (me.ruled) throw new Refused(403, "You have to use two-step login here.");
       const person = await provePassword(me, password);
       if (person.totp) { await prove(person, code, true); await store.together((db) => noTwoStep(db, me.id)); }
       return {};
@@ -259,11 +259,18 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       await store.together(async (db) => { await noTwoStep(db, person.id); await end(db, "reset", "person = ?", person.id); });
       return {};
     },
-    async twoStepEveryone(me, { on }) {
+    /** Who has to use it. Someone who already does, notices nothing. */
+    async twoStepMust(me, { id, on }) {
       if (!me.owner) throw new Refused(403, "Only the owner can do that.");
-      if (on === true && !me.twostep) throw new Refused(409, "Turn on two-step login for yourself first.");
+      if (on === true && Number(id) === me.id && !me.twostep) throw new Refused(409, "Turn on two-step login for yourself first.");
+      if (!(await store.run("UPDATE people SET must = ? WHERE id = ?", on === true ? 1 : 0, Number(id))).changes) throw new Refused(404, "There is no login like that.");
+      return { must: on === true };
+    },
+    /** Only what a new login starts with. */
+    async twoStepNew(me, { on }) {
+      if (!me.owner) throw new Refused(403, "Only the owner can do that.");
       await store.run(on === true ? "INSERT OR IGNORE INTO about VALUES ('twostep', '1')" : "DELETE FROM about WHERE key = 'twostep'");
-      return { everyone: on === true };
+      return { fresh: on === true };
     },
     /** From the server's own console, never from the web. Without a name it is for the owner. */
     async twoStepLost(name) {
@@ -278,11 +285,11 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     /** A page that only looks if something changed doesn't count as using it, or an open page stays logged in forever. */
     async who(token, looking) {
       if (!token) return null;
-      const row = await store.get(`SELECT p.id, p.name, p.owner, p.currency, p.sort, p.panel, p.sets, p.show, p.totp IS NOT NULL twostep, (${EVERYONE}) everyone, l.used, l.stay FROM devices.logins l JOIN people p ON p.id = l.person WHERE l.token = ? AND NOT (${OLD})`, hashOf(token), now());
+      const row = await store.get(`SELECT p.id, p.name, p.owner, p.currency, p.sort, p.panel, p.sets, p.show, p.news, p.totp IS NOT NULL twostep, p.must, l.used, l.stay FROM devices.logins l JOIN people p ON p.id = l.person WHERE l.token = ? AND NOT (${OLD})`, hashOf(token), now());
       if (!row) return null;
       const again = !looking && now() - row.used > DAY / 24;
       if (again) await store.run("UPDATE devices.logins SET used = ? WHERE token = ?", now(), hashOf(token));
-      return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show, stay: !!row.stay, again, twostep: !!row.twostep, must: !!row.everyone && !row.twostep };
+      return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show, news: row.news, stay: !!row.stay, again, twostep: !!row.twostep, ruled: !!row.must, must: !!row.must && !row.twostep };
     },
     /** Why this device isn't logged in any more. Nothing for who was never in, or logged out here. */
     async whyOut(token) {
@@ -291,8 +298,8 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       return WHY[row?.why ?? (await store.get("SELECT 1 FROM devices.logins WHERE token = ?", mark) ? "old" : "")];
     },
     logout: (token) => store.run("DELETE FROM devices.logins WHERE token = ?", hashOf(token ?? "")),
-    people: async () => (await store.all("SELECT id, name, owner, totp IS NOT NULL twostep FROM people ORDER BY name")).map((p) => ({ ...p, owner: !!p.owner, twostep: !!p.twostep })),
-    addFriend: ({ name, password }) => add(name, password, false),
+    people: async () => (await store.all("SELECT id, name, owner, totp IS NOT NULL twostep, must FROM people ORDER BY name")).map((p) => ({ ...p, owner: !!p.owner, twostep: !!p.twostep, must: !!p.must })),
+    addFriend: ({ name, password, must }) => add(name, password, false, typeof must === "boolean" ? must : undefined),
     /** For a friend who forgot theirs. The friend chooses the new password, so the owner never knows it. */
     async resetFriend(me, { id }) {
       const person = await byId(Number(id));

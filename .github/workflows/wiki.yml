@@ -4,7 +4,7 @@ name: Update the wiki
 on:
   push:
     branches: [main]
-    paths: ["wiki/**", ".github/workflows/wiki.yml"]
+    paths: ["wiki/**", "server/app/news.json", ".github/workflows/wiki.yml"]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Write what's new, up to the version that's out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/notes.mjs wiki "$(gh release view --json tagName -q '.tagName[1:]')" > wiki/Whats-new.md
       - name: Check that links between pages work
         run: |
           cd wiki

@@ -1,0 +1,149 @@
+[
+  {
+    "version": "0.1.2",
+    "day": "2027-01-02",
+    "line": "Easier to use, and nothing half finished.",
+    "new": [
+      "**What's new** after each update, like you read now. All earlier versions are under Settings.",
+      "**Help** inside Deckbeard, in plain words, under Settings.",
+      "A button under Settings that gets the newest list of Magic cards and prices.",
+      "In the PC program, updates and your server are under Settings now. The bar at the top is gone.",
+      {
+        "owner": "Add a friend, and you get a message that's ready to send, with the address and the login."
+      },
+      {
+        "owner": "Betas: try what's new early, in a second Deckbeard with its own cards."
+      },
+      {
+        "owner": "Encrypted on the same port, for a proxy that wants https all the way to your server."
+      }
+    ],
+    "better": [
+      "You see it when something is saved.",
+      { "owner": "Choose for each person who must use two-step login. If everyone had to before, that stays." },
+      "A disk that has to wake up no longer stops Deckbeard for everyone, and you see what it's waiting for.",
+      "The way back is a real button, and stays in view when you scroll.",
+      "What opens with a double click closes with one too.",
+      "You can look at the password you're typing.",
+      "Forgot your password? The page now only says what you need to do.",
+      "Add cards shows you how it works, and stays calm while you type.",
+      "Won or lost is in the menu on your phone.",
+      "Words that were hard to understand are now plain."
+    ],
+    "fixed": [
+      "As a list, My cards could scroll away into an empty page.",
+      "Scroll bars that did nothing.",
+      "Big empty areas in Settings on a wide screen.",
+      "On your phone, a button covered the prices in the list, and long names were cut off.",
+      "The day you added a card could be wrong just after midnight."
+    ],
+    "tech": [
+      "Port 21993 answers both http and https. The certificate is made by the server itself, in `/config/https.pem`, and renewed before it ends. Your proxy has to accept a certificate it doesn't know.",
+      "The log, the backups and the day a card was added use the time zone of the container (`TZ`).",
+      "The database has a thread of its own. While a disk spins up, pages, pictures and `/health` keep answering, and only saving waits.",
+      "The newest card list with a button asks Scryfall at most once every ten minutes, however often you click.",
+      "The image `:beta` has the newest beta, or the normal version when that is newer. `:latest` is never a beta. There is a second Unraid template for it, with its own name, port and folders.",
+      "Before a new version changes the collection, it makes `before-update-N.db` next to it. `deckbeard use-backup` can now also go back from a beta.",
+      "The PC program uses Windows' own title bar in dark colors, remembers its size and place, and shows how far an update is. A page from the server can still only ask the program for four things, and can't read anything back.",
+      "The collection gets two new columns: which news each person has seen, and who must use two-step login."
+    ]
+  },
+  {
+    "version": "0.1.1",
+    "day": "2027-01-02",
+    "line": "What you paid for your cards, and what you've won or lost on them.",
+    "new": [
+      "Say what you paid for a card, a booster or a whole box, and see what you've won or lost.",
+      "A ring that shows which colors your money is in.",
+      "Type a word, such as ring, and see every card with that word in its name.",
+      "Picked the wrong version of a card? Change it, and what you paid stays.",
+      "A glow in the color of the card you pick. Choose Card color under Settings, Theme."
+    ],
+    "better": [
+      "On your phone the cards use the whole screen. Tap a card to open it, and tap twice to see it big.",
+      "Make the cards bigger or smaller on a PC.",
+      "A password needs 6 characters instead of 10.",
+      "Save your backup codes as a text file.",
+      "The PC program is one window, and no longer closes and opens again when you go to your cards.",
+      {
+        "owner": "No code from the log for the first login, when you're at home."
+      }
+    ],
+    "fixed": [
+      "Cards opened on one color only. It now always shows all your cards.",
+      "Password managers can fill in the 6 digits of two-step login.",
+      "A device that was logged out tells you why."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "day": "2027-01-02",
+    "line": "The first version that does something with your cards.",
+    "new": [
+      "Everyone has their own login and their own cards.",
+      "Look up a card by its name, pick the version you have, and add it.",
+      "See your cards as pictures or a list, search in them, and choose the order.",
+      "See about what your cards are worth on Cardmarket.",
+      "Two-step login, with 6 digits from your phone.",
+      "Choose your own colors under Settings.",
+      {
+        "owner": "A backup of everyone's cards every day."
+      }
+    ],
+    "better": [],
+    "fixed": []
+  },
+  {
+    "version": "0.0.4",
+    "day": "2027-01-01",
+    "line": "An installer in our own look. The app itself doesn't do anything yet.",
+    "new": [
+      "The installer has the wizard and our black and red look.",
+      "Choose if the PC program is only for you, or for everyone on the PC.",
+      "A Check for updates button in the PC program.",
+      "Tell us if something is wrong: a short form with your version filled in."
+    ],
+    "better": [
+      "The PC program also finds a new version while it stays open."
+    ],
+    "fixed": []
+  },
+  {
+    "version": "0.0.3",
+    "day": "2027-01-01",
+    "line": "Open it safely from outside your home.",
+    "new": [
+      {
+        "owner": "Use Tailscale works on Unraid. So you can open Deckbeard from outside, without opening anything in your router."
+      },
+      {
+        "owner": "A simple text editor, nano, in the container's terminal."
+      }
+    ],
+    "better": [],
+    "fixed": []
+  },
+  {
+    "version": "0.0.2",
+    "day": "2027-01-01",
+    "line": "Another port, so it doesn't get in the way of other programs.",
+    "new": [],
+    "better": [
+      {
+        "owner": "The server uses port 21993 instead of 8080, which many other programs use."
+      }
+    ],
+    "fixed": []
+  },
+  {
+    "version": "0.0.1",
+    "day": "2027-01-01",
+    "line": "The very first version: an empty server and an empty PC program.",
+    "new": [
+      "A server for Unraid, with a small website.",
+      "A program for Windows that can update itself."
+    ],
+    "better": [],
+    "fixed": []
+  }
+]

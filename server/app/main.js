@@ -7,8 +7,10 @@ import { fileURLToPath } from "node:url";
 import { newestList, Names } from "./cards.js";
 import { certificate, onePort } from "./https.js";
 import { makeLogins } from "./logins.js";
+import { newestNews } from "./news.js";
 import { makeSpace } from "./space.js";
-import { allBackups, here, newestBackup, openStore, putBack, startFresh } from "./store.js";
+import { allBackups, beforeNewer, here, newestBackup, putBack, startFresh } from "./store.js";
+import { openAside } from "./thread.js";
 import { makeWeb } from "./web.js";
 
 const env = process.env;
@@ -30,7 +32,7 @@ const TROUBLE = {
   missing: "The folder for your collection is empty or gone, but there was a collection before. Maybe the disk isn't ready. Nothing was changed.",
   damaged: "The file with your collection is damaged. Nothing was changed.",
   busy: "Another Deckbeard is already using this collection. Stop that one first.",
-  newer: "This collection was used by a newer Deckbeard. Update this one.",
+  newer: "This collection was used by a newer Deckbeard. Use that version again, or a later one. Nothing was changed.",
   closed: "Deckbeard can't write in its folders. Check that they exist, and that it may write in them.",
 };
 const app = { trouble: null, cards: { state: "none" }, names: new Names([]), rate: () => rate, changed: () => { dirty = true; } };
@@ -42,20 +44,20 @@ async function begin() {
   try {
     mkdirSync(config, { recursive: true });
     app.space = makeSpace(config, { headers, sets: `${api}/sets`, ...(env.LIMIT_MB && { limit: env.LIMIT_MB * 1048576 }), ...(env.SYMBOLS && { symbols: env.SYMBOLS }) });
-    app.store = openStore(data, config);
+    app.store = await openAside(data, config);
     // What changed after the last backup still needs one, also after a restart. Today's good one is never replaced.
     const last = newestBackup(data, config);
     dirty = !last || statSync(join(data, "deckbeard.db")).mtimeMs > statSync(last.path).mtimeMs;
     daily.backup = last?.day;
-    app.logins = makeLogins(app.store, { log: console.log });
+    app.logins = makeLogins(app.store, { log: console.log, newest: newestNews(version) });
     await useCards();
     await app.logins.start();
   } catch (error) {
     const kind = TROUBLE[error.kind] ? error.kind : "closed";
-    const good = kind === "damaged" || kind === "missing" ? newestBackup(data, config) : null;
+    const good = kind === "damaged" || kind === "missing" ? newestBackup(data, config) : kind === "newer" ? beforeNewer(data) : null;
     const text = existsSync(data) ? TROUBLE[kind] : "The folder for your collection isn't there. Check the folder in Deckbeard's settings on your server. Nothing was changed.";
     app.trouble = { kind, text, backup: good?.day ?? null };
-    say(`${text}${good ? ` There is a good backup from ${good.day}. To use it, type this in the console: deckbeard use-backup` : ""} (${error.message})`);
+    say(`${text}${good ? ` ${kind === "newer" ? `Or go back to the copy from ${good.day}, just before that. What you changed after it isn't in there.` : `There is a good backup from ${good.day}.`} To use it, type this in the console: deckbeard use-backup` : ""} (${error.message})`);
   }
 }
 async function useCards(fresh) {
@@ -155,12 +157,12 @@ const WORDS = {
     return days.length ? `There are good backups from these days:\n  ${days.join("\n  ")}\n\nTo put one back, type for example: deckbeard use-backup ${days[0]}\nYour cards then go back to how they were at that day.` : "There are no backups yet.";
   },
   async "use-backup"([day]) {
-    const broken = ["damaged", "missing"].includes(app.trouble?.kind);
+    const newer = app.trouble?.kind === "newer" && !day ? beforeNewer(data) : null, broken = newer || ["damaged", "missing"].includes(app.trouble?.kind);
     if (!broken && app.trouble) return app.trouble.text;
     if (!broken && !day) return `Your collection is fine. If you still want an older one back, choose the day.\n\n${await WORDS.backups()}`;
     if (day && !allBackups(data, config).includes(day)) return `There is no good backup from ${day}.\n\n${await WORDS.backups()}`;
     if (!broken) { const old = app.store; app.trouble = { kind: "closed", text: "A backup is being put back. Try again in a moment." }; await old.close(); }
-    const from = putBack(data, config, day); await begin();
+    const from = putBack(data, config, day, newer); await begin();
     return app.trouble ? app.trouble.text : `The collection from ${from} is back. The one you had is kept next to it, as before-backup.`;
   },
   async "start-fresh"() {

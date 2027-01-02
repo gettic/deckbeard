@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fork } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { addPurchase } from "../app/bought.js";
-import { here, openStore, newestBackup, putBack, startFresh } from "../app/store.js";
+import { beforeNewer, here, openStore, newestBackup, putBack, startFresh } from "../app/store.js";
 import { makeLogins } from "../app/logins.js";
 
 function folders(t) {
@@ -35,8 +35,9 @@ test("a collection from 0.1.0 keeps every card, and gets a copy first", async (t
   const [data, config] = folders(t); let s = openStore(data, config);
   await s.run("INSERT INTO people (name, password, owner) VALUES ('a', 'x', 1)"); await card(s, 1, "one", 3); await card(s, 1, "two");
   await s.run("UPDATE owned SET added = '2026-12-24 10:00:00'"); await s.close();
-  const old = new DatabaseSync(join(data, "deckbeard.db")); old.exec("DROP TABLE bought; DROP TABLE purchases; PRAGMA user_version = 2"); old.close(); // as 0.1.0 left it
+  const old = new DatabaseSync(join(data, "deckbeard.db")); old.exec("DROP TABLE bought; DROP TABLE purchases; ALTER TABLE people DROP COLUMN news; ALTER TABLE people DROP COLUMN must; INSERT INTO people (name, password) VALUES ('b', 'x'); INSERT INTO about VALUES ('twostep', '1'); PRAGMA user_version = 2"); old.close(); // as 0.1.0 left it
   s = openStore(data, config);
+  assert.deepEqual((await s.all("SELECT must FROM people")).map((p) => p.must), [1, 1], "everyone had to use two-step login, and that stays");
   assert.deepEqual((await s.all("SELECT o.printing, b.quantity, b.added, b.paid, b.worth FROM bought b JOIN owned o ON o.id = b.owned ORDER BY o.id")).map((r) => ({ ...r })),
     [{ printing: "one", quantity: 3, added: "2026-12-24 10:00:00", paid: null, worth: null }, { printing: "two", quantity: 1, added: "2026-12-24 10:00:00", paid: null, worth: null }]);
   await s.close(); const copy = new DatabaseSync(join(data, "before-update-2.db"), { readOnly: true }); assert.equal(copy.prepare("SELECT sum(quantity) n FROM owned").get().n, 4); copy.close();
@@ -193,4 +194,16 @@ test("the day is the one on your own clock, also just after midnight and in summ
   const days = await store.together(async (db) => { for (const added of ["2027-01-01 22:30:00", "2027-01-01 23:30:00", "2027-01-02 12:00:00"]) await addPurchase(db, 1, { quantity: 1, added }); return db.all("SELECT dayof(added) day, quantity FROM bought ORDER BY added"); });
   assert.deepEqual(days.map((d) => ({ ...d })), [{ day: "2027-01-01", quantity: 1 }, { day: "2027-01-02", quantity: 2 }], "half an hour after midnight is the next day"); await store.close();
   process.env.TZ = "America/New_York"; assert.equal(here("2027-01-02 03:00:00").day, "2027-01-01");
+});
+
+test("back from a beta that changed the collection: the copy from just before it", async (t) => {
+  const [data, config] = folders(t), store = openStore(data, config); await store.useCards();
+  await store.run("INSERT INTO people (id, name, password) VALUES (1, 'Merlin', 'x')"); await card(store, 1, "a", 3); await store.close();
+  const file = join(data, "deckbeard.db"), db = new DatabaseSync(file), at = db.prepare("PRAGMA user_version").get().user_version; assert.equal(beforeNewer(data), null);
+  // What a beta does: first a copy, and then its own change.
+  db.exec(`VACUUM INTO '${join(data, `before-update-${at}.db`).replaceAll("'", "''")}'; ALTER TABLE owned ADD COLUMN beta TEXT; UPDATE owned SET quantity = 9; PRAGMA user_version = ${at + 1};`); db.close();
+  assert.throws(() => openStore(data, config), { kind: "newer" });
+  const copy = beforeNewer(data); assert.match(copy.day, /^\d{4}-\d\d-\d\d$/); putBack(data, config, undefined, copy);
+  const again = openStore(data, config); await again.useCards(); assert.equal((await again.get("SELECT quantity FROM owned")).quantity, 3); await again.close();
+  assert.ok(readdirSync(data).some((f) => f.startsWith("before-backup-")), "what the beta had is kept");
 });

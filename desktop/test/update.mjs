@@ -4,7 +4,7 @@
 // FOR=everyone tests the install in Program Files. Otherwise it's only for this user.
 import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -40,10 +40,11 @@ if (feed) {
   const latest = JSON.parse(readFileSync(join(feed, "latest.json"), "utf8"));
   latest.platforms["windows-x86_64"].url = "http://127.0.0.1:8787/setup.exe";
   createServer((req, res) => {
-    if (req.url === "/latest.json") {
+    if (req.url === (everyone ? "/latest.json" : "/beta.json")) {
       looks++;
       return res.end(JSON.stringify(released ? latest : { ...latest, version: "0.0.0" }));
     }
+    if (req.url !== "/setup.exe") { res.statusCode = 404; return res.end(); }
     downloads++;
     const file = readFileSync(join(feed, setup));
     if (damaged) file[file.length >> 1] ^= 255;
@@ -77,13 +78,16 @@ assert.ok(existsSync(exe), "The program was not installed");
 assert.ok(process.env.GITHUB_ACTIONS, "Only run this on GitHub");
 execFileSync("reg", ["add", "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments",
   "/v", "deckbeard.exe", "/t", "REG_SZ", "/d", "--remote-debugging-port=9222", "/f"]);
+// The old version is a beta, so it looks for betas by itself. When it's for everyone, someone said no to them.
+const settings = join(process.env.APPDATA, "io.github.gettic.deckbeard"); mkdirSync(settings, { recursive: true });
+if (everyone || !feed) writeFileSync(join(settings, "beta.txt"), "no");
 spawn(exe, { detached: true, stdio: "ignore" }).unref();
 
 let { browser, page } = await connect();
 const oldText = await text(page, "version");
 console.log("Opened:", oldText);
 assert.notEqual(oldText, `Version ${newVersion}`);
-if (oldText === "Version 0.0.0") assert.match(await page.locator("main").textContent(), /The address of your Deckbeard server/);
+if (oldText === "Version 0.0.1 beta 1") assert.match(await page.locator("main").textContent(), /The address of your Deckbeard/);
 
 if (feed) {
   // The new version comes out while the program is open. Only the clock is moved, the rest is real.
@@ -124,7 +128,7 @@ if (feed) {
 }
 
 await page.click("#update");
-console.log("Clicked Update now");
+console.log("Clicked Update now"); if (feed) await status(page, "Installing it now").catch(() => console.log("It was gone before we could read what it says"));
 await browser.close().catch(() => {});
 let now;
 for (let i = 0; i < 90 && now !== `Version ${newVersion}`; i++) {
@@ -136,6 +140,8 @@ for (let i = 0; i < 90 && now !== `Version ${newVersion}`; i++) {
   } catch {}
 }
 assert.equal(now, `Version ${newVersion}`);
+assert.ok(!existsSync(join(settings, "updating.txt")), "It still thinks the update has to come");
+rmSync(join(settings, "beta.txt"), { force: true });
 // The new version only asks GitHub. Before the very first release there is nothing there, and it has to say so.
 await page.waitForFunction(() => !document.getElementById("status").textContent.startsWith("Looking"), null, { timeout: 60000 });
 const last = await text(page, "status");
@@ -155,9 +161,9 @@ const { startFake } = await import("../../server/test/fake.mjs");
 const fake = await startFake();
 const place = mkdtempSync(join(tmpdir(), "deckbeard-"));
 mkdirSync(join(place, "data"));
-const server = spawn(process.execPath, ["--no-warnings", "../../server/app/main.js"], { stdio: ["ignore", "pipe", "inherit"],
+const serve = () => spawn(process.execPath, ["--no-warnings", "../../server/app/main.js"], { stdio: ["ignore", "pipe", "inherit"],
   env: { ...process.env, DATA: join(place, "data"), CONFIG: join(place, "config"), PORT: "21993", SCRYFALL: fake.base, RATES: `${fake.base}/rates`, LEAST_CARDS: "5", DOOR: "\\\\.\\pipe\\deckbeard" } });
-server.stdout.on("data", (d) => process.stdout.write(d));
+let server = serve(); server.stdout.on("data", (d) => process.stdout.write(d));
 await sleep(3000);
 // Asks Windows itself which windows the program has, and uses them as a person would.
 const windows = (then = "") => execFileSync("powershell", ["-NoProfile", "-Command", `
@@ -166,7 +172,7 @@ const windows = (then = "") => execFileSync("powershell", ["-NoProfile", "-Comma
     [DllImport("user32.dll")] static extern bool EnumWindows(F f, IntPtr l); [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f); [DllImport("user32.dll")] public static extern IntPtr GetMenu(IntPtr h);
-    [DllImport("user32.dll")] public static extern uint GetMenuItemID(IntPtr m, int i); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+    [StructLayout(LayoutKind.Sequential)] public struct R { public int L,T,X,B; } [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, F f, IntPtr l); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
     public static int Shown(IntPtr w) { int n = 0; EnumChildWindows(w, (h, l) => { var s = new StringBuilder(99); GetClassName(h, s, 99); if (s.ToString() == "WRY_WEBVIEW" && IsWindowVisible(h)) n++; return true; }, IntPtr.Zero); return n; }
     public static List<IntPtr> Of(uint id) { var all = new List<IntPtr>(); EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); var s = new StringBuilder(99); GetWindowText(h, s, 99); if (p == id && IsWindowVisible(h) && s.ToString() == "Deckbeard") all.Add(h); return true; }, IntPtr.Zero); return all; } }'
@@ -176,7 +182,7 @@ let theWindow;
 const shown = () => Number(windows('[Console]::Out.Write("shown " + [W]::Shown($h) + " ")').match(/shown (\d+)/)[1]);
 const oneWindow = (when) => { const now = windows(); assert.match(now, /^1 /, `${now.split(" ")[0]} windows ${when}`); theWindow ??= now; assert.equal(now, theWindow, `Another window ${when}`); };
 const resize = (w, h) => windows(`[void][W]::SetWindowPos($h, 0, 0, 0, ${w}, ${h}, 0x16)`);
-const menu = () => windows("$m = [W]::GetMenu($h); [void][W]::PostMessage($h, 0x111, [IntPtr][int64][W]::GetMenuItemID($m, 0), 0)");
+const menu = () => { assert.match(windows('[Console]::Out.Write("bar " + [W]::GetMenu($h) + " ")'), /bar 0 /, "There is a menu bar"); windows("[void][W]::PostMessage($h, 0x112, [IntPtr]0x110, [IntPtr]0)"); }; // Alt and the space bar, Change server
 const shot = (name) => void windows("[void][W]::SetWindowPos($h, [IntPtr]-1, 0, 0, 0, 0, 0x13); Start-Sleep -Milliseconds 400") ?? execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\\pictures\\window-${name}.png")`]);
 const cardsPage = async () => {
   for (let i = 0; i < 40; i++) { const p = browser.contexts()[0].pages().find((q) => q.url().startsWith("http://127.0.0.1:21993")); if (p) return p; await sleep(500); }
@@ -215,16 +221,23 @@ await page.evaluate(() => { document.getElementById("update").hidden = true; });
 // Another size: your cards keep filling it.
 resize(900, 640); await sleep(1500); assert.deepEqual(await covered(), await whole(), "Your cards don't follow the window"); await shot("smaller"); oneWindow("after another size");
 // The menu shows the address again, and back.
-const before = shown(); menu(); await page.waitForFunction(() => !document.getElementById("back").hidden, null, { timeout: 10000 }); await sleep(500); await shot("address-again"); oneWindow("after Server and updates");
+const before = shown(); menu(); await page.waitForFunction(() => !document.getElementById("back").hidden, null, { timeout: 10000 }); await sleep(500); await shot("address-again"); oneWindow("after Change server");
 const both = shown(); assert.equal(both, before - 1, `Your cards still cover the address: ${before} and ${both}`);
 await page.click("#back"); await sleep(1000); assert.equal(shown(), before, "Your cards didn't come back"); oneWindow("after Back to my cards");
 // The button in the settings can only make the program look. What it finds is in the line under your cards.
 assert.equal(await cards.evaluate(() => window.deckbeardProgram), newVersion);
-await sleep(11000); const where = cards.url(); await cards.evaluate(() => location.assign("/program/look-for-update")); await page.waitForFunction(() => !document.getElementById("later").hidden, null, { timeout: 20000 });
+await sleep(11000); const where = cards.url(); await cards.evaluate(() => location.assign("/program/look")); await page.waitForFunction(() => !document.getElementById("later").hidden, null, { timeout: 20000 });
 await page.waitForFunction(() => /newest version|Couldn't look/.test(document.getElementById("status").textContent), null, { timeout: 60000 }); await sleep(1000); await shot("asked"); assert.equal(await text(page, "later"), "Close");
 assert.ok((await whole())[1] - (await covered())[1] > 30, "You can't see what it found"); assert.equal(cards.url(), where, "Your cards went to another page"); await cards.getByRole("heading", { name: "Make the first login" }).waitFor();
 await page.click("#later"); await sleep(1000); assert.deepEqual(await covered(), await whole(), "Close doesn't put the line away"); oneWindow("after Check for updates");
 console.log("Check for updates works from the settings");
+// Betas: the page of your server can only make the program ask you.
+await cards.evaluate(() => location.assign("/program/beta")); await page.waitForFunction(() => !document.getElementById("beta").hidden, null, { timeout: 20000 }); await sleep(800); await shot("betas");
+const beta = () => page.evaluate(() => window.__TAURI__.core.invoke("saved_beta")); assert.equal(await beta(), false, "It wants betas by itself");
+await page.click("#beta"); await sleep(1000); assert.equal(await beta(), true); assert.equal(await cards.evaluate(() => window.deckbeardBeta), true, "The settings don't know it");
+await sleep(3000); await cards.evaluate(() => location.assign("/program/beta")); await status(page, "You don't get new betas any more"); assert.equal(await beta(), false); await page.click("#later"); await sleep(1000);
+await cards.evaluate(() => location.assign("/program/server")); await page.waitForFunction(() => document.getElementById("server").checkVisibility() && !document.getElementById("back").hidden, null, { timeout: 10000 }); await page.click("#back"); await sleep(1000); assert.equal(shown(), before, "Your cards didn't come back");
+console.log("Betas and Change server work from the settings");
 console.log("It stays one window, also with another size, the address and a new version");
 for (const command of ["install_update", "check_for_update", "saved_server", "open_server", "tell_us"]) {
   const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);
@@ -235,19 +248,31 @@ await sleep(3000);
 assert.ok(cards.url().startsWith("http://127.0.0.1:21993"), "Another website opened in the window with your cards");
 console.log("Opens your own server, which can't use anything of the program");
 
-const again = async () => {
+const again = async (gently) => {
+  if (gently) windows("[void][W]::PostMessage($h, 0x10, [IntPtr]0, [IntPtr]0)");
   await browser.close().catch(() => {});
-  execFileSync("taskkill", ["/IM", "deckbeard.exe", "/F"]);
+  if (gently) await sleep(3000);
+  try { execFileSync("taskkill", ["/IM", "deckbeard.exe", "/F"], { stdio: "pipe" }); if (gently) console.log("It had to be stopped"); } catch { if (!gently) throw new Error("It wasn't running"); }
   await sleep(2000);
   spawn(exe, { detached: true, stdio: "ignore" }).unref();
   ({ browser, page } = await connect());
 };
 await again();
+/** How it looks, in a few sizes of the window. */
+const pictures = async (p) => {
+  if (everyone) return;
+  for (const [w, h] of [[1280, 820], [1920, 1080], [2560, 1440]]) {
+    try { execFileSync("powershell", ["-NoProfile", "-Command", `Set-DisplayResolution -Width ${Math.max(w, 1920)} -Height ${Math.max(h, 1080)} -Force`], { stdio: "pipe" }); } catch { console.log(`This screen can't be ${w}x${h}`); }
+    await sleep(2000); resize(w, h); await sleep(1500);
+    for (const [name, hash] of [["cards", "#cards"], ["settings", "#me/general"]]) { await p.goto(new URL(hash, p.url()).href); await sleep(1200); await shot(`${w}-${name}`); }
+  }
+  resize(1280, 820); await sleep(800);
+};
 let inside = await cardsPage(); await inside.getByRole("heading", { name: "Make the first login" }).waitFor();
 theWindow = undefined; oneWindow("when it opens your cards by itself");
 console.log("Next time it opens your cards by itself");
-const secret = "a long enough password", logIn = async () => { await inside.getByLabel("Name", { exact: true }).fill("Merlin"); await inside.getByLabel("Password").fill(secret); await inside.getByRole("button", { name: "Log in" }).click(); };
-assert.equal(await inside.getByLabel("Code from the log").count(), 0, "It asks for the code at home"); await inside.getByLabel("Your name").fill("Merlin"); await inside.getByLabel("Password").fill(secret);
+const secret = "a long enough password", logIn = async () => { await inside.getByLabel("Name", { exact: true }).fill("Merlin"); await inside.getByLabel("Password", { exact: true }).fill(secret); await inside.getByRole("button", { name: "Log in" }).click(); };
+assert.equal(await inside.getByLabel("Code from the log").count(), 0, "It asks for the code at home"); await inside.getByLabel("Your name").fill("Merlin"); await inside.getByLabel("Password", { exact: true }).fill(secret);
 assert.equal(await inside.getByLabel("Stay logged in").isChecked(), everyone, "The box isn't how it was left"); await inside.getByLabel("Stay logged in").uncheck(); // the round before this one ticked it
 await inside.getByRole("button", { name: "Make my login" }).click(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await sleep(35000); await again(); // the browser inside saves what it keeps every half minute
@@ -256,7 +281,7 @@ console.log("Without Stay logged in, closing the program logs you out");
 await inside.getByLabel("Remember my username").check(); await inside.getByLabel("Stay logged in").check(); await logIn(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await sleep(35000); await again();
 inside = await cardsPage(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
-await inside.goto(new URL("#me/accounts", inside.url()).href); await inside.locator("main").getByRole("button", { name: "Log out" }).click();
+await pictures(inside); await inside.locator("[data-out]").filter({ visible: true }).first().click();
 await inside.getByRole("heading", { name: "Log in" }).waitFor(); assert.equal(await inside.getByLabel("Name", { exact: true }).inputValue(), "Merlin");
 theWindow = undefined; oneWindow("after logging out");
 console.log("With it you stay logged in, and your name is remembered");
@@ -271,12 +296,22 @@ if (!everyone) {
   for (let i = 0; i < 20 && !downloaded(); i++) await sleep(500);
   await shot("backup-codes"); assert.ok(downloaded(), "The backup codes weren't saved"); console.log("Backup codes can be saved as a text file");
 }
-server.kill(); await sleep(1000);
-await again();
-await problem("Nothing answers");
-assert.equal(await text(page, "open"), "Try again");
-assert.equal(await page.inputValue("#address"), "http://127.0.0.1:21993/");
-console.log("And it says so when your server is off");
+// The server stops while you're looking at your cards, and comes back.
+server.kill(); await sleep(1000); await page.evaluate(() => askServer()); await status(page, "Your server doesn't answer"); await sleep(600); await shot("server-gone");
+server = serve(); await sleep(4000); await page.evaluate(() => askServer()); await page.waitForFunction(() => document.getElementById("later").hidden, null, { timeout: 20000 });
+console.log("It says so when your server stops, and the line goes away when it's back");
+// Its own size and place, and a server that isn't there yet.
+server.kill(); const size = () => windows("$r = New-Object W+R; [void][W]::GetWindowRect($h, [ref]$r); [Console]::Out.Write(\"at $($r.L) $($r.T) $($r.X) $($r.B) \")").match(/at ([-\d ]+) /)[1];
+windows("[void][W]::SetWindowPos($h, 0, 60, 50, 1111, 733, 0x14)"); await sleep(1000); const left = size(); await again(true);
+await page.waitForFunction(() => document.getElementById("wait-title").textContent === "Your Deckbeard isn't answering", null, { timeout: 60000 });
+assert.equal(await text(page, "wait-where"), "http://127.0.0.1:21993/"); assert.ok(await page.locator("#again").isVisible()); assert.ok(!(await page.locator("#server").isVisible()));
+await sleep(500); assert.equal(size(), left, "The window isn't where you left it"); await shot("not-answering"); await page.click("#other"); assert.ok(await page.locator("#address").isVisible());
+await again(); await page.waitForFunction(() => !document.getElementById("wait-do").hidden, null, { timeout: 60000 }); server = serve(); await cardsPage();
+console.log("It says so when your server is off, opens by itself when it's back, and the window is where you left it");
+// An update that Windows didn't allow: the same version opens again, and says why.
+writeFileSync(join(settings, "updating.txt"), "99.0.0"); await again(); await status(page, "Version 99.0.0 wasn't installed"); await sleep(6000); await shot("not-allowed"); assert.ok(!existsSync(join(settings, "updating.txt")));
+if (everyone) assert.match(await text(page, "status"), /needs a yes/);
+console.log("It says why an update didn't happen"); server.kill();
 fake.close();
 onlyOne(newVersion);
 console.log("Installed once,", everyone ? "for everyone" : "only for this user");

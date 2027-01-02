@@ -1,11 +1,11 @@
-// The only part that talks to the database. Everything else waits for an answer (await),
+// The only part that talks to the database. It runs in a thread of its own (thread.js). Everything else waits for an answer (await),
 // so another kind of database can be added later without changing the rest.
 //
 // /data    the collection: people, cards, and a backup from each day
 // /config  things we can make again: the card list, pictures, logged-in devices, extra backups
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { SHAPE, TABLES } from "./cards.js";
 
@@ -40,6 +40,11 @@ const STEPS = [
      guess INTEGER NOT NULL DEFAULT 0, skip INTEGER NOT NULL DEFAULT 0, source TEXT, purchase INTEGER REFERENCES purchases(id) ON DELETE SET NULL, CHECK ((paid IS NULL) = (currency IS NULL)), CHECK (purchase IS NULL OR paid IS NULL));
    CREATE INDEX bought_owned ON bought (owned); CREATE INDEX bought_purchase ON bought (purchase);
    INSERT INTO bought (owned, quantity, added) SELECT id, quantity, added FROM owned;`,
+  // The last version whose news this person has seen.
+  `ALTER TABLE people ADD COLUMN news TEXT;
+   -- Who has to use two-step login. It was everyone or nobody before. 'twostep' in about is now only for new logins.
+   ALTER TABLE people ADD COLUMN must INTEGER NOT NULL DEFAULT 0;
+   UPDATE people SET must = 1 WHERE EXISTS (SELECT 1 FROM about WHERE key = 'twostep');`,
 ];
 
 export class Trouble extends Error {
@@ -170,9 +175,15 @@ export function newestBackup(data, config) {
 /** All days there is a whole backup of, newest first. */
 export const allBackups = (data, config) => [...new Set([data, config].flatMap((root) => backups(join(root, "backups")).filter((f) => whole(join(root, "backups", f))).map((f) => f.slice(10, 20))))].sort().reverse();
 
+/** When a newer Deckbeard, such as a beta, changed the collection: the copy it made just before that, which this one can read. */
+export function beforeNewer(data) {
+  const path = join(data, `before-update-${STEPS.length}.db`);
+  return existsSync(path) && whole(path) ? { day: here(statSync(path).mtime).day, path } : null;
+}
+
 /** Puts a backup back: the newest, or the one from a day. The file that was there is kept next to it. */
-export function putBack(data, config, day) {
-  const good = day ? [data, config].map((root) => ({ day, path: join(root, "backups", `deckbeard-${day}.db`) })).find((b) => backups(join(b.path, "..")).includes(`deckbeard-${day}.db`) && whole(b.path)) : newestBackup(data, config);
+export function putBack(data, config, day, copy) {
+  const good = copy ?? (day ? [data, config].map((root) => ({ day, path: join(root, "backups", `deckbeard-${day}.db`) })).find((b) => backups(join(b.path, "..")).includes(`deckbeard-${day}.db`) && whole(b.path)) : newestBackup(data, config));
   if (!good) throw new Error("There is no good backup.");
   const file = join(data, "deckbeard.db");
   copyFileSync(good.path, `${file}.new`);

@@ -7,7 +7,7 @@ $var = ["timeZone" => "Europe/Copenhagen", "NAME" => "Test"];
 require "fn.php";
 [, $file, $image, $extra, $folder] = $argv;
 $xml = file_get_contents($file);
-$xml = str_replace("ghcr.io/gettic/deckbeard:latest", $image, $xml);
+$xml = str_replace(["ghcr.io/gettic/deckbeard:latest", "ghcr.io/gettic/deckbeard:beta"], $image, $xml);
 $xml = str_replace(">/mnt/user/appdata/deckbeard/data<", ">$folder<", $xml);
 $xml = str_replace("</Container>", "$extra</Container>", $xml);
 file_put_contents("t.xml", $xml);

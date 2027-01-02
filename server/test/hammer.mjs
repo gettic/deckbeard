@@ -16,7 +16,7 @@ let sure = await count(), total = 0;
 for (let round = 0; round < 12; round++) {
   let saved = 0, sent = 0, on = true;
   const savers = Array.from({ length: 4 }, async () => {
-    while (on) try { sent++; await go("cards", { printing: "00000000-0000-4000-8000-000000000001", finish: "nonfoil", condition: "NM", lang: "en", quantity: 1 }); saved++; }
+    while (on) try { sent++; await go("cards", { printing: "00000000-0000-4000-8000-000000000001", finish: "nonfoil", condition: "NM", lang: "en", quantity: 1, n: sent }); saved++; }
     catch (error) { if (error.answered) throw error; return; }
   });
   await wait(300 + Math.random() * 700);

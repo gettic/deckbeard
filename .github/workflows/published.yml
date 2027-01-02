@@ -12,7 +12,7 @@ permissions:
 env:
   PLAYWRIGHT: playwright-core@1.66.1
   GH_TOKEN: ${{ github.token }}
-  OLD: 0.1.0 # the version people update from
+  OLD: 0.1.1 # the version people update from
 
 jobs:
   program:

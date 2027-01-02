@@ -32,6 +32,12 @@ docker exec Deckbeard touch /data/test && test -f "$folder/test"
 docker exec Deckbeard sh -c "awk '/^Uid/{print \$2}' /proc/1/status" | grep -qx 99
 echo "Works, and the website doesn't run as root"
 
+say "The template for betas: a second Deckbeard next to it, with its own cards"
+php run.php "$here/deckbeard-beta.xml" "$image" "" "" | sed -E "s#docker (run|create) #&-e SCRYFALL=http://127.0.0.1:9 #" > cmd.sh; cat cmd.sh; echo; bash cmd.sh > /dev/null
+wait_for 15 page http://127.0.0.1:21994/; page http://127.0.0.1:21993/
+id() { curl -fsS "http://127.0.0.1:$1/api/state" | jq -r .id; }; [ "$(id 21993)" != "$(id 21994)" ]; sudo test -s /mnt/user/appdata/deckbeard-beta/data/deckbeard.db
+docker rm -f Deckbeard-beta > /dev/null; echo Works
+
 say "nano in the container's terminal"
 { sleep 2; printf 'hello from nano'; sleep 1; printf '\017'; sleep 1; printf '\r'; sleep 1; printf '\030'; sleep 1; } | script -qec "docker exec -it Deckbeard nano /config/note.txt" /dev/null > /dev/null
 [ "$(sudo cat /mnt/user/appdata/deckbeard/config/note.txt)" = "hello from nano" ]

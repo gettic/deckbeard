@@ -8,7 +8,7 @@ import { digits } from "./test/digits.mjs";
 const [version, installer] = process.argv.slice(2);
 const home = process.env.SERVER || "http://127.0.0.1:21993/";
 mkdirSync("pictures", { recursive: true });
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({ channel: "chrome", ignoreDefaultArgs: ["--hide-scrollbars"] }); // or a scroll bar that does nothing isn't seen;
 const problems = [];
 const open = async (options) => {
   const page = await browser.newPage(options);
@@ -18,6 +18,7 @@ const open = async (options) => {
 };
 const look = async (page, name) => {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} is too wide`);
+  assert.ok(await page.evaluate(() => innerWidth <= 1100 || document.documentElement.scrollHeight <= innerHeight), `${name} is taller than the window`); // on a PC only the parts inside scroll
   const nameless = await page.evaluate(() => [...document.querySelectorAll("input,select,button,a")].filter((e) => e.offsetParent && !(e.getAttribute("aria-hidden") || e.getAttribute("aria-label") || e.labels?.length || e.textContent.trim())).map((e) => e.outerHTML));
   assert.deepEqual(nameless, [], `Without a name on ${name}`);
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("input[type=password]")].filter((i) => !i.id || !i.name || !i.form || !i.labels.length).length), 0, `A password manager can't fill in ${name}`);
@@ -33,15 +34,15 @@ assert.equal(await page.getByLabel("Code from the log").count(), 0, "It asks for
 const late = await open({ viewport: { width: 1280, height: 800 } }), later = await open({ viewport: { width: 1280, height: 800 } }); // left open on other devices
 const comeBack = (p) => p.evaluate(() => dispatchEvent(new Event("focus")));
 await page.getByLabel("Your name").fill("Merlin");
-await page.getByLabel("Password").fill(password);
+await page.getByLabel("Password", { exact: true }).fill(password);
 await page.getByRole("button", { name: "Make my login" }).click();
 await page.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await look(page, "empty");
 await comeBack(late); await late.getByRole("heading", { name: "Log in" }).waitFor(); await late.getByText("The first login has just been made").waitFor(); await look(late, "first-login-made-elsewhere");
 await later.evaluate(() => { const real = fetch; window.fetch = (u, o) => String(u).includes("state?look") && !window.sent ? new Promise(() => {}) : real(u, o).then((r) => { if (String(u).endsWith("first")) window.sent = true; return r; }); });
-await later.getByLabel("Your name").fill("Mordred"); await later.getByLabel("Password").fill(password); await later.getByRole("button", { name: "Make my login" }).click();
+await later.getByLabel("Your name").fill("Mordred"); await later.getByLabel("Password", { exact: true }).fill(password); await later.getByRole("button", { name: "Make my login" }).click();
 await later.getByText("The first login has just been made").waitFor(); await later.getByRole("button", { name: "Log in" }).waitFor(); await later.close();
-await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password").fill(password); await late.getByRole("button", { name: "Log in" }).click(); await late.getByRole("heading", { name: "Your box is empty" }).waitFor();
+await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password", { exact: true }).fill(password); await late.getByRole("button", { name: "Log in" }).click(); await late.getByRole("heading", { name: "Your box is empty" }).waitFor();
 
 // Only the keyboard: find a card, choose the version by its number, add it, and the next one.
 await page.getByRole("link", { name: "Add your first card" }).press("Enter");
@@ -51,7 +52,7 @@ const addOne = async (text, number, seen) => {
   await name.fill(text);
   if (number) await page.getByRole("option").first().waitFor(); // the others: Enter before the list is there
   await page.keyboard.press("Enter");
-  await page.locator(".what").getByText(/^\d+ versions?, newest first/).waitFor();
+  await page.locator(".over:not([inert]) .what").getByText(/^\d+ versions?, newest first/).waitFor(); // the card before this one stays until then
   if (number) { await page.keyboard.type(number); await page.locator(".what").getByText("1 version fits.").waitFor(); await page.keyboard.press("Enter"); }
   await page.keyboard.press("Enter");
   await page.locator(".just").getByText(seen).waitFor();
@@ -103,6 +104,8 @@ await panel.getByRole("button", { name: "Wrong version?" }).click(); await page.
 await panel.getByRole("button", { name: "Wrong version?" }).click(); await page.getByRole("button", { name: /^Commander 2021, C21 263/ }).click(); await panel.getByText(/C21 263/).waitFor();
 // The color behind the big card
 await panel.getByRole("button", { name: "Change the color" }).click(); await panel.getByLabel("Card color").check(); await page.locator(".pan.t-card[data-glow]").waitFor(); assert.match(await page.locator(".pan.t-card").getAttribute("data-glow"), /^[wubrgmc]$/); await panel.getByLabel("Forest").check(); await page.locator(".pan.t-forest").waitFor(); await page.keyboard.press("Escape");
+// The big card: a second double click only closes it, and the same card stays picked.
+const stays = await page.locator("[data-i][aria-selected=true]").getAttribute("data-i"); await page.locator(".pan>.card").click(); await page.locator(".bigcard[open]").waitFor(); await page.waitForTimeout(500); await page.locator(".bigcard .card").dblclick(); await page.locator(".bigcard[open]").waitFor({ state: "detached" }); await page.waitForTimeout(700); assert.ok(page.url().endsWith("#cards")); assert.equal(await page.locator("[data-i][aria-selected=true]").getAttribute("data-i"), stays);
 await page.getByRole("button", { name: "List" }).click();
 await page.getByRole("row", { name: /Sol Ring.*C21/ }).waitFor();
 await order("A to Z");
@@ -145,7 +148,7 @@ await look(page, "one-card");
 
 await page.getByRole("link", { name: "Settings" }).first().click();
 await page.getByLabel("Show prices in").selectOption("USD");
-await page.getByText("Saved", { exact: true }).waitFor({ state: "attached" });
+await page.locator(".toast").getByText("Saved", { exact: true }).waitFor();
 const saved = (path) => page.waitForResponse((r) => r.url().endsWith(`/api/${path}`) && r.ok());
 await Promise.all([saved("sets"), page.getByLabel("Show sets as").selectOption("name")]);
 await look(page, "settings");
@@ -162,7 +165,24 @@ await page.getByLabel("Their name").fill("Morgana");
 await page.getByLabel("Their first password").fill(password);
 await page.getByRole("button", { name: "Add a friend" }).click();
 await page.getByText("Friend", { exact: true }).waitFor();
+const toSend = await page.locator(".given pre").innerText(); for (const part of [new URL(home).origin, "Name: Morgana", `Password: ${password}`]) assert.ok(toSend.includes(part), `"${part}" isn't in the message for a friend`);
+await page.getByLabel("New password").fill("look at me"); await page.getByRole("button", { name: "Show the password" }).nth(1).click(); assert.equal(await page.getByLabel("New password").getAttribute("type"), "text"); await page.getByRole("button", { name: "Hide the password" }).click(); await page.getByLabel("New password").fill("");
 await look(page, "settings-accounts");
+
+// Help is inside Deckbeard, and what's new in each version too.
+await group("Help"); await page.getByText("How do I let a friend in?").click(); await page.getByText(/fill in a name and a first password/).waitFor(); await look(page, "help");
+await group("What's new"); await page.getByRole("heading", { name: /^0\.1\.0/ }).waitFor(); assert.match(await page.getByRole("link", { name: "Read the full log on GitHub" }).last().getAttribute("href"), /releases\/tag\/v0\.0\.1$/); await look(page, "whats-new");
+// After an update you see it by itself, once. Escape is enough.
+const told = await page.evaluate(async () => (await (await fetch("api/news")).json()).slice(0, 2)); let asked = 0; page.on("request", (r) => { if (r.url().endsWith("api/news") && r.method() === "POST") asked++; });
+await page.route("**/api/state", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, json: { ...await answer.json(), news: told } }); }, { times: 1 });
+await page.reload(); const fresh = page.getByRole("dialog", { name: "What's new" }); await fresh.waitFor(); assert.equal(asked, 1); await look(page, "whats-new-window"); await page.keyboard.press("Escape"); await fresh.waitFor({ state: "detached" });
+
+// A second double click closes what the first one opened, and never opens the card under it. The way back is a button, in view when you scroll.
+await page.getByRole("link", { name: "Cards", exact: true }).first().click(); await page.getByRole("button", { name: "Pictures" }).click(); const second = page.locator("[data-i='1']"), back = page.getByRole("button", { name: "My cards" }), picked = async () => { await second.waitFor(); await page.waitForTimeout(700); assert.equal(await page.locator("dialog[open]").count(), 0); assert.ok(page.url().endsWith("#cards")); assert.equal(await page.locator("[data-i][aria-selected=true]").getAttribute("data-i"), "1", "Another card is picked than before"); };
+await second.dblclick(); await back.waitFor(); await page.waitForTimeout(600); await page.locator(".one>.card").dblclick(); await picked();
+await second.dblclick(); await back.waitFor(); await page.keyboard.press("Escape"); await picked();
+await second.dblclick(); await back.waitFor(); const wayOut = await back.boundingBox(); assert.ok(wayOut.height >= 42 && wayOut.y >= 0); await back.click(); await picked();
+await second.click(); await page.locator(".under-row").waitFor({ state: "detached" });
 
 // The picked card in a strip under its row: with the mouse, and with the keyboard.
 await page.getByRole("link", { name: "Cards", exact: true }).click();
@@ -188,13 +208,13 @@ await page.getByText(`Version ${version}`).waitFor();
 // Logging in again on the PC: only the name is remembered, and only when you want that.
 const logOut = async () => { await page.locator(".rail").getByRole("button", { name: "Log out" }).click(); await page.getByRole("button", { name: "Log in" }).waitFor(); };
 const loginCookie = async () => (await page.context().cookies()).find((c) => c.name === "deckbeard");
-const logIn = async () => { await page.getByLabel("Password").fill(password); await page.keyboard.press("Enter"); await page.getByText(/worth about/).waitFor(); };
+const logIn = async () => { await page.getByLabel("Password", { exact: true }).fill(password); await page.keyboard.press("Enter"); await page.getByText(/worth about/).waitFor(); };
 assert.equal((await loginCookie()).expires, -1, "Without Stay logged in, the browser has to forget it");
 await logOut(); assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "");
 await page.getByLabel("Name", { exact: true }).fill("Merlin"); await page.getByLabel("Remember my username").check(); await page.getByLabel("Stay logged in").check();
 await look(page, "log-in"); await logIn();
 assert.ok((await loginCookie()).expires > Date.now() / 1000 + 300 * 86400, "Stay logged in has to last");
-await logOut(); assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "Merlin"); assert.equal(await page.getByLabel("Password").inputValue(), "");
+await logOut(); assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "Merlin"); assert.equal(await page.getByLabel("Password", { exact: true }).inputValue(), "");
 assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes(password), "The password is kept in the browser");
 await page.getByLabel("Remember my username").uncheck(); await logIn();
 await logOut(); assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "");
@@ -202,10 +222,10 @@ await logOut(); assert.equal(await page.getByLabel("Name", { exact: true }).inpu
 const phone = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 await phone.getByLabel("Name", { exact: true }).waitFor(); assert.equal(await phone.getByRole("link", { name: "Download the PC program" }).count(), 0);
 await phone.getByLabel("Name", { exact: true }).fill("Morgana");
-await phone.getByLabel("Password").fill("wrong password");
+await phone.getByLabel("Password", { exact: true }).fill("wrong password");
 await phone.getByRole("button", { name: "Log in" }).tap();
-await phone.getByText("Wrong name or password.").waitFor();
-await phone.getByLabel("Password").fill(password);
+await phone.getByText(/Wrong name or password/).waitFor();
+await phone.getByLabel("Password", { exact: true }).fill(password);
 await phone.getByRole("button", { name: "Log in" }).tap();
 await phone.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await phone.getByRole("link", { name: "Add cards", exact: true }).last().tap();
@@ -257,17 +277,17 @@ await phone.goBack(); await whence.waitFor({ state: "detached" }); assert.ok(awa
 // Settings on a phone starts with a list of the groups, and someone who isn't the owner doesn't see the owner's.
 await phone.getByRole("link", { name: "Settings" }).last().tap();
 const groups = phone.locator(".list a"); await groups.first().waitFor();
-assert.deepEqual(await groups.locator("b").allInnerTexts(), ["General", "Theme", "Accounts", "About"]);
-await groups.filter({ hasText: "Accounts" }).tap(); await phone.getByRole("button", { name: "Log out" }).waitFor();
+assert.deepEqual(await groups.locator("b").allInnerTexts(), ["General", "Theme", "Accounts", "What's new", "Help", "About"]);
+await groups.filter({ hasText: "Accounts" }).tap(); await phone.getByRole("heading", { name: "Accounts" }).waitFor();
 await look(phone, "phone-settings");
 assert.equal(await phone.getByLabel("Their name").count(), 0);
 await phone.getByRole("link", { name: "Settings" }).first().tap(); await groups.first().waitFor();
 await phone.goto(new URL("#me/server", phone.url()).href); await groups.first().waitFor(); await phone.getByRole("button", { name: "Log out Morgana" }).waitFor(); assert.equal(await phone.getByText(/GB used/).count(), 0);
-await phone.goto(new URL("#me/accounts", phone.url()).href); await phone.getByRole("button", { name: "Log out" }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
+await phone.getByRole("button", { name: "Log out Morgana" }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
 
-// Two-step login: on with the app, backup codes, in with a code, and then for everyone.
+// Two-step login: on with the app, backup codes, in with a code, and then for who must use it.
 await page.getByLabel("Name", { exact: true }).fill("Merlin"); await logIn(); await page.getByRole("link", { name: "Settings" }).first().click(); await group("Accounts");
-const everyone = page.getByLabel("Everyone must use two-step login"); await everyone.waitFor(); assert.ok(await everyone.isDisabled());
+const must = (who) => page.getByLabel(`${who} must use two-step login`); await must("You").waitFor(); assert.ok(await must("You").isDisabled());
 assert.doesNotMatch(await page.locator(".person").last().innerText(), /0|false/);
 await page.getByRole("button", { name: "Turn it on" }).press("Enter");
 // A password manager has to recognise the field: an id, a name, and whose password it is, in one form.
@@ -288,19 +308,19 @@ assert.match(textFile.suggestedFilename(), /^Deckbeard backup codes \d{4}-\d\d-\
 for (const part of ["Username: Merlin", `Address:  ${new URL(home).origin}`, "Each code works once", ...backups]) assert.ok(written.includes(part), `The file with backup codes doesn't say ${part}`);
 await page.getByRole("button", { name: "Copy" }).click(); await page.getByText("Copied").first().waitFor();
 await page.getByRole("button", { name: "I have saved them" }).click(); await page.getByText("10 backup codes left.").waitFor();
-await everyone.and(page.locator(":enabled")).check(); await page.getByText("Everyone has to use it here.").waitFor();
+await must("You").and(page.locator(":enabled")).check(); await page.getByText("You have to use it here.").waitFor(); await must("Morgana").check(); await page.getByText("Not set up yet").waitFor();
 await look(page, "two-step-on");
-await logOut(); await page.getByLabel("Name", { exact: true }).fill("Merlin"); await page.getByLabel("Password").fill(password); await page.keyboard.press("Enter");
+await logOut(); await page.getByLabel("Name", { exact: true }).fill("Merlin"); await page.getByLabel("Password", { exact: true }).fill(password); await page.keyboard.press("Enter");
 await page.getByLabel("Code from the app").waitFor(); await look(page, "two-step-log-in");
 await page.getByLabel("Code from the app").fill(digits(key, used)); await page.keyboard.press("Enter"); await page.getByText("That code is already used").waitFor();
 await page.getByRole("button", { name: "I don't have my phone" }).click(); await page.getByLabel("Backup code").fill(backups[3].toLowerCase()); await page.keyboard.press("Enter");
 await page.getByText(/worth about/).waitFor();
 // A friend has to set it up right after the password, and sees nothing else before that.
-await phone.getByLabel("Name", { exact: true }).fill("Morgana"); await phone.getByLabel("Password").fill(password); await phone.getByRole("button", { name: "Log in" }).tap();
+await phone.getByLabel("Name", { exact: true }).fill("Morgana"); await phone.getByLabel("Password", { exact: true }).fill(password); await phone.getByRole("button", { name: "Log in" }).tap();
 await phone.getByRole("heading", { name: "Turn on two-step login" }).waitFor(); await phone.getByRole("img", { name: "QR code" }).waitFor();
 assert.equal(await phone.getByRole("link", { name: "Cards", exact: true }).count(), 0); assert.match(await phone.getByRole("link", { name: "Open my app" }).getAttribute("href"), /^otpauth:\/\/totp\//);
 await look(phone, "phone-two-step");
-await phone.reload(); await phone.getByLabel("Your password").fill(password); await phone.getByRole("button", { name: "Go on" }).tap();
+await phone.reload(); await phone.getByLabel("Your password").fill(password); await phone.getByRole("button", { name: "Next" }).tap();
 await phone.getByLabel("Code from the app").fill(digits((await phone.locator(".key code").innerText()).replaceAll(" ", ""))); await phone.getByRole("button", { name: "Turn it on" }).tap();
 await phone.getByRole("heading", { name: "Save your backup codes" }).waitFor(); await look(phone, "phone-two-step-codes");
 await phone.getByRole("button", { name: "I have saved them" }).tap(); await phone.getByText(/^1 card, worth about/).waitFor();
@@ -308,8 +328,8 @@ await phone.getByRole("button", { name: "I have saved them" }).tap(); await phon
 await page.getByRole("link", { name: "Settings" }).first().click(); await group("Accounts");
 const reset = page.getByRole("button", { name: "Turn off 2FA for Morgana" }); await reset.click(); await page.getByRole("button", { name: "Yes, turn it off for Morgana" }).click(); await reset.waitFor({ state: "detached" });
 await phone.getByRole("link", { name: "Settings" }).last().tap(); await phone.getByRole("link", { name: /^Accounts/ }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
-// Off for everyone, and then for yourself. That takes the password and a code.
-await everyone.uncheck(); await page.getByRole("button", { name: "Turn it off", exact: true }).click();
+// She doesn't have to any more, and then off for yourself. That takes the password and a code.
+await must("Morgana").uncheck(); await must("You").uncheck(); await page.getByRole("button", { name: "Turn it off", exact: true }).click();
 await page.getByLabel("Your password").fill(password); await page.getByLabel("Code from the app, or a backup code").fill(backups[4]); await page.keyboard.press("Enter");
 await page.getByRole("button", { name: "Turn it on" }).waitFor();
 
@@ -324,7 +344,7 @@ const putOne = async (number) => { await page.getByLabel("Card name").fill("sol 
 await page.getByRole("link", { name: "Add cards", exact: true }).first().click(); await putOne("263");
 await page.locator(".from").filter({ hasText: "Not set" }).click(); await page.getByRole("button", { name: "New purchase" }).click();
 const made = page.getByRole("dialog", { name: "New purchase" }); await made.getByLabel("Name").fill("Test box"); await made.getByLabel(/^Price with shipping/).fill("75"); await made.getByLabel("Boosters in it").fill("36");
-await look(page, "new-purchase"); await made.getByRole("button", { name: "Make it" }).click(); await made.waitFor({ state: "detached" });
+await look(page, "new-purchase"); await made.getByRole("button", { name: "Add this purchase" }).click(); await made.waitFor({ state: "detached" });
 const from = page.getByRole("dialog", { name: "Where are these cards from?" }); assert.ok(await from.getByRole("radio", { name: /^Test box/ }).isChecked(), "The new purchase isn't chosen");
 await from.getByLabel(/which you just added$/).check(); await look(page, "from"); await from.getByRole("button", { name: "Done" }).click(); await from.waitFor({ state: "detached" });
 await page.locator(".from").filter({ hasText: "Test box" }).waitFor(); await putOne("263"); await page.locator(".from").filter({ hasText: "Test box" }).waitFor();
@@ -340,11 +360,11 @@ await page.getByRole("link", { name: "Add cards", exact: true }).first().click()
 // Cards changed on one device show up on the other, and a password changed there logs this one out.
 await Promise.all([late.waitForResponse(/api\/state/), comeBack(late)]); await late.waitForTimeout(500); // it may still show cards from before it was logged out
 await late.getByLabel("Name", { exact: true }).or(late.getByText(/worth about/)).first().waitFor();
-if (await late.getByLabel("Name", { exact: true }).isVisible()) { await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password").fill(password); await late.getByRole("button", { name: "Log in" }).click(); }
+if (await late.getByLabel("Name", { exact: true }).isVisible()) { await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password", { exact: true }).fill(password); await late.getByRole("button", { name: "Log in" }).click(); }
 await comeBack(late); const sumOf = (p) => p.getByText(/worth about/).first().innerText().then((t) => t.match(/^[\d.]+/)[0]); await late.getByText(/worth about/).first().waitFor(); await late.waitForTimeout(1500); const had = Number(await sumOf(late));
 await putOne("263"); await comeBack(late); await late.getByText(new RegExp(`^${had + 1} cards, worth about`)).waitFor();
 await page.evaluate(async (now) => { const { person } = await (await fetch("api/state")).json(); for (const [old, password] of [[now, now + "!"], [now + "!", now]]) await fetch("api/password", { method: "POST", headers: { "Content-Type": "application/json", "X-Deckbeard": "1" }, body: JSON.stringify({ id: person.id, old, password }) }); }, password);
-await comeBack(late); await late.getByText("Your password was changed. Log in with the new one.").waitFor(); await look(late, "logged-out-why"); await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password").fill(password); await late.getByRole("button", { name: "Log in" }).click(); await late.getByText(/worth about/).first().waitFor();
+await comeBack(late); await late.getByText("Your password was changed. Log in with the new one.").waitFor(); await look(late, "logged-out-why"); await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password", { exact: true }).fill(password); await late.getByRole("button", { name: "Log in" }).click(); await late.getByText(/worth about/).first().waitFor();
 await late.context().clearCookies(); await comeBack(late); await late.getByText("You're logged out on this device").waitFor(); await look(late, "logged-out-elsewhere"); await late.close();
 // On the phone the ring is above the cards.
 await phone.locator(".ring-home .ring").waitFor(); await look(phone, "phone-ring"); await phone.getByRole("link", { name: /^See / }).tap(); await phone.getByRole("heading", { name: "Won or lost" }).waitFor(); await look(phone, "phone-won-or-lost");

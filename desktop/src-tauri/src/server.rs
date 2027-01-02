@@ -4,7 +4,6 @@
 use std::{fs, net::Ipv4Addr, path::PathBuf, sync::Mutex, time::Duration};
 
 use tauri::{
-    menu::{Menu, MenuItem},
     webview::{Color, PageLoadEvent, WebviewBuilder},
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Rect, Url, WebviewUrl, Window, WindowEvent,
 };
@@ -12,8 +11,9 @@ use tauri_plugin_opener::OpenerExt;
 
 const HOME: &str = "main";
 const CARDS: &str = "cards";
-/// The only thing your server's page can ask this program: to look for a new version. It never hears the answer.
-const LOOK: &str = "/program/look-for-update";
+/// All that your server's page can ask of this program, by going to one of these addresses. It never gets there, and
+/// hears nothing back. Our own page then does it, or asks you first.
+const ASKS: [&str; 4] = ["look", "server", "beta", "stuck"];
 
 #[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Saved {
@@ -52,6 +52,33 @@ pub fn saved_server(app: AppHandle) -> Option<String> {
     read(&app).map(|s| s.url)
 }
 
+/// Betas are for people who want to help testing. Whoever installed one by hand gets the next ones too, until they say no.
+pub fn wants_beta(app: &AppHandle) -> bool {
+    let said = app.path().app_config_dir().ok().and_then(|d| fs::read_to_string(d.join("beta.txt")).ok());
+    said.map_or(!app.package_info().version.pre.is_empty(), |s| s.trim() == "yes")
+}
+#[tauri::command]
+pub fn set_beta(app: AppHandle, on: bool) -> Result<(), String> {
+    let folder = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    fs::write(folder.join("beta.txt"), if on { "yes" } else { "no" }).map_err(|e| e.to_string())?;
+    tell_page(&app);
+    Ok(())
+}
+#[tauri::command]
+pub fn saved_beta(app: AppHandle) -> bool {
+    wants_beta(&app)
+}
+/// What your server's page may know about the program.
+fn facts(app: &AppHandle) -> String {
+    format!("window.deckbeardProgram = \"{}\"; window.deckbeardBeta = {};", app.package_info().version, wants_beta(app))
+}
+fn tell_page(app: &AppHandle) {
+    if let Some(cards) = app.get_webview(CARDS) {
+        let _ = cards.eval(format!("{} dispatchEvent(new Event(\"deckbeard-program\"))", facts(app)));
+    }
+}
+
 /// At home nobody else is listening. Outside, a password needs https.
 fn at_home(url: &Url) -> bool {
     let host = url.host_str().unwrap_or("").to_lowercase();
@@ -69,7 +96,7 @@ fn at_home(url: &Url) -> bool {
 /// People type "192.168.1.5:21993" or "cards.example.com", so we try what fits.
 fn places(typed: &str) -> Result<Vec<Url>, String> {
     let typed = typed.trim();
-    let wrong = || "That isn't an address. It looks like 192.168.1.5:21993 or https://cards.example.com".to_string();
+    let wrong = || "That isn't an address. It looks like https://cards.example.com or 192.168.1.5:21993".to_string();
     if typed.is_empty() {
         return Err(wrong());
     }
@@ -92,15 +119,32 @@ fn places(typed: &str) -> Result<Vec<Url>, String> {
     Ok(all)
 }
 
-#[tauri::command]
-pub async fn find_server(app: AppHandle, address: String) -> Result<Found, String> {
+fn client() -> Result<reqwest::Client, String> {
     if rustls::crypto::CryptoProvider::get_default().is_none() {
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(8))
-        .build()
-        .map_err(|e| e.to_string())?;
+    reqwest::Client::builder().timeout(Duration::from_secs(8)).build().map_err(|e| e.to_string())
+}
+
+/// Our own page asks this now and then, so you hear it when your server is gone, whatever its page does.
+#[tauri::command]
+pub async fn server_answers(app: AppHandle) -> Result<bool, String> {
+    let Some(place) = read(&app).and_then(|s| Url::parse(&s.url).ok()).and_then(|u| u.join("health").ok()) else { return Ok(true) };
+    Ok(client()?.get(place).send().await.is_ok_and(|answer| !answer.status().is_server_error()))
+}
+
+/// Your server is back. If its page never came, or is an error, it's opened again. Otherwise nothing you typed is lost.
+#[tauri::command]
+pub fn mend_cards(app: AppHandle) {
+    if let (Some(cards), Some(saved)) = (app.get_webview(CARDS), read(&app)) {
+        let url = serde_json::to_string(&saved.url).unwrap_or_default();
+        let _ = cards.eval(format!("if (!document.querySelector(\"main *\") || !location.protocol.startsWith(\"http\")) location.href = {url}"));
+    }
+}
+
+#[tauri::command]
+pub async fn find_server(app: AppHandle, address: String) -> Result<Found, String> {
+    let client = client()?;
     let mut answered = false;
     for place in places(&address)? {
         let Ok(answer) = client.get(place.join("api/state").map_err(|e| e.to_string())?).send().await else { continue };
@@ -150,19 +194,21 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
     if let Some(old) = app.get_webview(CARDS) {
         old.close().map_err(|e| e.to_string())?;
     }
-    let item = MenuItem::with_id(&app, "home", "Server and updates", true, None::<&str>).map_err(|e| e.to_string())?;
-    let menu = Menu::with_items(&app, &[&item]).map_err(|e| e.to_string())?;
+    // A page that stays empty says so itself, in case your server answers but its page is broken.
+    let empty = format!("{} if (window === top) setTimeout(() => {{ if (!document.querySelector(\"main *\")) location.assign(\"/program/stuck\"); }}, 15000);", facts(&app));
     let (origin, opener, second) = (server.origin(), app.clone(), app.clone());
     let cards = WebviewBuilder::new(CARDS, WebviewUrl::External(server))
         .background_color(Color(10, 8, 7, 255))
         // So the page doesn't offer you the program you're already in, and can say which version it is.
-        .initialization_script(format!("window.deckbeardProgram = \"{}\"", app.package_info().version))
+        .initialization_script(empty)
         // Only your server is shown in here. Other links open in your browser.
         .on_navigation(move |to| {
             if to.origin() == origin {
-                if to.path() == LOOK {
-                    let app = opener.clone();
-                    tauri::async_runtime::spawn(async move { look(&app) });
+                if let Some(ask) = to.path().strip_prefix("/program/") {
+                    if let Some(ask) = ASKS.into_iter().find(|a| *a == ask) {
+                        let app = opener.clone();
+                        tauri::async_runtime::spawn(async move { asked(&app, ask) });
+                    }
                     return false;
                 }
                 return true;
@@ -183,7 +229,6 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
     set_view(&app, View::Opening);
     let size = window.inner_size().map_err(|e| e.to_string())?;
     window.add_child(cards, PhysicalPosition::new(0, size.height as i32), size).map_err(|e| e.to_string())?;
-    window.set_menu(menu).map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -238,13 +283,31 @@ pub fn show_line(app: AppHandle, height: f64) {
     }
 }
 
-/// The button in the settings. Our own page looks, and shows what it finds in the line under your cards.
-fn look(app: &AppHandle) {
-    if matches!(view(app), View::Cards(_)) {
+/// The buttons in the settings. Our own page does it, and shows it in the line under your cards.
+fn asked(app: &AppHandle, what: &str) {
+    if !matches!(view(app), View::Cards(_)) {
+        return;
+    }
+    if what == "server" {
+        return home(app);
+    }
+    if what != "stuck" {
         if let Some(page) = app.get_webview(HOME) {
             let _ = page.set_focus();
         }
-        let _ = app.emit_to(HOME, "look", ());
+    }
+    let _ = app.emit_to(HOME, what, ());
+}
+
+#[tauri::command]
+pub fn show_home(app: AppHandle) {
+    home(&app);
+}
+/// The page with your server's address. Only when you ask for it, or when there is no server to show.
+pub fn home(app: &AppHandle) {
+    if view(app) != View::Home {
+        show(app, View::Home);
+        let _ = app.emit_to(HOME, "home", ());
     }
 }
 
@@ -255,17 +318,15 @@ pub fn back_to_cards(app: AppHandle) {
     }
 }
 
-pub fn on_menu(app: &AppHandle, event: tauri::menu::MenuEvent) {
-    if event.id() == "home" && matches!(view(app), View::Cards(_)) {
-        show(app, View::Home);
-        let _ = app.emit_to(HOME, "home", ());
-    }
-}
-
 pub fn on_window(window: &Window, event: &WindowEvent) {
     let app = window.app_handle();
     match event {
-        WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => place(app),
+        WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
+            place(app);
+            crate::frame::changed(window);
+        }
+        WindowEvent::Moved(_) => crate::frame::changed(window),
+        WindowEvent::Focused(false) | WindowEvent::CloseRequested { .. } => crate::frame::keep(app),
         WindowEvent::Focused(true) => {
             let _ = app.emit_to(HOME, "back", ());
         }

@@ -1,10 +1,16 @@
 // No extra console window next to the program.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(windows)]
+mod edge;
+mod frame;
 mod server;
 
+use std::{fs, path::PathBuf};
+
+use tauri::{Emitter, Manager};
 use tauri_plugin_opener::OpenerExt;
-use tauri_plugin_updater::UpdaterExt;
+use tauri_plugin_updater::{Update, UpdaterExt};
 
 #[derive(serde::Serialize)]
 struct NewVersion {
@@ -27,15 +33,20 @@ fn tell_us(app: tauri::AppHandle) -> Result<(), String> {
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
 
+/// The newest version, if it isn't this one. With betas on, a beta counts too. That list also has the normal versions.
+async fn newest(app: &tauri::AppHandle) -> Result<Option<Update>, String> {
+    let mut look = app.updater_builder();
+    let list = app.config().plugins.0.get("deckbeard").and_then(|c| c["beta"].as_str()).and_then(|u| u.parse().ok());
+    if let (true, Some(list)) = (server::wants_beta(app), list) {
+        look = look.endpoints(vec![list]).map_err(|e| e.to_string())?;
+    }
+    look.build().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())
+}
+
 /// Looks for a new version. Downloads nothing.
 #[tauri::command]
 async fn check_for_update(app: tauri::AppHandle) -> Result<Option<NewVersion>, String> {
-    let found = app
-        .updater()
-        .map_err(|e| e.to_string())?
-        .check()
-        .await
-        .map_err(|e| e.to_string())?;
+    let found = newest(&app).await?;
     Ok(found.map(|u| NewVersion {
         version: u.version.clone(),
         notes: u.body.clone().unwrap_or_default(),
@@ -45,18 +56,54 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<Option<NewVersion>, S
 /// Only runs after a click. The updater refuses files that are not signed with our key.
 #[tauri::command]
 async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
-    let update = app
-        .updater()
-        .map_err(|e| e.to_string())?
-        .check()
-        .await
-        .map_err(|e| e.to_string())?
-        .ok_or("There is no new version")?;
-    update
-        .download_and_install(|_, _| {}, || {})
+    let update = newest(&app).await?.ok_or("There is no new version")?;
+    let (teller, mut got, mut told) = (app.clone(), 0u64, 101u64);
+    let file = update
+        .download(
+            move |part, all| {
+                got += part as u64;
+                let now = all.filter(|a| *a > 0).map_or(0, |a| (got * 100 / a).min(100));
+                if now != told {
+                    told = now;
+                    let _ = teller.emit_to("main", "progress", now);
+                }
+            },
+            || {},
+        )
         .await
         .map_err(|e| e.to_string())?;
+    frame::keep(&app);
+    // From here the installer takes over. If this version opens again after all, it can say why.
+    let started = started(&app);
+    if let Some(started) = &started {
+        let _ = started.parent().map(fs::create_dir_all);
+        let _ = fs::write(started, &update.version);
+    }
+    if let Err(error) = update.install(file) {
+        let _ = started.map(fs::remove_file);
+        return Err(error.to_string());
+    }
     app.restart();
+}
+
+fn started(app: &tauri::AppHandle) -> Option<PathBuf> {
+    Some(app.path().app_config_dir().ok()?.join("updating.txt"))
+}
+
+/// The version that should have been here now, if an update was started and didn't happen. Said once.
+#[tauri::command]
+fn unfinished_update(app: tauri::AppHandle) -> Option<String> {
+    let file = started(&app)?;
+    let wanted = fs::read_to_string(&file).ok()?;
+    let _ = fs::remove_file(file);
+    (wanted != app.package_info().version.to_string()).then_some(wanted)
+}
+
+/// Installed for everyone on this PC. Then Windows asks for a yes at each update.
+#[tauri::command]
+fn for_everyone() -> bool {
+    let (Ok(me), Some(shared)) = (std::env::current_exe(), std::env::var_os("ProgramFiles")) else { return false };
+    me.starts_with(shared)
 }
 
 fn main() {
@@ -69,13 +116,25 @@ fn main() {
             tell_us,
             check_for_update,
             install_update,
+            unfinished_update,
+            for_everyone,
             server::saved_server,
             server::find_server,
             server::open_server,
             server::show_line,
-            server::back_to_cards
+            server::back_to_cards,
+            server::show_home,
+            server::server_answers,
+            server::mend_cards,
+            server::saved_beta,
+            server::set_beta
         ])
-        .on_menu_event(server::on_menu)
+        .setup(|_app| {
+            #[cfg(windows)]
+            edge::dress(_app.handle());
+            frame::open(_app.handle());
+            Ok(())
+        })
         .on_window_event(server::on_window)
         .run(tauri::generate_context!())
         .expect("Deckbeard could not start");

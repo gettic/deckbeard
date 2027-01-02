@@ -11,10 +11,16 @@
       <img src="wizard.webp" alt="" width="1000" height="1223">
       <div class="box">
       <h1>Deckbeard</h1>
+      <section id="wait" hidden>
+        <h2 id="wait-title" role="status">Opening your cards…</h2>
+        <p id="wait-text"></p>
+        <p id="wait-where"></p>
+        <div id="wait-do" hidden><button id="again">Try again</button><button id="other" class="quiet">Use another address</button></div>
+      </section>
       <form id="server">
-        <label for="address">The address of your Deckbeard server</label>
+        <label for="address">The address of your Deckbeard</label>
         <input id="address" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="hint" required>
-        <p id="hint">It's the address you open in your browser, such as 192.168.1.5:21993</p>
+        <p id="hint">The same one you open in your browser. Did someone give you a login? Then paste the link you got from them. It looks like https://cards.example.com or 192.168.1.5:21993</p>
         <p id="problem" role="alert"></p>
         <button id="open">Open my cards</button>
         <button id="back" type="button" class="quiet" hidden>Back to my cards</button>
@@ -24,6 +30,8 @@
     <footer>
       <span id="version"></span>
       <span id="status" role="status"></span>
+      <button id="change" hidden>Change server</button>
+      <button id="beta" hidden>Yes, get betas</button>
       <button id="update" hidden>Update now</button>
       <button id="later" class="quiet" hidden>Later</button>
       <button id="check" class="quiet">Check for updates</button>

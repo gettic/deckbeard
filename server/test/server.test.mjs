@@ -284,14 +284,15 @@ test("a friend has their own cards, and can't do what only the owner can", async
   assert.equal((await friend.go("cards")).status, 401);
 });
 
-test("when everyone has to use two-step login, nothing opens without it", async () => {
+test("who has to use two-step login can open nothing without it", async () => {
   const fresh = browser(), on = async (who) => { const { key } = (await who.go("2fa/start", { password: secret })).body; const r = await who.go("2fa/on", { code: digits(key) }); assert.equal(r.status, 200); return { key, codes: r.body.codes }; };
   assert.equal((await friend.go("login", { name: "Morgana", password: secret, stay: true })).status, 200);
   const mine = await on(owner);
-  assert.equal((await owner.go("2fa/everyone", { on: true })).status, 200);
+  const her = (await owner.go("people")).body.find((p) => p.name === "Morgana"); assert.equal(her.must, false); assert.equal((await friend.go("2fa/must", { id: her.id, on: false })).status, 403); assert.equal((await friend.go("2fa/new", { on: true })).status, 403);
+  assert.equal((await owner.go("2fa/must", { id: her.id, on: true })).status, 200);
   const closed = ["cards", "names?q=sol", "people", "space", "versions?card=x", `card?id=${id}`, `picture/${id}`, "symbol/R", "set/c21"];
   for (const path of closed) { const r = await friend.go(path); assert.equal(r.status, 403, path); assert.equal(r.body.must, true); }
-  for (const path of ["cards", "password", "currency", "people", "people/reset", "2fa/off", "2fa/everyone", "2fa/reset", "2fa/codes", "nothing"]) assert.equal((await friend.go(path, {})).status, 403, path);
+  for (const path of ["cards", "password", "currency", "people", "people/reset", "2fa/off", "2fa/must", "2fa/new", "2fa/reset", "2fa/codes", "nothing"]) assert.equal((await friend.go(path, {})).status, 403, path);
   assert.equal((await friend.go("state")).body.person.must, true);
   await on(friend); for (const path of ["cards", `picture/${id}`]) assert.equal((await friend.go(path)).status, 200, path);
   // The next login asks for the code, and gives nothing before that.
@@ -300,7 +301,7 @@ test("when everyone has to use two-step login, nothing opens without it", async 
   assert.equal((await fresh.go("code", { ticket: half.body.ticket, code: mine.codes[0] })).status, 200); assert.equal((await fresh.go("cards")).status, 200);
   assert.ok(!JSON.stringify((await owner.go("people")).body).includes(mine.key)); assert.ok(!JSON.stringify((await owner.go("state")).body).includes(mine.key));
   // The way back in, from the server's console
-  await owner.go("2fa/everyone", { on: false }); assert.match(await consoleSays("2fa-off Morgana"), /off for Morgana/); assert.match(await consoleSays("2fa-off"), /off for Merlin/); assert.match(await consoleSays("2fa-off Nobody"), /no login/);
+  await owner.go("2fa/must", { id: her.id, on: false }); assert.match(await consoleSays("2fa-off Morgana"), /off for Morgana/); assert.match(await consoleSays("2fa-off"), /off for Merlin/); assert.match(await consoleSays("2fa-off Nobody"), /no login/);
   assert.equal((await owner.go("2fa")).status, 401, "a lost phone is still logged in"); assert.equal((await owner.go("login", { name: "Merlin", password: secret, stay: true })).status, 200); assert.equal((await owner.go("2fa")).body.on, false);
 });
 

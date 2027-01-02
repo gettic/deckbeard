@@ -10,6 +10,7 @@ import { gzipSync } from "node:zlib";
 import { Refused } from "./logins.js";
 import { here } from "./store.js";
 import { atHome, whoAsks } from "./home.js";
+import { newsFor, unseen } from "./news.js";
 
 const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", svg: "image/svg+xml", exe: "application/octet-stream", webmanifest: "application/manifest+json" };
 const SAFE = {
@@ -33,7 +34,7 @@ function loadSite(folder, version) {
     const kind = KINDS[f.split(".").pop()];
     if (!kind) continue;
     let body = readFileSync(join(folder, f));
-    if (/text/.test(kind)) body = Buffer.from(body.toString("utf8").replaceAll("@VERSION@", version));
+    if (/text/.test(kind)) body = Buffer.from(body.toString("utf8").replaceAll(/-beta/.test(version) ? /<title>Deckbeard<\/title>/g : "\0", "<title>Deckbeard beta</title>").replaceAll("Version @VERSION@", `Version ${version.replace(/-beta\.(\d+)$/, " beta $1")}`).replaceAll("@VERSION@", version));
     files.set(`/${f}`, { kind, body, packed: /text|svg/.test(kind) ? gzipSync(body) : null, mark: `"${createHash("sha256").update(body).digest("base64url").slice(0, 22)}"` });
   }
   return files;
@@ -63,7 +64,7 @@ export function makeWeb(app, { site, version }) {
   const firstLogin = async (home) => { const first = !(await app.logins.hasOwner()); return { first, code: first && !home }; };
   const open = {
     "GET state": async ({ person, token, home, changes }) => app.trouble ? { trouble: app.trouble }
-      : { version, id: app.store.id, person, out: person ? undefined : await app.logins.whyOut(token), ...await firstLogin(home), changes, cards: app.cards, rate: app.rate() },
+      : { version, id: app.store.id, person, news: person ? unseen(version, person) : undefined, out: person ? undefined : await app.logins.whyOut(token), ...await firstLogin(home), changes, cards: app.cards, rate: app.rate() },
     "POST first": async ({ body, enter, home }) => enter(await app.logins.first(body, home)),
     "POST login": async ({ body, known, asks, enter }) => enter(await app.logins.login(body, known, asks)),
     "POST code": async ({ body, known, enter }) => enter(await app.logins.code(body, known)),
@@ -101,12 +102,15 @@ export function makeWeb(app, { site, version }) {
     "POST 2fa/codes": ({ person, body }) => app.logins.twoStepCodes(person, body),
     "POST 2fa/off": ({ person, body }) => app.logins.twoStepOff(person, body),
     "POST 2fa/reset": ({ person, body }) => app.logins.twoStepReset(person, body),
-    "POST 2fa/everyone": ({ person, body }) => app.logins.twoStepEveryone(person, body),
+    "POST 2fa/must": ({ person, body }) => app.logins.twoStepMust(person, body),
+    "POST 2fa/new": ({ person, body }) => app.logins.twoStepNew(person, body),
     "POST currency": async ({ person, body }) => {
       if (body.currency !== "DKK" && !Object.hasOwn(app.rate(), String(body.currency))) throw new Refused(400, "Choose the currency again.");
       await app.store.run("UPDATE people SET currency = ? WHERE id = ?", body.currency, person.id);
       return { currency: body.currency };
     },
+    "GET news": ({ person }) => newsFor(version, person),
+    "POST news": async ({ person }) => { await app.store.run("UPDATE people SET news = ? WHERE id = ?", newsFor(version, person)[0].version, person.id); return {}; },
     "GET list": () => app.list(),
     "POST list": () => app.newest(),
     "GET space": async ({ person }) => { onlyOwner(person); return app.space.used(); },
@@ -254,7 +258,7 @@ export function makeWeb(app, { site, version }) {
       return { bought };
     },
   };
-  // All you can do until your two-step login is on, when the owner wants everyone to use it.
+  // All you can do until your two-step login is on, when the owner wants you to use it.
   const SETUP = ["POST logout", "GET 2fa", "POST 2fa/start", "POST 2fa/on"];
   const onlyOwner = (person) => { if (!person.owner) throw new Refused(403, "Only the owner can do that."); };
 
@@ -266,6 +270,7 @@ export function makeWeb(app, { site, version }) {
     throw new Refused(400, "That couldn't be read.");
   }
 
+  const pending = new Map(); // what is being saved right now
   async function answer(req, res) {
     const url = new URL(req.url, "http://deckbeard");
     // Only when the visitor uses https. https from the proxy to here says nothing about that, and the proxy does.
@@ -273,7 +278,7 @@ export function makeWeb(app, { site, version }) {
     for (const [k, v] of Object.entries(SAFE)) res.setHeader(k, v);
     const say = (status, body, more = {}) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...more }); res.end(JSON.stringify(body)); };
 
-    if (url.pathname === "/health") return say(200, { ok: true });
+    if (url.pathname === "/health") return say(200, { ok: true, slow: !!app.store?.slow?.() });
     if (!url.pathname.startsWith("/api/")) {
       if (req.method !== "GET" && req.method !== "HEAD") return say(405, { error: "Not here." });
       const file = files.get(url.pathname === "/" ? "/index.html" : url.pathname);
@@ -317,9 +322,10 @@ export function makeWeb(app, { site, version }) {
         return res.end(drawing);
       }
       if (!work) throw new Refused(404, "There is nothing here.");
-      const result = await work({
+      const sent = req.method === "POST" ? await readBody(req) : {};
+      const go = () => work({
         person, token, changes: countOf(person), home: atHome(req), asks: whoAsks(req), query: url.searchParams, known: cookies.deckbeard_known,
-        body: req.method === "POST" ? await readBody(req) : {},
+        body: sent,
         enter: async ({ ticket, token: fresh, stay, person: who }) => {
           if (ticket) return { ticket }; // only half logged in
           cookie("deckbeard", fresh, stay ? YEAR : null); cookie("deckbeard_known", await app.logins.markFor(who.id), YEAR);
@@ -327,6 +333,15 @@ export function makeWeb(app, { site, version }) {
         },
         leave: () => cookie("deckbeard", "", 0),
       });
+      // A save can wait seconds for a disk that sleeps. Who clicks again or reloads meanwhile gets the answer of the first one, and isn't saved twice.
+      const same = person && req.method === "POST" && !["password", "logout"].includes(name) ? `${token} ${name} ${JSON.stringify(sent)}` : null, first = same && pending.get(same);
+      let result;
+      if (first && Date.now() - first.since > 1000) result = await first.work;
+      else {
+        const mine = { since: Date.now(), work: go() };
+        if (same && !first) pending.set(same, mine);
+        try { result = await mine.work; } finally { if (pending.get(same) === mine) pending.delete(same); }
+      }
       if (person && req.method === "POST") { counts.set(person.id, countOf(person) + 1); res.setHeader("X-Changes", countOf(person)); }
       say(200, result, set.length ? { "Set-Cookie": set } : {});
     } catch (error) {
