@@ -11,7 +11,7 @@ export const TABLES = (db) => `
   CREATE TABLE ${db}.printings (
     id TEXT PRIMARY KEY, card TEXT NOT NULL, name TEXT NOT NULL, setcode TEXT NOT NULL, setname TEXT NOT NULL, number TEXT NOT NULL,
     released TEXT NOT NULL, lang TEXT NOT NULL, rarity TEXT NOT NULL, finishes TEXT NOT NULL, type TEXT NOT NULL, color INTEGER NOT NULL, kind INTEGER NOT NULL, mana REAL, cost TEXT NOT NULL,
-    picture TEXT, eur REAL, eur_foil REAL, market TEXT, rules TEXT NOT NULL, flavor TEXT NOT NULL, stats TEXT NOT NULL, variant TEXT NOT NULL, called TEXT NOT NULL) WITHOUT ROWID;
+    picture TEXT, eur REAL, eur_foil REAL, market TEXT, rules TEXT NOT NULL, flavor TEXT NOT NULL, stats TEXT NOT NULL, variant TEXT NOT NULL, called TEXT NOT NULL, glow TEXT NOT NULL) WITHOUT ROWID;
   CREATE INDEX ${db}.by_card ON printings (card);
   CREATE INDEX ${db}.by_set ON printings (setcode);
   CREATE TABLE ${db}.facts (key TEXT PRIMARY KEY, value TEXT NOT NULL);`;
@@ -28,6 +28,14 @@ function colorOf(k) {
   if (/\bLand\b/.test(type.split(" // ")[0])) return 7;
   const colors = k.colors ?? k.card_faces?.[0]?.colors ?? [];
   return colors.length > 1 ? 5 : colors.length ? "WUBRG".indexOf(colors[0]) : 6;
+}
+
+// The glow behind the big card. A land gets the color of the mana it makes, or of the lands it can find.
+function glowOf(k) {
+  const at = colorOf(k); if (at < 7) return "wubrgmc"[at];
+  const mana = (k.produced_mana ?? k.card_faces?.[0]?.produced_mana ?? []).filter((m) => "WUBRG".includes(m)), rules = k.oracle_text ?? k.card_faces?.[0]?.oracle_text ?? "";
+  const makes = mana.length ? mana : ["Plains", "Island", "Swamp", "Mountain", "Forest"].flatMap((land, i) => rules.includes(land) ? "WUBRG"[i] : []);
+  return makes.length > 1 ? "m" : makes[0]?.toLowerCase() ?? "c";
 }
 
 // The place in this list is what is saved. A land that is also a creature goes with the lands.
@@ -70,7 +78,7 @@ export async function buildList(packed, path, { updated = "", least = 0 } = {}) 
   try {
     db.exec(`PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF; BEGIN; ${TABLES("main")}`);
     const name = db.prepare("INSERT INTO names (card, name, find, extra, versions) VALUES (?, ?, ?, ?, 1) ON CONFLICT DO UPDATE SET versions = versions + 1, extra = min(extra, excluded.extra)");
-    const printing = db.prepare(`INSERT OR REPLACE INTO printings VALUES (${Array(24).fill("?")})`);
+    const printing = db.prepare(`INSERT OR REPLACE INTO printings VALUES (${Array(25).fill("?")})`);
     const also = new Map(); // other names printed on a card, such as Three Rings for the Elven-Kings
     let count = 0;
     for await (const line of createInterface({ input: packed.pipe(createGunzip().on("error", (e) => packed.destroy(e))) })) {
@@ -87,7 +95,7 @@ export async function buildList(packed, path, { updated = "", least = 0 } = {}) 
       const front = k.image_uris ?? k.card_faces?.[0]?.image_uris;
       printing.run(k.id, key, k.name, k.set, k.set_name, k.collector_number, k.released_at, k.lang, k.rarity, k.finishes.join(), k.type_line ?? "",
         colorOf(k), kindOf(k), k.cmc ?? k.card_faces?.[0]?.cmc ?? null, k.mana_cost ?? k.card_faces?.[0]?.mana_cost ?? "", front?.normal ?? null, k.prices?.eur ?? null, k.prices?.eur_foil ?? null, k.purchase_uris?.cardmarket ?? null,
-        words(k, (f) => f.oracle_text), words(k, (f) => f.flavor_text), words(k, (f) => f.power != null ? `${f.power}/${f.toughness}` : f.loyalty ? `Loyalty ${f.loyalty}` : f.defense ? `Defense ${f.defense}` : "", " and "), variantOf(k), called);
+        words(k, (f) => f.oracle_text), words(k, (f) => f.flavor_text), words(k, (f) => f.power != null ? `${f.power}/${f.toughness}` : f.loyalty ? `Loyalty ${f.loyalty}` : f.defense ? `Defense ${f.defense}` : "", " and "), variantOf(k), called, glowOf(k));
       count++;
     }
     const more = db.prepare("UPDATE names SET also = ? WHERE card = ?");

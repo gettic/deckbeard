@@ -102,7 +102,7 @@ await copies.fill("1"); await copies.press("Enter"); await page.getByText(/^3 ca
 await panel.getByRole("button", { name: "Wrong version?" }).click(); await page.getByRole("button", { name: /^Tales of Middle-earth Commander, LTC 284/ }).click(); await panel.getByText(/LTC 284/).waitFor(); await page.getByText(/^3 cards, worth about/).waitFor();
 await panel.getByRole("button", { name: "Wrong version?" }).click(); await page.getByRole("button", { name: /^Commander 2021, C21 263/ }).click(); await panel.getByText(/C21 263/).waitFor();
 // The color behind the big card
-await panel.getByRole("button", { name: "Change the color" }).click(); await panel.getByLabel("Forest").check(); await page.locator(".pan.t-forest").waitFor(); await page.keyboard.press("Escape");
+await panel.getByRole("button", { name: "Change the color" }).click(); await panel.getByLabel("Card color").check(); await page.locator(".pan.t-card[data-glow]").waitFor(); assert.match(await page.locator(".pan.t-card").getAttribute("data-glow"), /^[wubrgmc]$/); await panel.getByLabel("Forest").check(); await page.locator(".pan.t-forest").waitFor(); await page.keyboard.press("Escape");
 await page.getByRole("button", { name: "List" }).click();
 await page.getByRole("row", { name: /Sol Ring.*C21/ }).waitFor();
 await order("A to Z");

@@ -123,7 +123,7 @@ test("search, pick a version, add it, and take it back", async () => {
   assert.deepEqual([grunt.cost, grunt.type, grunt.rarity], ["{1}{W}", "Creature — Giant Soldier", "uncommon"]);
   assert.equal((await owner.go("more", { id: grunt.id, quantity: 2 })).body.quantity, 3); assert.equal((await owner.go("take", { id: grunt.id, quantity: 2 })).body.quantity, 1);
   assert.equal((await owner.go("more", { id: 99999, quantity: 1 })).status, 404); assert.equal((await owner.go("more", { id: grunt.id, quantity: -1 })).status, 400);
-  assert.equal((await owner.go("panel", { panel: "ember" })).status, 200); assert.equal((await owner.go("state")).body.person.panel, "ember"); assert.equal((await owner.go("panel", { panel: "x" })).status, 400);
+  assert.equal((await owner.go("panel", { panel: "ember" })).status, 200); assert.equal((await owner.go("state")).body.person.panel, "ember"); assert.equal((await owner.go("panel", { panel: "card" })).status, 200); assert.equal(grunt.glow, "w"); assert.equal((await owner.go("panel", { panel: "x" })).status, 400);
   assert.equal((await owner.go("sets", { sets: "name" })).body.sets, "name"); assert.equal((await owner.go("state")).body.person.sets, "name"); assert.equal((await owner.go("sets", { sets: "x" })).status, 400);
   assert.equal((await owner.go("show", { show: "row" })).body.show, "row"); assert.equal((await owner.go("state")).body.person.show, "row"); assert.equal((await owner.go("show", { show: "x" })).status, 400);
   // One card, and saying that a copy is another kind. It joins the copies that are already that kind.

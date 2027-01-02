@@ -85,6 +85,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.1 
 - ✅ See if you've won or lost money, for one card, for a purchase and for your whole collection
 - ✅ See all your cards first, in the size you like, and on your phone with the price right on the picture
 - ✅ Type a word and see every card with it in its name, also with a typing mistake, and find tokens by color and size
+- ✅ A glow in the color of the card you pick
 - ✅ Change a card to another version, and keep what you paid for it
 - ✅ An overview on your phone: what it's all worth, and how much you're up or down. You can hide the amounts when you show it to someone
 

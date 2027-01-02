@@ -49,7 +49,7 @@ const FOIL = { nonfoil: "Not foil", foil: "Foil", etched: "Etched foil" };
 const CONDITION = { MT: "Mint", NM: "Near mint", EX: "Excellent", GD: "Good", LP: "Light played", PL: "Played", PO: "Poor" };
 const LANG = { en: "English", de: "German", fr: "French", it: "Italian", es: "Spanish", pt: "Portuguese", ja: "Japanese", ko: "Korean", ru: "Russian", zhs: "Chinese, simplified", zht: "Chinese, traditional" };
 const RARITY = { common: "Common", uncommon: "Uncommon", rare: "Rare", mythic: "Mythic rare", special: "Special", bonus: "Bonus" };
-const PANELS = { grey: "Dark grey", ember: "Ember", night: "Midnight blue", forest: "Forest", dusk: "Dusk violet", black: "Black" };
+const PANELS = { grey: "Dark grey", card: "Card color", ember: "Ember", night: "Midnight blue", forest: "Forest", dusk: "Dusk violet", black: "Black" };
 const place = (c) => `${c.setcode.toUpperCase()} ${c.number}`;
 const kind = (c) => `${CONDITION[c.condition]}${c.finish === "nonfoil" ? "" : `, ${FOIL[c.finish].toLowerCase()}`}${c.lang === "en" ? "" : `, ${LANG[c.lang]}`}`;
 const kept = (name, usual) => { try { return localStorage.getItem(name) ?? usual; } catch { return usual; } };
@@ -370,7 +370,7 @@ function panel(label, more = "") {
   const inside = el("div", { class: "hide" }), pan = el("aside", { class: `pan t-${state.person.panel} ${more}`, "aria-label": label }, pal, colors);
   pan.addEventListener("keydown", (e) => { if (e.key === "Escape" && !colors.hidden) { e.stopPropagation(); show(false); pal.focus(); } });
   pan.addEventListener("click", (e) => { if (!colors.hidden && !colors.contains(e.target) && !pal.contains(e.target)) show(false); });
-  return { pan, fill(...parts) { pan.replaceChildren(pal, colors, ...parts.flat(Infinity).filter(Boolean)); } };
+  return { pan, tint(c) { pan.dataset.glow = c?.glow ?? ""; }, fill(...parts) { pan.replaceChildren(pal, colors, ...parts.flat(Infinity).filter(Boolean)); } };
 }
 const line = (c) => el("p", { class: "ty set-line" }, c.setname && [setSign(c.setcode, c.rarity), c.setname, " · "], place(c), c.rarity && ` · ${RARITY[c.rarity] ?? c.rarity}`, c.called && el("span", { class: "called" }, `Printed as ${c.called}`));
 
@@ -452,7 +452,7 @@ const fresh = new Set(); let looked = false;
 const look = { q: "", part: null, card: null, open: false, count: 0, top: 0 };
 async function cardsPage(mine) {
   looked = true;
-  const me = state.person, sum = el("p"), strip = me.show === "row" && !small.matches, { pan, fill } = panel("The card you picked", strip ? "shelf" : ""), box = el("div", { class: `scrolls${strip ? " wide" : ""}` }), bar = el("nav", { class: "az", "aria-label": "Go to a letter" });
+  const me = state.person, sum = el("p"), strip = me.show === "row" && !small.matches, { pan, fill, tint } = panel("The card you picked", strip ? "shelf" : ""), box = el("div", { class: `scrolls${strip ? " wide" : ""}` }), bar = el("nav", { class: "az", "aria-label": "Go to a letter" });
   const search = el("input", { type: "search", value: look.q, maxLength: 100, placeholder: "Search", "aria-label": "Search my cards", enterKeyHint: "search", onkeydown(e) { if (e.key === "Enter" && small.matches) this.blur(); } });
   const [toggle, view] = viewSwitch("view", () => { look.top = 0; draw(); });
   const [zoom, fit] = zoomer(box, { least: 150, across: 3 });
@@ -602,7 +602,7 @@ async function cardsPage(mine) {
       return views.replaceChildren(el("section", { class: "empty" }, el("img", { src: "wizard.webp", alt: "", width: 1000, height: 1223 }), el("h2", {}, "Your box is empty"), el("p", {}, "Type the name of a card you own, pick your version, and it goes in here."), el("a", { class: "btn p tall", href: "#add" }, ico("plus"), "Add your first card"))); }
     if (!views.contains(box)) views.replaceChildren(box, bar);
     picks.forget(); pan.hidden = small.matches;
-    if (!rows.length) { bar.hidden = true; fill(el("div", { class: "nothing" }, "The card you pick shows up here.")); return box.replaceChildren(el("p", { class: "quiet" }, `None of your cards have “${look.q}” in the name.`), last.guess?.length ? meant(last.guess, (n) => { search.value = look.q = n; load(); }) : ""); }
+    if (!rows.length) { bar.hidden = true; tint(); fill(el("div", { class: "nothing" }, "The card you pick shows up here.")); return box.replaceChildren(el("p", { class: "quiet" }, `None of your cards have “${look.q}” in the name.`), last.guess?.length ? meant(last.guess, (n) => { search.value = look.q = n; load(); }) : ""); }
     const set = el("th", { class: "h", scope: "col" }, "Set");
     box.replaceChildren(...(view() === "list" ? [el("table", { role: "grid", "aria-label": "My cards" }, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Card"), el("th", { class: "h", scope: "col" }, "Cost"), el("th", { class: "h t", scope: "col" }, "Card type"), set, el("th", { class: "h k", scope: "col" }, "Kind"), el("th", { class: "r", scope: "col" }, "Copies"), el("th", { class: "r", scope: "col" }, "Price each"))))] : []), more);
     letters(); add(0); box.scrollTop = 0;
@@ -660,7 +660,7 @@ async function cardsPage(mine) {
   swipeDown(pan, () => small.matches && (pan.classList.contains("full") ? history.back() : close()));
   back = () => { if (pan.classList.contains("full")) { full(false); return true; } };
   function showCard() {
-    const c = look.card, i = rows.indexOf(c), gone = el("p", { class: "hint gone", role: "status" }); pan.hidden = false; main.classList.add("picking");
+    const c = look.card, i = rows.indexOf(c), gone = el("p", { class: "hint gone", role: "status" }); pan.hidden = false; main.classList.add("picking"); tint(c);
     let paid = paidRows(c);
     const swap = el("button", { class: "link swapper", type: "button", "aria-haspopup": "dialog", async onclick() { const got = await wrongVersion(c, c.name); if (!got || mine !== page) return; look.card = { id: got.id }; look.top = box.scrollTop; const was = look.top; if (pan.classList.contains("full")) history.back(); await load(); if (!small.matches) box.scrollTop = was; } }, "Wrong version?");
     const now = (by, wrong) => {
@@ -745,7 +745,7 @@ async function addPage(mine) {
   const info = el("p"), wrong = el("p", { class: "wrong", role: "alert" });
   const name = el("input", { role: "combobox", "aria-expanded": "false", "aria-controls": "names", "aria-autocomplete": "list", autocomplete: "off", enterKeyHint: "search", spellcheck: false, maxLength: 100 });
   const list = el("ul", { id: "names", role: "listbox", "aria-label": "Cards", hidden: true }), find = el("input", { enterKeyHint: "search", placeholder: small.matches ? "Set or no." : "Such as CMM or 410", maxLength: 40, autocomplete: "off", spellcheck: false });
-  const { pan: hold, fill } = panel("The card you picked", "hold"), box = el("div", { class: "scrolls" }), title = el("h2"), number = el("small"), just = el("section", { class: "just", hidden: true });
+  const { pan: hold, fill, tint } = panel("The card you picked", "hold"), box = el("div", { class: "scrolls" }), title = el("h2"), number = el("small"), just = el("section", { class: "just", hidden: true });
   const [toggle, view] = viewSwitch("versions", () => found ? drawFound() : draw()), [zoom, fit] = zoomer(box, { least: 164, across: 3, few: () => found ? found.total : fits.length });
   const toFound = el("button", { class: "link back", type: "button", hidden: true, onclick() { if (asked) return history.back(); name.value = others.q; showAll(); } }), allOf = el("button", { class: "link", type: "button", hidden: true, onclick() { find.value = ""; for_ = ""; sifted.reset(); found ? showAll() : draw(); } });
   const over = el("div", { class: "over", hidden: true }, el("div", { class: "what" }, toFound, title, el("div", { class: "num" }, number, allOf)), zoom, toggle), sifted = sifter(() => { pick = null; draw(); });
@@ -756,7 +756,7 @@ async function addPage(mine) {
   main.className = "haspan adding"; main.replaceChildren(el("div", { class: "left adds" }, topOf("Add cards", info), el("div", { class: "two" }, nameField, setField), wrong, over, sifted.box, el("div", { class: "view" }, box), just), hold);
   let hits = [], all = [], fits = [], card = null, real = 0;
   let found = null, asked = null, others = null, for_ = ""; // all cards with a word in the name, and the ones you came from
-  const nothing = () => fill(el("div", { class: "nothing" }, "The card you pick shows up here."));
+  const nothing = () => tint() ?? fill(el("div", { class: "nothing" }, "The card you pick shows up here."));
   nothing();
   const ready = state.cards.state === "ready";
   info.textContent = ready ? START : state.cards.state === "failed" ? "The list of all Magic cards couldn't be downloaded. Deckbeard tries again in ten minutes." : "Deckbeard is downloading the list of all Magic cards. That takes a minute or two the first time.";
@@ -920,7 +920,7 @@ async function addPage(mine) {
     const words = el("b"), from = el("button", { class: "from", type: "button", "aria-haspopup": "dialog", async onclick() { const now = await fromWindow(buys, usual, added); buys = now.buys; fromNow(); } }, el("span", {}, "From"), words, ico("next"));
     const fromNow = () => { const u = buys.find((b) => `p${b.id}` === usual.from); words.textContent = [u ? u.name : FROM[usual.from], u?.paid != null ? typedMoney(u) : usual.paid && `${usual.paid} ${myMoney()} each`].filter(Boolean).join(" · ") || "Not set"; words.className = words.textContent === "Not set" ? "no" : ""; from.hidden = kept("from", "yes") !== "yes" && !usual.from; };
     fromNow(); readBuys.then(fromNow);
-    fill(el("div", { class: "upper" }, el("b", {}, place(v)), cost.cloneNode(true), fits.length > 1 && el("button", { type: "button", "aria-label": "Close", onclick: shut }, ico("close"))), pressable(picture(v.id, v.name, v.picture), v.name, () => bigCard(fits, fits.indexOf(v))), el("h2", {}, el("span", {}, v.name), costOf(v.cost)), about,
+    tint(v); fill(el("div", { class: "upper" }, el("b", {}, place(v)), cost.cloneNode(true), fits.length > 1 && el("button", { type: "button", "aria-label": "Close", onclick: shut }, ico("close"))), pressable(picture(v.id, v.name, v.picture), v.name, () => bigCard(fits, fits.indexOf(v))), el("h2", {}, el("span", {}, v.name), costOf(v.cost)), about,
       form("Add to my cards", [el("div", { class: "rows" }, row("Foil", finish), row("Condition", condition), row("Language", lang), row("How many", count, el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, ico("minus")), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, ico("plus"))), "many")), from], async () => {
         usual.condition = condition.value; usual.lang = lang.value;
         const got = await ask("cards", { printing: v.id, finish: finish.value, condition: condition.value, lang: lang.value, quantity: Number(count.value), paid: usual.paid, currency: myMoney(), ...fromBody(usual.from) });
@@ -970,7 +970,7 @@ function counted(m) {
 /** In the big card: what you paid, or what it cost when you added it, and what that is now. */
 function paidRows(c) {
   const row = (label, was, n, guess) => el("div", { class: "row paid" }, el("span", {}, label, n < c.quantity && ` (${round.format(n)} of ${round.format(c.quantity)})`), el("span", {}, el("b", {}, guess && !hidden() ? "~" : "", total(was)), c.price != null && change(c.price * n - was, was)));
-  return el("div", { class: "paids" }, c.quantity > 0 && [c.source in FROM && el("div", { class: "row kind" }, el("span", {}, "From"), el("b", {}, FROM[c.source])), c.spentfor > 0 && row("You paid", c.spent, c.spentfor, c.guessed), c.beganfor > 0 && row("Price when you added it", c.began, c.beganfor),
+  return el("div", { class: "paids" }, c.quantity > 0 && [c.source in FROM && el("div", { class: "row kind" }, el("span", {}, "From"), el("b", {}, FROM[c.source])), c.spentfor > 0 && row("You paid", c.spent, c.spentfor, c.guessed), c.beganfor > 0 && row("Price back then", c.began, c.beganfor),
     c.packed > 0 && el("div", { class: "row paid" }, el("span", {}, "From", c.packed < c.quantity && ` (${round.format(c.packed)} of ${round.format(c.quantity)})`), el("a", { class: "link", href: "#money" }, c.pack))]);
 }
 /** What was typed before, to change it. */
@@ -1044,7 +1044,7 @@ function boughtRow(b, x, buys, again) {
   };
   const open = el("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-label": `Change what you paid, ${many(b.quantity, "copy", "copies")} from ${dayOf(b.added)}`, onclick() { const on = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", String(on)); box.querySelector("form")?.remove(); if (on) { box.append(edit()); box.querySelector("select").focus(); } } }, b.paid == null && !b.purchase ? "Fill in price" : "Change");
   box.append(el("div", { class: "when" }, el("b", {}, many(b.quantity, "copy", "copies")), el("span", {}, `${dayOf(b.added)}${b.source ? ` · ${FROM[b.source]}` : ""}`)),
-    el("div", { class: "was" }, pack || b.purchase ? el("a", { class: "link", href: "#money" }, `From ${b.pack}`) : b.paid != null ? el("span", {}, b.paid === 0 ? "Free" : `You paid ${secret(typedMoney(b))}${each}`) : el("span", {}, b.worth != null ? `Price when you added it ${price(b.worth)}${each}` : "Price not known"),
+    el("div", { class: "was" }, pack || b.purchase ? el("a", { class: "link", href: "#money" }, `From ${b.pack}`) : b.paid != null ? el("span", {}, b.paid === 0 ? "Free" : `You paid ${secret(typedMoney(b))}${each}`) : el("span", {}, b.worth != null ? `Price back then ${price(b.worth)}${each}` : "Price not known"),
       b.skip ? el("span", {}, "Not counted in won or lost") : !pack && was != null && x.price != null && change((x.price - was) * b.quantity, was * b.quantity)), open);
   return box;
 }
@@ -1134,7 +1134,7 @@ function goodToKnow(box, ...texts) {
 /** One of your cards on the right of a wide screen, so you see straight away what a choice does. */
 async function example(mine, title) {
   const pan = el("aside", { class: `pan t-${state.person.panel}`, "aria-label": "An example" }); let c = look.card;
-  const fill = () => pan.replaceChildren(el("div", { class: "cap" }, title), ...(c ? [picture(c.printing, c.name, c.picture), el("h2", {}, el("span", {}, c.name), costOf(c.cost)),
+  const fill = () => (pan.dataset.glow = c?.glow ?? "", pan).replaceChildren(el("div", { class: "cap" }, title), ...(c ? [picture(c.printing, c.name, c.picture), el("h2", {}, el("span", {}, c.name), costOf(c.cost)),
     el("p", { class: "ty" }, setOf(c, `· ${c.number}${c.rarity ? ` · ${RARITY[c.rarity] ?? c.rarity}` : ""}`)), el("div", { class: "prc" }, bigPrice(c.price), el("span", {}, "Cardmarket trend, each"))].filter(Boolean) : [el("div", { class: "nothing" }, "Once you have cards, you see one of them here.")]));
   if (!c) try { c = look.card = (await ask("cards")).rows[0] ?? null; } catch {}
   if (mine === page && wide.matches) { fill(); main.append(pan); main.classList.add("haspan"); }
@@ -1167,7 +1167,7 @@ async function themeGroup(box, mine) {
     try { state.person.show = (await ask("show", { show: id })).show; tell("Saved"); } catch (error) { for (const r of lay.querySelectorAll("input")) r.checked = r.value === state.person.show; tell(error.message); } } }), el("span", { class: `ch dg ${id}`, "aria-hidden": "true" }, parts), text);
   const few = (n) => Array.from({ length: n }, () => el("i")), lay = el("div", { class: "lay" }, place("side", "On the right", [...few(8), el("i", { class: "hot" })]), place("row", "Under the row", [...few(5), el("i", { class: "hot" }), ...few(5)]));
   draw(look.card);
-  box.append(section(null, settings("full", "Color behind the big card", "You can also change it with the small palette in the corner of the big card.", sw), settings("places", "Show the picked card", "On the right of your cards, or in a wide strip under the row it's in.", lay)));
+  box.append(section(null, settings("full", "Color behind the big card", "Card color follows the card you pick. You can also change it with the small palette in the corner of the big card.", sw), settings("places", "Show the picked card", "On the right of your cards, or in a wide strip under the row it's in.", lay)));
   const had = look.card, { card } = await example(mine, "You see it here straight away"); if (card && !had && mine === page) draw(card);
 }
 /** For a friend who lost their phone. Asks once more, in the same place. */

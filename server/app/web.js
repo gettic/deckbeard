@@ -19,7 +19,7 @@ const CONDITIONS = ["MT", "NM", "EX", "GD", "LP", "PL", "PO"];
 const LANGS = ["en", "de", "fr", "it", "es", "pt", "ja", "ko", "ru", "zhs", "zht"];
 const PAGE = 200;
 const YEAR = 400 * 24 * 60 * 60;
-const PANELS = ["grey", "ember", "night", "forest", "dusk", "black"]; // the color behind the big card
+const PANELS = ["grey", "card", "ember", "night", "forest", "dusk", "black"]; // the color behind the big card
 const KIND = "o.id, o.printing, o.finish, o.condition, o.lang, o.quantity";
 const PRICE = "CASE o.finish WHEN 'nonfoil' THEN p.eur WHEN 'foil' THEN p.eur_foil END";
 const whole = (v, low, high, what) => { const n = Number(v); if (!Number.isInteger(n) || n < low || n > high) throw new Refused(400, `${what} has to be a whole number from ${low} to ${high}.`); return n; };
@@ -118,19 +118,19 @@ export function makeWeb(app, { site, version }) {
       return { total: all.length, more: from + some.length < all.length, guess: guesses(all, query), cards: (await withLooks(some)).map((n) => ({ ...n, ...by.get(n.card) })) };
     },
     "GET versions": async ({ query }) => {
-      const rows = await app.store.all("SELECT id, name, setcode, setname, number, released, finishes, rarity, cost, variant, called, eur, eur_foil, market, picture IS NOT NULL picture FROM printings WHERE card = ? ORDER BY released DESC, setcode, CAST(number AS INTEGER), number", String(query.get("card") ?? ""));
+      const rows = await app.store.all("SELECT id, name, setcode, setname, number, released, finishes, rarity, cost, variant, called, glow, eur, eur_foil, market, picture IS NOT NULL picture FROM printings WHERE card = ? ORDER BY released DESC, setcode, CAST(number AS INTEGER), number", String(query.get("card") ?? ""));
       return rows.map((r) => ({ ...r, finishes: r.finishes.split(",") }));
     },
     "GET cards": async ({ person, query }) => {
       const order = readOrder(query.get("order") ?? person.order);
       const text = String(query.get("q") ?? "").trim().slice(0, 100), found = text && await mineWith(person, text);
       const from = whole(query.get("from") ?? 0, 0, 1e9, "The page");
-      const mine = `WITH mine AS (SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, o.added, p.color, p.type, p.cost, p.kind, p.rarity, p.mana, p.setname, p.market,
+      const mine = `WITH mine AS (SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, o.added, p.color, p.type, p.cost, p.kind, p.rarity, p.mana, p.setname, p.market, p.glow,
         p.picture IS NOT NULL picture, ${PRICE} price, max(p.released) OVER (PARTITION BY o.setcode) setdate, coalesce(n.find, lower(o.name)) find, b.spent, b.spentfor, b.began, b.beganfor, b.packed, b.pack, b.guessed, b.source
         FROM owned o LEFT JOIN (${SUMS(app.rate())} GROUP BY b.owned) b ON b.owned = o.id LEFT JOIN printings p ON p.id = o.printing LEFT JOIN names n ON n.card = p.card WHERE o.person = ?${found ? " AND o.printing IN (SELECT value FROM json_each(?))" : ""})`;
       const values = [person.id, ...(found ? [found.ids] : [])], group = order.group ?? "''";
       const one = order.group && query.has("group") ? [String(query.get("group")).slice(0, 40)] : [];
-      const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, type, rarity, cost, market, picture, price, spent, spentfor, began, beganfor, packed, pack, guessed, source, ${group} part, ${order.letter ?? "NULL"} letter FROM mine
+      const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, type, rarity, cost, market, glow, picture, price, spent, spentfor, began, beganfor, packed, pack, guessed, source, ${group} part, ${order.letter ?? "NULL"} letter FROM mine
         ${one.length ? `WHERE ${group} = ?` : ""} ORDER BY ${order.sql} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
       const all = await app.store.get(`${mine} SELECT coalesce(sum(quantity), 0) cards, coalesce(sum(quantity * price), 0) worth, coalesce(sum(CASE WHEN price IS NULL THEN quantity END), 0) noprice, coalesce(sum(CASE WHEN condition IN (${WORN}) AND price IS NOT NULL THEN quantity END), 0) worn FROM mine`, ...values);
       // The headings, in the same order as the cards.

@@ -21,6 +21,8 @@ test("the card list: only paper cards, and names you can find", async (t) => {
   assert.equal((await s.all("SELECT * FROM printings")).length, 0);
   assert.equal(await buildList(packed(sample), join(config, "new.db")), sample.length - 1);
   assert.equal(await s.useCards(join(config, "new.db")), true);
+  const glow = async (name) => (await s.get("SELECT glow FROM printings WHERE name = ?", name)).glow;
+  assert.deepEqual([await glow("Jötun Grunt"), await glow("Counterspell"), await glow("<b>Trick</b>"), await glow("Sol Ring"), await glow("Command Tower"), await glow("Urza's Saga")], ["w", "u", "m", "c", "m", "m"], "the color behind the big card");
   const names = new Names(await s.all("SELECT * FROM names"));
   const find = (q) => names.search(q).map((n) => n.name);
   assert.deepEqual(find("sol r").slice(0, 2), ["Sol Ring", "Sol Ring // Sol Ring"]); // the art card comes last
