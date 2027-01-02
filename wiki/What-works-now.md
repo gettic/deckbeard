@@ -1,3 +1,11 @@
+## Version 0.1.1
+
+- Say where a card is from and what you paid, and see [what you've won or lost](What-you-paid).
+- Give a box, a booster, a deck or a pile of old cards one price for all of it.
+- On your phone, a ring shows what your collection is worth, color by color.
+- The first login only needs a name and a password.
+- The PC program is one window.
+
 ## Version 0.1.0
 
 - Everyone has their own login and their own cards. [How to log in](Log-in)

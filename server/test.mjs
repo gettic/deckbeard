@@ -252,6 +252,27 @@ const given = await page.locator(".given code").innerText(); assert.match(given,
 await phone.getByRole("link", { name: "I forgot my password" }).tap(); await phone.getByLabel("Code", { exact: true }).fill(given); await phone.getByLabel("New password").fill("another long password"); await phone.getByRole("button", { name: "Use this password" }).tap();
 await phone.getByText(/^1 card, worth about/).waitFor();
 
+// What you paid: a card first, then a box made from the window behind "From", also for the card that was just added.
+const putOne = async (number) => { await page.getByLabel("Card name").fill("sol ring"); await page.getByRole("option", { name: /^Sol Ring/ }).first().waitFor(); await page.keyboard.press("Enter"); await page.getByLabel("Set or number on the card").fill(number); await page.getByRole("button", { name: "Add to my cards" }).click(); await page.getByRole("button", { name: /^Undo 1 Sol Ring/ }).first().waitFor(); };
+await page.getByRole("link", { name: "Add cards", exact: true }).first().click(); await putOne("263");
+await page.locator(".from").filter({ hasText: "Not set" }).click(); await page.getByRole("button", { name: "New purchase" }).click();
+const made = page.getByRole("dialog", { name: "New purchase" }); await made.getByLabel("Name").fill("Test box"); await made.getByLabel(/^Price with shipping/).fill("75"); await made.getByLabel("Boosters in it").fill("36");
+await look(page, "new-purchase"); await made.getByRole("button", { name: "Make it" }).click(); await made.waitFor({ state: "detached" });
+const from = page.getByRole("dialog", { name: "Where are these cards from?" }); assert.ok(await from.getByRole("radio", { name: /^Test box/ }).isChecked(), "The new purchase isn't chosen");
+await from.getByLabel(/which you just added$/).check(); await look(page, "from"); await from.getByRole("button", { name: "Done" }).click(); await from.waitFor({ state: "detached" });
+await page.locator(".from").filter({ hasText: "Test box" }).waitFor(); await putOne("263"); await page.locator(".from").filter({ hasText: "Test box" }).waitFor();
+await page.getByRole("link", { name: "Won or lost" }).first().click(); const box = page.locator(".packs li").filter({ hasText: "Test box" });
+await box.getByText(/^2 cards added/).waitFor(); await box.getByRole("button", { name: "One booster of Test box more" }).click(); await box.getByText("1 of 36 boosters opened").waitFor(); await look(page, "won-or-lost");
+const numbers = async () => page.locator(".ring b").innerText(); assert.match(await numbers(), /\d/);
+await page.getByRole("button", { name: "Hide the amounts" }).click(); await page.locator(".ring b").filter({ hasText: "•••" }).waitFor(); assert.doesNotMatch(await page.locator(".sums").innerText(), /\d kr/);
+await page.getByRole("button", { name: "Hide the amounts" }).click(); await page.locator(".ring b").filter({ hasText: /\d/ }).waitFor();
+await box.getByRole("button", { name: "Delete Test box" }).click(); await page.getByRole("button", { name: "Yes, delete it and keep the cards" }).click(); await box.waitFor({ state: "detached" });
+// The line can be hidden, and then nothing is filled in behind your back.
+await page.getByRole("link", { name: "Settings" }).first().click(); await page.getByLabel("Where new cards are from").selectOption("no");
+await page.getByRole("link", { name: "Add cards", exact: true }).first().click(); await putOne("263"); assert.ok(await page.locator(".from").isHidden(), "The line is still there");
+// On the phone the ring is above the cards.
+await phone.locator(".ring-home .ring").waitFor(); await look(phone, "phone-ring"); await phone.getByRole("link", { name: /^See / }).tap(); await phone.getByRole("heading", { name: "Won or lost" }).waitFor(); await look(phone, "phone-won-or-lost");
+
 await browser.close();
 assert.deepEqual(problems, [], "The browser complained");
 console.log("Works in the browser on PC and phone, and with only the keyboard");

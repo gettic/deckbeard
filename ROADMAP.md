@@ -1,6 +1,6 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Version 0.1.0 is out, and the small 0.1.1 is next. Everything can still change, also the order.
+What Deckbeard should be able to do, one small version at a time. Version 0.1.1 is out, and 0.2.0 is next. Everything can still change, also the order.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
@@ -77,11 +77,11 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 ## Version 0.1.1
 **What you paid.** A small one, and early on purpose: a price that isn't saved when you add a card can't be found again later.
 
-- 🔨 Type what you paid for a card, exactly or about. Leave it empty, and it counts from that day's price. Adding cards stays as quick as it is now
-- 🔨 Say where a card is from, such as a booster, a box, a trade or a gift, with or without a price
-- 🔨 Make a purchase with one price for all its cards, such as a box of boosters or a pile of old cards, and see how many boosters you've opened
-- 🔨 See if you've won or lost money, for one card, for a purchase and for your whole collection
-- 🔨 An overview on your phone: what it's all worth, and how much you're up or down. You can hide the amounts when you show it to someone
+- ✅ Type what you paid for a card, exactly or about. Leave it empty, and it counts from that day's price. Adding cards stays as quick as it is now
+- ✅ Say where a card is from, such as a booster, a box, a trade or a gift, with or without a price
+- ✅ Make a purchase with one price for all its cards, such as a box of boosters or a pile of old cards, and see how many boosters you've opened
+- ✅ See if you've won or lost money, for one card, for a purchase and for your whole collection
+- ✅ An overview on your phone: what it's all worth, and how much you're up or down. You can hide the amounts when you show it to someone
 
 🧪 **You can test:** Add a few cards, some with what you paid and some without. Is it clear what the numbers mean?
 
