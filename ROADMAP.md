@@ -55,6 +55,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 | [0.30.0](#version-0300) | More ways to play |
 | [0.31.0](#version-0310) | Standard and Pauper |
 | [0.32.0](#version-0320) | The PC program without a server |
+| [0.33.0](#version-0330) | The webcam follows your cards |
 | [1.0.0](#version-100) | Everything above is in, and tested |
 | [Later](#ideas-for-later) | Ideas that have to wait, and why |
 | [Maybe](#maybe) | Ideas we're not sure about |
@@ -527,6 +528,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Team up with your friends against a zombie deck that plays itself (Horde)
 - 📝 Play your deck against Claude or another AI, who plays the other three players at a Commander table, with a clear warning first about how many tokens it uses
 - 📝 Build your own cube: a box of cards your group drafts from, with a check that the colors and the kinds of cards are in balance
+- 📝 Draft online with your friends: open boosters or your cube together, pick a card and pass the rest on. It uses the table for digital cards from 0.29.0
 
 🧪 **You can test:** Play against the zombies together. Was it too easy or too hard?
 
@@ -537,6 +539,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 A sideboard: the extra cards you swap in between two games
 - 📝 Pauper only allows cards that were once printed as a common. Deckbeard shows which of yours count
 - 📝 Pauper Commander
+- 📝 Copy a deck to MTG Arena
 - 📝 A message when a card in your Standard deck is about to leave the format
 
 🧪 **You can test:** Build a Pauper deck with cards you own. Does the app allow the right ones?
@@ -550,6 +553,14 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 🧪 **You can test:** Use it on a PC without a server, and then move your cards to one. Is everything there?
 
+## Version 0.33.0
+**The webcam follows your cards.** The hardest one on this list, because cards overlap and get turned over. So clicking on a card comes first, in 0.28.0.
+
+- 📝 While you play with a webcam, Deckbeard knows by itself which cards are on the table, without a click
+- 📝 When it isn't sure, it asks or leaves the card alone. It never just guesses
+
+🧪 **You can test:** Play a game with the webcam. Did it lose track of any cards?
+
 ## Version 1.0.0
 **Everything above is in.** No new things here, only making sure it all works.
 
@@ -560,14 +571,10 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 ## Ideas for later
 Not in a version yet, and why.
 
-- 💡 **More formats, such as Modern, and copying a deck to MTG Arena.** Standard and Pauper come first, in 0.31.0
 - 💡 **Two more page layouts for printing proxies.** They have to be tried with real paper first
 - 💡 **Which cards people play most with your commander, from EDHREC.** Needs their permission
 - 💡 **Load a deck from a Moxfield link.** Needs their permission. Pasting the list works without it
 - 💡 **More languages.** The app is made ready for it from the start, but someone has to check every text
-- 💡 **Draft with your friends online.** Needs the table for digital cards first
-- 💡 **The webcam follows every card by itself,** without a click. Too hard for now, because cards overlap and get turned over
-- 💡 **A machine that sorts your cards.** Our sorting rules could steer one some day, but it has to be built first
 
 ## Maybe
 We're not sure about these. They only get built if that changes.
