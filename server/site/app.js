@@ -1286,7 +1286,7 @@ async function generalGroup(box, mine) {
   const views = choose({ pictures: "Pictures", list: "List" }, kept("view", "pictures"), () => { keep("view", views.value); flash("Saved"); });
   const orders = choose({ ...ORDERS, ...(!(me.order in ORDERS) && { [me.order]: "Your own order" }) }, me.order, saved("order", () => orders, () => { look.part = null; look.top = 0; }));
   const size = Number(kept("size", "1")) || 1, near = size < .9 ? "0.75" : size > 1.15 ? "1.4" : "1", sizes = choose({ "0.75": "Smaller", 1: "Normal", "1.4": "Bigger" }, near, () => { keep("size", sizes.value); flash("Saved"); });
-  const amounts = choose({ "": "Show them", yes: "Hide them" }, kept("hidden", ""), () => { keep("hidden", amounts.value); flash("Saved"); });
+  const amounts = choose({ "": "Show it", yes: "Hide it" }, kept("hidden", ""), () => { keep("hidden", amounts.value); flash("Saved"); });
   const sets = choose({ code: "Short code, such as M19", name: "Full name, such as Core Set 2019" }, me.sets, saved("sets", () => sets, () => seen?.fill()));
   const line = choose({ yes: "Show it", no: "Hide it" }, kept("from", "yes"), () => { keep("from", line.value); if (line.value === "no") { usual.from = ""; usual.paid = ""; } flash("Saved"); });
   box.append(section(null, setting("Show prices in", "Prices come from Cardmarket in euros, and are changed with today's rate.", money), setting("My cards open as", "This device remembers it.", views), setting("Order of My cards", "You can make your own order on My cards.", orders), setting("Size of the cards", "You can also change it on the page with the cards. This device remembers it.", sizes), setting("What your cards are worth together", "Hide it when you show your screen to someone. The price of one card stays. This device remembers it.", amounts), setting("Show sets as", small.matches ? "The full name takes more room." : "Hold the mouse over a short code to see the full name.", sets), setting("Where new cards are from", "The line on Add cards for a booster, a box or a price. This device remembers it.", line)));
@@ -1385,17 +1385,18 @@ async function accountsGroup(box) {
   /** Who has to use two-step login, for each person. */
   const mustUse = (p) => {
     const mine = p.id === me.id, tick = el("input", { type: "checkbox", class: "tick", checked: p.must, disabled: mine && !p.twostep, async onchange() { try { await ask("2fa/must", { id: p.id, on: tick.checked }); flash("Saved"); if (mine) twoStep(two); else fillPeople(); } catch (error) { tick.checked = !tick.checked; flash(error.message, true); } } });
-    return el("label", { class: "check musts" }, tick, mine ? "You must use two-step login" : `${p.name} must use two-step login`, !p.twostep && el("span", {}, mine ? "Turn it on above first" : p.must ? "Not set up yet. It's asked at the next visit" : ""));
+    return el("label", { class: "check musts" }, tick, mine ? "You must use two-step login" : `${p.name} must use two-step login`, !p.twostep && el("span", {}, mine ? "Turn on your own first" : p.must ? "Not set up yet. It's asked at the next visit" : ""));
   };
   const fillPeople = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "person" }, el("i", { "aria-hidden": "true" }, [...p.name][0].toUpperCase()), el("div", {}, el("b", {}, p.name), p.id === state.person.id && el("span", {}, "That's you")), el("em", {}, p.owner ? "Owner" : "Friend"), p.twostep ? el("em", { class: "on" }, "2FA is on") : false, !p.owner && helpFriend(p, fillPeople), mustUse(p))));
   const newMust = el("input", { type: "checkbox", class: "tick" });
   const friend = form("Add a friend", [el("div", { class: "pair" }, field("Their name", name), field("Their first password", pass)), el("p", { class: "hint" }, "At least 6 characters. They can change it after they log in."), el("label", { class: "check" }, newMust, "Must use two-step login")], async () => {
     const who = { name: name.value.trim(), password: pass.value, must: newMust.checked }; await ask("people", who); flash(`${who.name} can log in now`); friend.reset(); newMust.checked = all.checked; await fillPeople(); tellFriend(who);
-  }, "plus"), sent = el("div", { class: "given", role: "status" });
+  }, "plus"), sent = el("div", { class: "given tosend", role: "status" });
   /** What to send to a new friend, ready to copy. */
   const tellFriend = (who) => {
     const home = /^(localhost|\[.*\]|[^.]+|(10|127|192\.168|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\..*|.*\.(local|lan|home|home\.arpa))$/.test(location.hostname), text = `Here is your login for Deckbeard, where you can keep track of your Magic cards.\n\nOpen: ${location.origin}\nName: ${who.name}\nPassword: ${who.password}\n\nYou can choose your own password under Settings, Accounts.`;
     sent.replaceChildren(el("h3", {}, `Send this to ${who.name}`), el("pre", {}, text), el("div", { class: "acts" }, copyButton(text)), el("p", { class: "hint" }, home ? "This address only works in your own home. Does your friend live somewhere else? Then open Deckbeard from outside first, with the address you made for it, and send that one." : "You only see the password now."));
+    sent.scrollIntoView({ block: "nearest" });
   };
   const all = el("input", { type: "checkbox", class: "tick", async onchange() {
     try { await ask("2fa/new", { on: all.checked }); newMust.checked = all.checked; flash("Saved"); } catch (error) { all.checked = !all.checked; wrong.textContent = error.message; } } }), wrong = el("p", { class: "wrong", role: "alert" });
@@ -1409,7 +1410,7 @@ async function accountsGroup(box) {
 async function serverGroup(box, mine) {
   const s = await ask("space"), size = (b) => b >= 1073741824 ? `${(b / 1073741824).toLocaleString("da-DK", { maximumFractionDigits: 2 })} GB` : `${round.format(Math.ceil(b / 1048576))} MB`;
   if (mine !== page) return;
-  const parts = [["list", "List of all Magic cards", s.list], ["pics", `Card pictures (${round.format(s.count)})`, s.pictures], ["backs", "Backups", s.backups], ["rest", "Everything else", s.rest]];
+  const parts = [["list", "List of all Magic cards", s.list], ["pics", `Card pictures (${round.format(s.count)})`, s.pictures], ["copies", "Backups", s.backups], ["rest", "Everything else", s.rest]];
   const bar = el("div", { class: "meter", role: "meter", "aria-label": "Space used", "aria-valuemin": "0", "aria-valuemax": String(s.limit), "aria-valuenow": String(s.all), "aria-valuetext": `${size(s.all)} of ${size(s.limit)}` }, parts.filter(([, , b]) => b > 0).map(([id, , b]) => { const u = el("i", { class: id }); u.style.setProperty("width", `${b / s.limit * 100}%`); return u; }));
   box.append(section("Space used", el("p", { class: "total" }, size(s.all), " ", el("small", {}, `of at most ${size(s.limit)} used`)), bar, el("ul", {}, parts.map(([id, text, b]) => el("li", { class: "row" }, el("span", {}, el("i", { class: `dot ${id}`, "aria-hidden": "true" }), text), el("b", {}, size(b)))))));
   const beta = /-beta/.test(state.version);

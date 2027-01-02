@@ -1,7 +1,13 @@
 //! Finds your own Deckbeard server, and shows it in the same window, in a page of its own.
 //! That page can't use anything of this program, whatever the server sends.
 
-use std::{fs, net::Ipv4Addr, path::PathBuf, sync::Mutex, time::Duration};
+use std::{
+    fs,
+    net::Ipv4Addr,
+    path::PathBuf,
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 
 use tauri::{
     webview::{Color, PageLoadEvent, WebviewBuilder},
@@ -178,6 +184,14 @@ pub async fn find_server(app: AppHandle, address: String) -> Result<Found, Strin
 
 /// Other websites open in your own browser. When Windows can't do that, the page shows the address, so you can copy it.
 fn outside(app: &AppHandle, to: &Url) {
+    // The window can ask twice for one click, and a quick double click does too. One tab is enough.
+    static LAST: Mutex<Option<(String, Instant)>> = Mutex::new(None);
+    if let Ok(mut last) = LAST.lock() {
+        if last.as_ref().is_some_and(|(url, at)| url == to.as_str() && at.elapsed() < Duration::from_secs(1)) {
+            return;
+        }
+        *last = Some((to.as_str().into(), Instant::now()));
+    }
     if matches!(to.scheme(), "http" | "https") && app.opener().open_url(to.as_str(), None::<&str>).is_err() {
         if let (Some(cards), Ok(address)) = (app.get_webview(CARDS), serde_json::to_string(to.as_str())) {
             let _ = cards.eval(format!("dispatchEvent(new CustomEvent(\"deckbeard-link\", {{ detail: {address} }}))"));

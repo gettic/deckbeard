@@ -253,7 +253,7 @@ const leads = async (name, how) => {
 };
 await leads("same", (a) => a.click()); await leads("new-window", (a) => a.click()); await leads("middle", (a) => a.click({ button: "middle" })); await leads("control", (a) => a.click({ modifiers: ["Control"] }));
 await leads("script", () => cards.evaluate(() => { window.open("http://127.0.0.1:8099/script?idProduct=1&from=deckbeard", "_blank", "noopener"); }));
-await sleep(3000); for (const n of ["new-window", "middle", "control", "script"]) assert.equal(came.filter((u) => u.startsWith(`/${n}?`)).length, 1, `${n} opened more than once`);
+await sleep(3000); for (const n of ["same", "new-window", "middle", "control", "script"]) assert.equal(came.filter((u) => u.startsWith(`/${n}?`)).length, 1, `${n} opened more than once`);
 // Help is a page of Deckbeard itself, so it stays in the window.
 const visitors = came.length, was = cards.url(); await cards.getByRole("link", { name: "Help", exact: true }).first().click(); await cards.waitForURL(/#help/); await cards.screenshot({ path: "pictures/help.png" }); await sleep(2000);
 assert.equal(came.length, visitors, "Help opened the browser"); oneWindow("after Help"); await cards.goBack(); await cards.waitForURL(was);
