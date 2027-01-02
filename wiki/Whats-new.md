@@ -23,6 +23,7 @@ What changed in each version of Deckbeard, the newest first.
 
 **Fixed**
 
+- Cards opened on one color only. It now always shows all your cards.
 - Password managers can fill in the 6 digits of two-step login.
 - A device that was logged out tells you why.
 
