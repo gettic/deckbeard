@@ -55,6 +55,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 | [0.30.0](#version-0300) | More ways to play |
 | [1.0.0](#version-100) | Everything above is in, and tested |
 | [Later](#ideas-for-later) | Ideas that have to wait, and why |
+| [Maybe](#maybe) | Ideas we're not sure about |
 
 ## Version 0.0.1
 **Two empty shells.** First the Unraid version: a small website where you download the installer for the PC program. Then the PC program, which opens a black window that says more is coming. From here on, every new version adds something to both.
@@ -239,6 +240,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 The text and the rulings of every card are right there while you build
 - 📝 Put a ready-made deck back to how you bought it
 - 📝 "Play this deck now": a button that opens your deck on Moxgate, a free website where you can play it against the computer. Only if their rules allow it, and if it works with a full Commander deck. We check that first
+- 📝 One card in several decks: before you play another deck, a short list of which cards to move over, and from which deck
 
 🧪 **You can test:** Load two of your decks. Does the app know which cards are free, and where they are?
 
@@ -249,6 +251,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Collector mode: pick a set, or something like "all dragons", and see what you own, what is missing, and how far you are in percent. For Jumpstart it works with themes and their versions
 - 📝 Make your own themed packs from loose cards
 - 📝 A tiny draft with your own packs: pick one of three, pick one of three again, and play those two together
+- 📝 Which packs go well together? Pick one, and see good partners among your own packs, with the reason
+- 📝 A small help card to print and keep in the box, for a pack or a deck: how it wins, the first turns, and what to remember
 
 🧪 **You can test:** Play a game with two packs, and split them again with the list.
 
@@ -267,6 +271,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Combos where your deck misses one card, and if that card is already in one of your boxes. Also a warning when you take a card of a combo out
 - 📝 "What's normal?" Such as: you have 7 cards that give extra mana, most decks have 10. With the first three things to fix
 - 📝 Magic words explained: click a word like trample, and read in one plain sentence what it does
+- 📝 Do my lands work? See if you have enough lands of each color to play your cards on time, and which lands slow the deck down
 
 🧪 **You can test:** Check a deck you know well. Do you agree with the app?
 
@@ -326,6 +331,10 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 "Make this deck cheaper": say what you want to spend, and get swaps for the expensive cards you don't have. Cards you own come first, and you say yes or no to each swap. You can also swap just one card
 - 📝 Your own guide for a deck: how it wins, what the cards are for, and a line about why you swapped a card
 - 📝 Put two decks next to each other: their cards, prices and strength
+- 📝 What should come out? Add a card to a full deck, and see the weakest cards that do the same job. You choose
+- 📝 Lock your favorites, so nothing ever tells you to take them out
+- 📝 Before and after: see what a change does to the price, lands, card draw, removal and bracket, before you save it
+- 📝 Too strong for this table? See which cards to swap to bring a deck down a bracket. That becomes a second version, so the real deck stays the same
 
 🧪 **You can test:** Change a deck, and go back to the older version.
 
@@ -340,6 +349,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 One buying list for all your decks: which card helps the most
 - 📝 Your commanders: every card you own that can lead a deck, and how many of your cards fit with it
 - 📝 "Not this one again": hide a commander or a kind of deck from all suggestions. A list under Settings shows what you've hidden, and there you bring it back
+- 📝 Improve a ready-made deck, only when you ask for it: choose an amount, get a few changes, and always see what differs from the deck you bought
 
 🧪 **You can test:** Ask for cards for one of your decks. Are they any good?
 
@@ -402,6 +412,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 A list of lent cards: who has what
 - 📝 Trade lists: what you look for, and what your friends can spare
 - 📝 "Is this trade fair?" Both piles next to each other, what each side is worth, and how much money makes it even. We think this one out further before we build it
+- 📝 A deck to lend out: mark the decks that are easy to play, and see which cards are hard for a new player
 
 🧪 **You can test:** Lend a card to a friend, and get it back.
 
@@ -418,6 +429,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 How fun was it? Give a game 1 to 5 stars with one tap, and see which decks you enjoy most, also when they lose
 - 📝 Scan to join: a friend scans a code and joins the game with their own deck
 - 📝 Small tournaments and leagues with your friends. Deckbeard says who plays who, and keeps the score
+- 📝 Why does this deck lose? Tap what went wrong after a game, such as too few lands. After a few games you see what keeps coming back. You can skip it
+- 📝 Two-Headed Giant: two teams of two, and each team shares its life
 
 🧪 **You can test:** Use it for one real game night.
 
@@ -504,6 +517,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 Team up with your friends against a zombie deck that plays itself (Horde)
 - 📝 Play your deck against Claude or another AI, who plays the other three players at a Commander table, with a clear warning first about how many tokens it uses
+- 📝 Build your own cube: a box of cards your group drafts from, with a check that the colors and the kinds of cards are in balance
 
 🧪 **You can test:** Play against the zombies together. Was it too easy or too hard?
 
@@ -526,3 +540,8 @@ Not in a version yet, and why.
 - 💡 **Draft with your friends online.** Needs the table for digital cards first
 - 💡 **The webcam follows every card by itself,** without a click. Too hard for now, because cards overlap and get turned over
 - 💡 **A machine that sorts your cards.** Our sorting rules could steer one some day, but it has to be built first
+
+## Maybe
+We're not sure about these. They only get built if that changes.
+
+- 💡 **One collection for a household.** Two people share the same cards, and you choose who can change them and who can only look

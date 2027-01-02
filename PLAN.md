@@ -955,3 +955,5 @@ On the roadmap for later: a case with boxes in it, money from selling or trading
 - Gettic's own additions: 1 to 5 stars for the fun of a game, a list under Settings of what you've hidden, a message on a friend's start page, a QR code to invite people, and a separate place for test decks with cards you don't own.
 - To work out with Gettic before building: that message on the start page (0.19.0), the fair trade (0.20.0), and the place for test decks (0.15.0, next to the proxies they're printed as).
 - To talk about for test decks, not decided: the stars and results from the test games, and one button that makes it a real deck with a shopping list.
+
+**Ideas from other Magic skills (Gettic said yes, 2 January 2027).** Also on the roadmap. The deck check of 0.8.0 gets a fixed test with two commanders, backgrounds and cards with a land on the back, because those are easy to count wrong. "Improve a ready-made deck" never shows up by itself. Locked favorites count for every suggestion: cheaper swaps, what should come out, and bringing a deck down a bracket. 0.8.0, 0.13.0 and 0.21.0 are big now, so each gets split in two or three when we get there.
