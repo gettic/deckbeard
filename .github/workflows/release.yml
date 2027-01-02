@@ -1,0 +1,88 @@
+name: Publish
+
+# A version tag publishes the files that were built and tested on the branch "final", and nothing else.
+# It builds nothing. Without a green run of exactly this commit it stops.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the tested files of this commit
+        run: |
+          v=$(jq -r .version desktop/src-tauri/tauri.conf.json); [ "$GITHUB_REF_NAME" = "v$v" ]; echo "VERSION=$v" >> "$GITHUB_ENV"
+          commit=$(git rev-parse HEAD)
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$commit&branch=final&event=push&status=success" \
+            --jq "[.workflow_runs[] | select(.head_repository.full_name == \"$GITHUB_REPOSITORY\" and .head_sha == \"$commit\")][0].id // empty")
+          [ -n "$run" ] || { echo "::error::Push this commit to the branch final first, and wait until all tests are green"; exit 1; }
+          gh run download "$run" --name final --dir final
+          [ "$(cat final/commit)" = "$commit" ]; (cd final && sha256sum -c SHA256SUMS)
+          [ "$(jq -r .version final/new/latest.json)" = "$v" ]; [ -f "final/new/Deckbeard-$v-setup.exe" ]
+      - name: Publish the server
+        run: |
+          gunzip -c final/image.tar.gz | docker load
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # A beta never becomes "latest". A normal version is also the newest beta, unless there is a beta of a later one.
+          last=$(curl -fsS https://raw.githubusercontent.com/gettic/deckbeard/feed/beta.json | jq -r .version || echo 0.0.0)
+          newest=$(printf '%s\n' "$last" "$VERSION" | tr - '~' | sort -V | tail -1 | tr '~' -)
+          tags="$VERSION"; [[ $VERSION = *-* ]] || tags="$tags latest"; [ "$newest" != "$VERSION" ] || tags="$tags beta"
+          echo "tags=$tags" >> "$GITHUB_ENV"
+          for t in $tags; do
+            docker tag deckbeard "ghcr.io/gettic/deckbeard:$t"
+            docker push "ghcr.io/gettic/deckbeard:$t"
+          done
+      - name: Publish the PC program
+        run: |
+          node .github/notes.mjs release "$VERSION" > notes.md
+          kind=(--latest); title="Deckbeard $VERSION"
+          if [[ $VERSION = *-* ]]; then kind=(--prerelease --latest=false); title="Deckbeard ${VERSION/-beta./ beta }"; fi
+          gh release create "v$VERSION" final/new/*-setup.exe final/new/latest.json \
+            --title "$title" --notes-file notes.md --verify-tag "${kind[@]}"
+      - name: Tell the PC programs that want betas
+        if: contains(env.tags, 'beta')
+        run: |
+          [[ " $tags " = *" beta "* ]] || exit 0
+          mkdir feed && cd feed && git init -q -b feed
+          cp ../final/new/latest.json beta.json
+          echo "The newest version for PC programs that get betas. Made by the release, not by hand." > README.md
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "$VERSION" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" feed
+
+  beta:
+    needs: publish
+    if: contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: A beta is not the version everyone gets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          v=${GITHUB_REF_NAME#v}; sleep 330   # GitHub keeps the old file for five minutes
+          [ "$(gh release view --json tagName -q .tagName)" != "v$v" ]
+          curl -fsS https://raw.githubusercontent.com/gettic/deckbeard/feed/beta.json -o beta.json; [ "$(jq -r .version beta.json)" = "$v" ]
+          curl -fsSL "$(jq -r '.platforms["windows-x86_64"].url' beta.json)" -o beta.exe
+          gh release download "v$v" --pattern '*-setup.exe' --output tested.exe; cmp beta.exe tested.exe
+
+  # What people really get: the program updates itself from the version before, and the container from ghcr.io.
+  check:
+    needs: publish
+    if: ${{ !contains(github.ref_name, '-') }}
+    uses: ./.github/workflows/published.yml

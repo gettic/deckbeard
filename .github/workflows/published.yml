@@ -2,6 +2,7 @@ name: Check the published version
 
 # Uses what people really get: the program from the release, and the container from ghcr.io.
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [check-published]

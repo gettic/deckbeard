@@ -2,7 +2,9 @@
 name: Unraid
 on:
   push:
+    branches: ["**", "!final"] # build.yml runs it there
     paths: [server/**, unraid/**, .github/workflows/unraid.yml]
+  workflow_call:
   workflow_dispatch:
     inputs:
       image:

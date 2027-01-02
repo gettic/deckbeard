@@ -1,67 +1,55 @@
 name: Build and test
 
+# Every change: a first answer. The PC program is only built again when something of it changed.
+# The branch "final": everything from scratch, and the tested files are kept. release.yml publishes exactly those.
 on:
   push:
-    branches: ["**"]
-    tags: ["v*"]
-    paths: ["desktop/**", "server/**", "unraid/**", ".github/workflows/build.yml", ".github/*.m*"]
+    branches: ["**", "!main", "!check-published", "!feed"]
 
 permissions:
   contents: read
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref_name != 'final' }}
 
 env:
   PLAYWRIGHT: playwright-core@1.66.1
   TAURI: "@tauri-apps/cli@2.13.1"
 
 jobs:
-  server:
-    needs: desktop
+  what:
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      version: ${{ steps.what.outputs.version }}
+      server: ${{ steps.what.outputs.server }}
+      desktop: ${{ steps.what.outputs.desktop }}
     steps:
       - uses: actions/checkout@v7
-      - id: version
-        name: Read the version, and check it against the tag
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - id: what
+        name: What changed, and is the version right everywhere
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
           v=$(jq -r .version desktop/src-tauri/tauri.conf.json)
           grep -qx "version = \"$v\"" desktop/src-tauri/Cargo.toml
-          if [ "$GITHUB_REF_TYPE" = tag ]; then [ "$GITHUB_REF_NAME" = "v$v" ]; fi
-          echo "version=$v" >> "$GITHUB_OUTPUT"
-          node .github/notes.mjs release "$v"   # Stops when nobody wrote what's new
-      - name: Check the Unraid templates
-        run: python3 -c "import xml.dom.minidom as m; m.parse('unraid/deckbeard.xml'); m.parse('unraid/deckbeard-beta.xml'); m.parse('ca_profile.xml')"
-      - uses: actions/download-artifact@v8
-        with:
-          name: desktop
-          path: built
-      - name: Build the server, with the installer on its website
-        run: |
-          mkdir -p server/site/download
-          cp built/new/*-setup.exe server/site/download/Deckbeard-setup.exe
-          docker build --build-arg VERSION=${{ steps.version.outputs.version }} -t deckbeard server
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-      - name: Use it in a browser, and stop it hard while it saves
-        run: |
-          npm install --prefix server --no-save --no-package-lock $PLAYWRIGHT
-          node server/test/firefox.mjs server/site
-          bash server/test/container.sh deckbeard ${{ steps.version.outputs.version }} server/site/download/Deckbeard-setup.exe
-      - run: docker save deckbeard | gzip > image.tar.gz
-      - uses: actions/upload-artifact@v7
-        with:
-          name: server
-          path: |
-            image.tar.gz
-            server/pictures
+          node .github/notes.mjs release "$v" > /dev/null   # Stops when nobody wrote what's new
+          python3 -c "import xml.dom.minidom as m; m.parse('unraid/deckbeard.xml'); m.parse('unraid/deckbeard-beta.xml'); m.parse('ca_profile.xml')"
+          git cat-file -e "$BEFORE^{commit}" 2> /dev/null || BEFORE=$(git merge-base origin/main HEAD)
+          changed() { [ "$GITHUB_REF_NAME" = final ] || ! git diff --quiet "$BEFORE" HEAD -- "$@"; }
+          desktop=false; server=false
+          if changed desktop .github/workflows/build.yml; then desktop=true; server=true; fi
+          if changed server unraid; then server=true; fi
+          printf '%s\n' "version=$v" "desktop=$desktop" "server=$server" | tee -a "$GITHUB_OUTPUT"
 
-  desktop:
+  program:
+    needs: what
+    if: needs.what.outputs.desktop == 'true'
     runs-on: windows-latest
+    timeout-minutes: 25
     defaults:
       run:
         shell: bash
@@ -71,14 +59,15 @@ jobs:
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
-      # Makes the test builds faster. A release is always built from scratch.
+      # Makes the test builds faster, also with a new version number. What people get is always built from scratch.
       - uses: actions/cache@v5
-        if: github.ref_type != 'tag'
+        if: github.ref_name != 'final'
         with:
           path: |
             ~/.cargo/registry
             desktop/src-tauri/target
           key: cargo-${{ hashFiles('desktop/src-tauri/Cargo.lock') }}
+          restore-keys: cargo-
       - name: Build an older version, only for testing the update
         run: |
           cat > old.json <<'J'
@@ -101,111 +90,125 @@ jobs:
             --arg n "$(node ../.github/notes.mjs line "$v")" \
             '{version:$v, notes:$n, pub_date:$d, platforms:{"windows-x86_64":{signature:$s, url:$u}}}' > new/latest.json
           cp src-tauri/Cargo.lock new/Cargo.lock.txt
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-      - name: Install, open and update with a click
-        timeout-minutes: 12
-        working-directory: desktop/test
-        run: |
-          npm install --no-save --no-package-lock $PLAYWRIGHT
-          npm ci --prefix ../../server/app --ignore-scripts --no-audit --no-fund
-          v=$(jq -r .version ../src-tauri/tauri.conf.json)
-          node update.mjs "$(cygpath -w ../old/old-setup.exe)" "$v" ../new
-          mkdir -p pictures-me && mv pictures/* pictures-me/
-          FOR=everyone node update.mjs "$(cygpath -w ../old/old-setup.exe)" "$v" ../new
-          mv pictures-me/* pictures/
-      - name: The installer's windows, and updating the version people have now
-        timeout-minutes: 5
-        shell: pwsh
-        run: ./test/installer.ps1
-        env:
-          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v7
-        if: always()
         with:
           name: desktop
           path: |
             desktop/new
             desktop/old
-            desktop/test/pictures
 
-  publish:
-    if: github.ref_type == 'tag'
-    needs: [server, desktop]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      packages: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ needs.server.outputs.version }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          path: built
-      - name: Publish the server
-        run: |
-          gunzip -c built/server/image.tar.gz | docker load
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          # A beta never becomes "latest". A normal version is also the newest beta, unless there is a beta of a later one.
-          last=$(curl -fsS https://raw.githubusercontent.com/gettic/deckbeard/feed/beta.json | jq -r .version || echo 0.0.0)
-          newest=$(printf '%s\n' "$last" "$VERSION" | tr - '~' | sort -V | tail -1 | tr '~' -)
-          tags="$VERSION"; [[ $VERSION = *-* ]] || tags="$tags latest"; [ "$newest" != "$VERSION" ] || tags="$tags beta"
-          echo "tags=$tags" >> "$GITHUB_ENV"
-          for t in $tags; do
-            docker tag deckbeard "ghcr.io/gettic/deckbeard:$t"
-            docker push "ghcr.io/gettic/deckbeard:$t"
-          done
-      - name: Publish the PC program
-        run: |
-          node .github/notes.mjs release "$VERSION" > notes.md
-          kind=(--latest); title="Deckbeard $VERSION"
-          if [[ $VERSION = *-* ]]; then kind=(--prerelease --latest=false); title="Deckbeard ${VERSION/-beta./ beta }"; fi
-          gh release create "v$VERSION" built/desktop/new/*-setup.exe built/desktop/new/latest.json \
-            --title "$title" --notes-file notes.md --verify-tag "${kind[@]}"
-      - name: Tell the PC programs that want betas
-        if: contains(env.tags, 'beta')
-        run: |
-          [[ " $tags " = *" beta "* ]] || exit 0
-          mkdir feed && cd feed && git init -q -b feed
-          cp ../built/desktop/new/latest.json beta.json
-          echo "The newest version for PC programs that get betas. Made by the release, not by hand." > README.md
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add . && git commit -qm "$VERSION" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" feed
-
-  check-published:
-    needs: [server, publish]
+  update:
+    needs: program
     runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        for: [me, everyone]
     defaults:
       run:
         shell: bash
         working-directory: desktop/test
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - uses: actions/download-artifact@v8
         with:
           name: desktop
-          path: desktop/built
-      - name: A beta is not the version everyone gets
-        if: contains(needs.server.outputs.version, '-')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          v=${{ needs.server.outputs.version }}; sleep 330   # GitHub keeps the old file for five minutes
-          [ "$(gh release view --json tagName -q .tagName)" != "v$v" ]
-          curl -fsS https://raw.githubusercontent.com/gettic/deckbeard/feed/beta.json -o beta.json; [ "$(jq -r .version beta.json)" = "$v" ]
-          curl -fsSL "$(jq -r '.platforms["windows-x86_64"].url' beta.json)" -o beta.exe; cmp beta.exe ../built/new/*-setup.exe
-      - name: Update from the published version
-        if: ${{ !contains(needs.server.outputs.version, '-') }}
-        timeout-minutes: 10
+          path: desktop
+      - name: Install, open and update with a click
         run: |
           npm install --no-save --no-package-lock $PLAYWRIGHT
           npm ci --prefix ../../server/app --ignore-scripts --no-audit --no-fund
-          node update.mjs "$(cygpath -w ../built/old/old-setup.exe)" "${{ needs.server.outputs.version }}"
+          FOR=${{ matrix.for }} node update.mjs "$(cygpath -w ../old/old-setup.exe)" "$(jq -r .version ../src-tauri/tauri.conf.json)" ../new
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: check-published
+          name: pictures-${{ matrix.for }}
           path: desktop/test/pictures
+
+  installer:
+    needs: program
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop
+          path: desktop
+      - name: The installer's windows, and updating the version people have now
+        shell: pwsh
+        working-directory: desktop
+        run: ./test/installer.ps1
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-installer
+          path: desktop/test/pictures
+
+  server:
+    needs: [what, program]
+    if: ${{ !cancelled() && needs.what.outputs.server == 'true' && (needs.program.result == 'success' || needs.program.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        if: needs.program.result == 'success'
+        with:
+          name: desktop
+          path: built
+      - name: Build the server, with the installer on its website
+        run: |
+          if [ -d built ]; then mkdir -p server/site/download; cp built/new/*-setup.exe server/site/download/Deckbeard-setup.exe; fi
+          docker build --build-arg VERSION=${{ needs.what.outputs.version }} -t deckbeard server
+      - name: Use it in a browser, and stop it hard while it saves
+        run: |
+          npm install --prefix server --no-save --no-package-lock $PLAYWRIGHT
+          node server/test/firefox.mjs server/site
+          setup=server/site/download/Deckbeard-setup.exe; [ -f $setup ] || setup=
+          bash server/test/container.sh deckbeard ${{ needs.what.outputs.version }} $setup
+      - run: docker save deckbeard | gzip > image.tar.gz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: server
+          path: |
+            image.tar.gz
+            server/pictures
+
+  unraid:
+    if: github.ref_name == 'final'
+    uses: ./.github/workflows/unraid.yml
+
+  # Only when every test above is green.
+  final:
+    needs: [what, program, update, installer, server, unraid]
+    if: github.ref_name == 'final'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop
+          path: final
+      - uses: actions/download-artifact@v8
+        with:
+          name: server
+          path: final
+      - name: Keep the tested files, with their commit and their sums
+        working-directory: final
+        run: |
+          rm -rf server; echo "$GITHUB_SHA" > commit
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS; cat commit SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: final
+          path: final
+          retention-days: 30
