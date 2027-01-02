@@ -350,7 +350,7 @@ function restOfClick() {
 const wayBack = (text, go) => el("button", { class: "back", type: "button", onclick: go }, ico("back"), el("span", {}, text));
 
 /** One card as big as the screen, to read it. Swipe or the arrows show the next one, and a tap or Back closes it. */
-function bigCard(cards, i, closed) {
+function bigCard(cards, i, closed, small) {
   const from = document.activeElement, art = el("div", { class: "art" }), says = el("p"), shut = () => { restOfClick(); history.back(); }; let moved = false, start = null;
   const box = el("dialog", { class: "bigcard", "aria-label": "The card, big" }, art, says, el("button", { type: "button", class: "x", "aria-label": "Close" }, ico("close")));
   const draw = () => { const c = cards[i]; art.replaceChildren(picture(c.printing ?? c.id, c.name, c.picture, c.name)); says.textContent = [c.name, place(c), c.variant, c.released?.slice(0, 4)].filter(Boolean).join(" · "); };
@@ -360,7 +360,7 @@ function bigCard(cards, i, closed) {
   box.addEventListener("keydown", (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by) { e.preventDefault(); step(by); } });
   box.addEventListener("touchstart", (e) => { moved = false; start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
   box.addEventListener("touchend", (e) => { if (!start) return; const t = e.changedTouches[0], x = t.clientX - start[0], y = t.clientY - start[1]; start = null; if (Math.max(Math.abs(x), Math.abs(y)) > 20) { moved = true; setTimeout(() => { moved = false; }, 400); } if (Math.abs(x) > 50 && Math.abs(x) > 1.5 * Math.abs(y)) step(x < 0 ? 1 : -1); else if (y > 80) shut(); }, { passive: true });
-  draw(); document.body.append(box); box.showModal(); layer(end);
+  draw(); document.body.append(box); box.showModal(); layer(end); motion.big(small, art.firstChild);
 }
 /** A picture that you can press to see it big. */
 function pressable(img, name, show) {
@@ -446,7 +446,7 @@ function colorChoices(draw) {
 function panel(label, more = "") {
   const colors = el("fieldset", { class: "colors", hidden: true }, el("legend", { class: "hide" }, "Color behind the big card"), colorChoices((input, id, text) => el("label", {}, input, text, el("span", { class: `ch t-${id}` }))));
   const pal = el("button", { class: "pal", type: "button", "aria-label": "Change the color behind the big card", "aria-expanded": "false" }, ico("palette"));
-  const show = popup((on) => { colors.hidden = !on; pal.setAttribute("aria-expanded", String(on)); if (on) colors.querySelector(":checked")?.focus(); });
+  const show = popup((on) => { colors.hidden = !on; pal.setAttribute("aria-expanded", String(on)); if (on) { colors.querySelector(":checked")?.focus(); motion.menu(colors); } });
   pal.addEventListener("click", () => show(colors.hidden));
   const inside = el("div", { class: "hide" }), pan = el("aside", { class: `pan t-${state.person.panel} ${more}`, "aria-label": label }, pal, colors);
   pan.addEventListener("keydown", (e) => { if (e.key === "Escape" && !colors.hidden) { e.stopPropagation(); show(false); pal.focus(); } });
@@ -519,7 +519,7 @@ function stepper(c, changed) {
       if (by < 0) { const { back, ...now } = await ask("take", { id: c.id, quantity: 1 }); c.backs.push(back); Object.assign(c, now); }
       else if (c.quantity) Object.assign(c, await ask("more", { id: c.id, quantity: 1, back: c.backs.pop() }));
       else { const got = await ask("cards", { printing: c.printing, finish: c.finish, condition: c.condition, lang: c.lang, quantity: 1, back: c.backs.pop() }); delete got.name; Object.assign(c, got); }
-      draw(); if (!c.quantity && document.activeElement === document.body) more.focus();
+      draw(); motion.count(count, by); if (!c.quantity && document.activeElement === document.body) more.focus();
       tell(c.quantity ? `You have ${c.quantity} ${c.name}` : `${c.name} is out of your cards`); changed(by);
     } catch (error) { tell(error.message); changed(0, error.message); }
   }); };
@@ -556,7 +556,7 @@ async function cardsPage(mine) {
   const showOrders = popup((on) => {
     menu.hidden = !on; opener.setAttribute("aria-expanded", String(on));
     if (!on) return;
-    own = me.order in ORDERS ? null : me.order; drawOrders(); menu.querySelector("[aria-pressed=true]").focus();
+    own = me.order in ORDERS ? null : me.order; drawOrders(); menu.querySelector("[aria-pressed=true]").focus(); motion.menu(menu);
   });
   function drawOrders(focus) {
     const choice = (text, name, more) => el("button", { type: "button", "aria-pressed": String(own ? text === null : text === me.order), ...more }, el("i", { class: "rd" }), name);
@@ -637,8 +637,10 @@ async function cardsPage(mine) {
     else all = [{ part: null, cards: last.all.cards }, ...parts];
     const old = jump.querySelector("ul")?.scrollTop ?? 0, list = el("ul", { class: "scrolls", "aria-label": `Show one ${STEPS[key][3]}` }, all.map((h) => el("li", {}, el("button", { type: "button", title: h.title ?? "", "aria-pressed": String(h.part === look.part), disabled: h.part !== null && !count(h.part), onclick() { look.part = h.part; look.top = 0; load().then(() => jump.querySelector("[aria-pressed=true]")?.focus()); } },
       key === "color" ? colorSign(h.part) : key === "set" && h.part && setSign(h.part), el("span", {}, h.part === null ? "All" : titleOf(key, h)), " ", el("span", { class: "q" }, round.format(h.part === null ? h.cards : count(h.part)))))));
+    const first = !old && !jump.querySelector("ul"); if (jump === rail && first) motion.mark("color", null);
     jump.replaceChildren(el("div", { class: "lab", "aria-hidden": "true" }, `Jump to ${STEPS[key][3]}`), list); list.scrollTop = old;
     const on = jump.querySelector("[aria-pressed=true]"); if (on && small.matches) list.scrollLeft = on.offsetLeft - 60;
+    if (jump === rail) motion.mark("color", on);
   }
   const copies = (c) => [many(c.quantity, "copy", "copies"), c.finish !== "nonfoil" && el("span", { class: "f" }, ", foil")];
   function item(c, i) {
@@ -648,14 +650,15 @@ async function cardsPage(mine) {
       return el("li", { ...own, class: `cd tile ${own.class}`, role: "option", "aria-label": `${c.name}, ${place(c)}, ${kind(c)}, ${many(c.quantity, "copy", "copies")}, ${price(c.price)}${isNew ? ", new" : ""}` }, onCard(picture(c.printing, c.name, c.picture), [round.format(c.quantity), c.finish !== "nonfoil" && el("i", {}, "Foil")], short(c.price)), isNew,
         el("p", { class: "st" }, setSign(c.setcode, c.rarity), el("span", {}, c.setcode.toUpperCase()), el("small", {}, c.number)), el("p", { class: "gain" }, known ? Math.abs(known[0]) >= .005 ? gainOf(...known) : el("span", {}, "No change") : c.packed > 0 && c.price != null ? el("span", {}, "From a purchase") : "\u00a0"), special(c) && el("p", { class: "sp" }, special(c)));
     }
-    if (view() !== "list") return el("li", { ...own, class: `cd ${own.class}`, role: "option", "aria-label": `${c.name}, ${place(c)}, ${kind(c)}, ${many(c.quantity, "copy", "copies")}, ${price(c.price)}${isNew ? ", new" : ""}`, title: c.name }, picture(c.printing, c.name, c.picture), isNew, el("p", {}, el("span", {}, copies(c)), el("b", {}, price(c.price))), special(c) && el("p", { class: "sp" }, special(c)));
+    if (view() !== "list") return el("li", { ...own, class: `cd ${c.finish === "nonfoil" ? "" : "foil"} ${own.class}`, role: "option", "aria-label": `${c.name}, ${place(c)}, ${kind(c)}, ${many(c.quantity, "copy", "copies")}, ${price(c.price)}${isNew ? ", new" : ""}`, title: c.name }, picture(c.printing, c.name, c.picture), isNew, el("p", {}, el("span", {}, copies(c)), el("b", {}, price(c.price))), special(c) && el("p", { class: "sp" }, special(c)));
     const full = me.sets === "name";
     return el("tr", own, el("td", {}, el("div", { class: "who" }, picture(c.printing, c.name, c.picture), el("span", {}, el("span", { class: "nm", title: c.name }, c.name), isNew, el("span", { class: "under" }, setOf(c))))), el("td", { class: "h" }, costOf(c.cost)), el("td", { class: "h t" }, (c.type ?? "").split(" // ")[0].split("—")[0].trim()),
       el("td", { class: full ? "h s" : "h" }, setOf(c)), el("td", { class: "h k", title: kind(c) }, kind(c)), el("td", { class: "r" }, round.format(c.quantity)), el("td", { class: "r" }, price(c.price)));
   }
-  const picks = pickable(box, { ...(small.matches && { big: (i) => bigCard(rows, i), again() { if (pan.hidden || !main.classList.contains("picking")) return false; close(); return true; } }), count: () => rows.length, closed: () => strip && !look.open,
+  const picks = pickable(box, { ...(small.matches && { big: (i) => bigCard(rows, i, null, tileOf(i)), again() { if (pan.hidden || !main.classList.contains("picking")) return false; close(); return true; } }), count: () => rows.length, closed: () => strip && !look.open,
     open(i, key) { if (strip && key && (!look.open || key === " ")) return picks.go(i); look.card = rows[i]; look.open = strip; location.hash = `#card/${rows[i].printing}`; },
-    pick(i, byHand) { if (strip) return openStrip(i, byHand); look.card = rows[i]; if (byHand || !small.matches) showCard(); } });
+    pick(i, byHand) { if (strip) return openStrip(i, byHand); look.card = rows[i]; if (byHand || !small.matches) showCard(byHand && tileOf(i)); } });
+  const tileOf = (i) => box.querySelector(`[data-i="${i}"] .card`);
   /** Puts the cards from this number on the page. The ones before are already there. */
   function add(from) {
     const list = view() === "list";
@@ -700,7 +703,7 @@ async function cardsPage(mine) {
     look.card = rows[i]; look.open = true; showCard(); putStrip();
     if (!byHand) return;
     box.scrollTop += e.getBoundingClientRect().top - before; // the card you click stays where it is
-    pan.scrollIntoView({ block: "nearest" }); e.scrollIntoView({ block: "nearest" });
+    pan.scrollIntoView({ block: "nearest" }); e.scrollIntoView({ block: "nearest" }); motion.strip(pan, tileOf(i));
   }
   /** Puts the strip after the last card of the row, also when the window gets another size. */
   function putStrip() {
@@ -740,7 +743,8 @@ async function cardsPage(mine) {
   let up = false; const away = () => { if (!up) return; up = false; full(false); pan.hidden = true; main.classList.remove("picking"); box.querySelector("[aria-selected=true]")?.focus({ preventScroll: true }); };
   const close = () => history.back(); // the top one first: the big card, and then the menu
   swipeDown(pan, () => up && close());
-  function showCard() {
+  function showCard(from) {
+    const old = pan.querySelector(":scope>.card"), oldRect = motion.rectOf(old), first = small.matches && !up;
     const c = look.card, i = rows.indexOf(c), gone = el("p", { class: "hint gone", role: "status" }); pan.hidden = false; main.classList.add("picking"); tint(c); if (small.matches && !up) { up = true; layer(away); }
     let paid = paidRows(c);
     const swap = el("button", { class: "link swapper", type: "button", "aria-haspopup": "dialog", async onclick() { const got = await wrongVersion(c, c.name); if (!got || mine !== page) return; look.card = { id: got.id }; look.top = box.scrollTop; const was = look.top; if (pan.classList.contains("full")) history.back(); await load(); if (!small.matches) box.scrollTop = was; } }, "Wrong version?");
@@ -756,13 +760,13 @@ async function cardsPage(mine) {
       fill(el("div", { class: "art" }, picture(c.printing, c.name, c.picture)), text,
         el("div", { class: "own" }, el("div", { class: "row have" }, el("span", {}, "You have"), stepper(c, now)), el("div", { class: "row kind" }, el("span", {}, "Condition"), el("b", {}, kind(c))), swap, paid, gone),
         el("div", { class: "cost-box" }, el("div", { class: "lab" }, "Price"), bigPrice(c.price), el("p", { class: "ty" }, trend(c)), el("a", { class: "btn p", href: `#card/${c.printing}` }, "Open card"), shop(c.market, c.name)));
-      return now(0);
+      now(0); return motion.foil(pan, c.finish !== "nonfoil");
     }
     fill(el("div", { class: "hd" }, wayBack("My cards", () => history.back())), el("button", { class: "grab", type: "button", "aria-label": "Close", onclick: close }),
-      pressable(picture(c.printing, c.name, c.picture), c.name, () => bigCard(rows, i)), el("h2", {}, el("span", {}, c.name), costOf(c.cost)), line(c), el("div", { class: "prc" }, bigPrice(c.price), el("span", {}, trend(c))),
+      pressable(picture(c.printing, c.name, c.picture), c.name, () => bigCard(rows, i, null, pan.querySelector(":scope>.card"))), el("h2", {}, el("span", {}, c.name), costOf(c.cost)), line(c), el("div", { class: "prc" }, bigPrice(c.price), el("span", {}, trend(c))),
       el("div", { class: "row have" }, el("span", {}, "You have"), stepper(c, now)), el("div", { class: "row kind" }, el("span", {}, "Condition"), el("b", {}, kind(c))), swap, paid, gone,
       el("div", { class: "bt" }, el("a", { class: "btn p open", href: `#card/${c.printing}` }, "Open card"), el("button", { class: "btn p show", type: "button", onclick() { layer(() => full(false)); full(true); } }, ico("bigger"), "Show big card"), shop(c.market, c.name)));
-    now(0);
+    now(0); motion.foil(pan, c.finish !== "nonfoil"); if (first) motion.rise(pan); else if (from) motion.pick({ from, to: pan.querySelector(":scope>.card"), old, oldRect });
   }
   if (strip) main.firstChild.addEventListener("keydown", (e) => { if (e.key === "Escape" && look.open && !e.defaultPrevented && views.contains(e.target)) { shutStrip(); box.querySelector("[data-i][tabindex='0']")?.focus({ preventScroll: true }); } });
   pan.addEventListener("keydown", (e) => { if (e.key === "Escape" && up && !e.defaultPrevented) close(); });
@@ -800,6 +804,7 @@ async function cardPage(mine, id) {
       c.variant && el("p", { class: "ty" }, c.variant),
       c.rules && el("div", { class: "ru" }, c.rules.split("\n").filter(Boolean).map((t) => el("p", {}, withSymbols(t)))), c.flavor && el("p", { class: "fl" }, c.flavor.replaceAll("*", "")),
       el("div", { class: "boxes" }, copies, el("section", { class: "box" }, el("h2", {}, "Price"), bigPrice(c.eur ?? c.eur_foil), foil && el("p", { class: "ty" }, `Foil ${price(c.eur_foil)}`), sumLine, shop(c.market, c.name, "See it on Cardmarket"))))));
+    motion.foil(inside.querySelector(".one"), mineToo.some((x) => x.finish !== "nonfoil"));
   };
   await draw();
 }
@@ -997,12 +1002,12 @@ async function addPage(mine) {
           : [el("p", { class: "a" }, setOf(v), el("b", { class: cost === "No price" ? "no" : "" }, cost)), el("p", { class: "b" }, el("span", { title: `${v.number} · ${what}` }, `${v.number} · ${what}`), el("span", {}, v.released.slice(0, 4)))]); })));
     fit(); box.scrollTop = 0; picks.forget(); if (pick) picks.go(fits.indexOf(pick), false); else { nothing(); if (fits.length) picks.rest(0); }
   }
-  const picks = pickable(box, { big: (i) => bigCard(fits, i), again() { if (!pick) return false; shut(); return true; }, count: () => found ? found.cards.length : fits.length, closed: () => !!found, pick(i) { if (found) return take(found.cards[i], i); pick = fits[i]; if (small.matches && !up && fits.length > 1) { up = true; layer(() => { if (!up) return; up = false; putAway(); }); } holding(); if (small.matches) box.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" }); }, open: (i) => found ? take(found.cards[i], i) : hold.querySelector(".btn.p").focus() });
+  const picks = pickable(box, { big: (i) => bigCard(fits, i), again() { if (!pick) return false; shut(); return true; }, count: () => found ? found.cards.length : fits.length, closed: () => !!found, pick(i) { if (found) return take(found.cards[i], i); const byHand = arguments[1], old = hold.querySelector(":scope>.card"), oldRect = motion.rectOf(old), first = small.matches && !up; pick = fits[i]; if (small.matches && !up && fits.length > 1) { up = true; layer(() => { if (!up) return; up = false; putAway(); }); } holding(); if (byHand) first ? motion.rise(hold) : motion.pick({ from: box.querySelector(`[data-i="${i}"] .card`), to: hold.querySelector(":scope>.card"), old, oldRect }); if (small.matches) box.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" }); }, open: (i) => found ? take(found.cards[i], i) : hold.querySelector(".btn.p").focus() });
   let buys = []; const readBuys = ask("purchases").then((b) => { buys = b.filter((u) => !u.done); if (usual.from.startsWith("p") && !buys.some((u) => `p${u.id}` === usual.from)) usual.from = ""; }, () => {});
   function holding() {
     const v = pick, count = el("input", { type: "number", min: 1, max: 999, value: 1, required: true, inputMode: "numeric" });
     const bump = (n) => () => { count.value = Math.min(999, Math.max(1, (Number(count.value) || 1) + n)); };
-    const cost = el("span"), priced = () => { const eur = finish.value === "nonfoil" ? v.eur : finish.value === "foil" ? v.eur_foil : null; cost.textContent = eur == null ? " · No price" : ` · ${price(eur)}\u00a0each`; };
+    const cost = el("span"), priced = () => { const eur = finish.value === "nonfoil" ? v.eur : finish.value === "foil" ? v.eur_foil : null; cost.textContent = eur == null ? " · No price" : ` · ${price(eur)}\u00a0each`; if (hold.contains(finish)) motion.foil(hold, finish.value !== "nonfoil", true); };
     const finish = choose(Object.fromEntries(Object.entries(FOIL).filter(([f]) => v.finishes.includes(f))), "nonfoil", priced), condition = choose(CONDITION, usual.condition), lang = choose(LANG, usual.lang);
     priced();
     const row = (label, input, more, kind = "") => { input.id = `f${++ids}`; return el("div", { class: `row ${kind}` }, el("label", { htmlFor: input.id }, label), more ?? input); };
@@ -1011,16 +1016,18 @@ async function addPage(mine) {
     const words = el("b"), from = el("button", { class: "from", type: "button", "aria-haspopup": "dialog", async onclick() { const now = await fromWindow(buys, usual, added); buys = now.buys; fromNow(); } }, el("span", {}, "From"), words, ico("next"));
     const fromNow = () => { const u = buys.find((b) => `p${b.id}` === usual.from); words.textContent = [u ? u.name : FROM[usual.from], u?.paid != null ? typedMoney(u) : usual.paid && `${usual.paid} ${myMoney()} each`].filter(Boolean).join(" · ") || "Not set"; words.className = words.textContent === "Not set" ? "no" : ""; from.hidden = kept("from", "yes") !== "yes" && !usual.from; };
     fromNow(); readBuys.then(fromNow);
-    tint(v); fill(el("div", { class: "upper" }, el("b", {}, place(v)), cost.cloneNode(true), fits.length > 1 && el("button", { type: "button", "aria-label": "Close", onclick: shut }, ico("close"))), pressable(picture(v.id, v.name, v.picture), v.name, () => bigCard(fits, fits.indexOf(v))), el("h2", {}, el("span", {}, v.name), costOf(v.cost)), about,
+    tint(v); fill(el("div", { class: "upper" }, el("b", {}, place(v)), cost.cloneNode(true), fits.length > 1 && el("button", { type: "button", "aria-label": "Close", onclick: shut }, ico("close"))), pressable(picture(v.id, v.name, v.picture), v.name, () => bigCard(fits, fits.indexOf(v), null, hold.querySelector(":scope>.card"))), el("h2", {}, el("span", {}, v.name), costOf(v.cost)), about,
       form("Add to my cards", [el("div", { class: "rows" }, row("Foil", finish), row("Condition", condition), row("Language", lang), row("How many", count, el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, ico("minus")), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, ico("plus"))), "many")), from], async () => {
         usual.condition = condition.value; usual.lang = lang.value;
         const got = await ask("cards", { printing: v.id, finish: finish.value, condition: condition.value, lang: lang.value, quantity: Number(count.value), paid: usual.paid, currency: myMoney(), ...fromBody(usual.from) });
+        const art = hold.querySelector(":scope>.card"), seen = motion.rectOf(art); // where it flies from
         fresh.add(got.id); added.unshift({ ...v, ...got, printing: v.id, paidfor: usual.paid, money: myMoney() }); added.length = Math.min(added.length, 10); count.value = 1; usual.paid = ""; fromNow(); // the price was for that card, the rest stays
         const from = asked && !asked.q && (!small.matches || /\s\d/.test(asked.set)) && asked.set.split(/\s+/).find(exact);
-        if (from) { tell(`Added ${got.added} ${got.name}`); justAdded(); name.value = ""; find.value = `${from.toUpperCase()} `; find.focus(); return showAll(); } // the next number from the same set
-        (small.matches ? flash : tell)(`Added ${got.added} ${got.name}`); justAdded(); if (!small.matches) return name.focus();
+        if (from) { tell(`Added ${got.added} ${got.name}`); justAdded(); motion.land(seen, art, just); name.value = ""; find.value = `${from.toUpperCase()} `; find.focus(); return showAll(); } // the next number from the same set
+        (small.matches ? flash : tell)(`Added ${got.added} ${got.name}`); justAdded(); motion.land(seen, art, just); if (!small.matches) return name.focus();
         shut(); scrollTo(0, 0); // the versions are there again, for the next one
       }, "plus"), link);
+    motion.foil(hold, finish.value !== "nonfoil");
   }
   function justAdded() {
     just.hidden = !added.length;
@@ -1088,7 +1095,7 @@ function ontop(title, make) {
     let result, gone = false; const from = document.activeElement, end = () => { box.remove(); from?.isConnected && from.focus(); done(result); };
     const box = el("dialog", { class: "box ontop", "aria-label": title, onclose: () => gone || history.back() });
     box.append(el("div", { class: "hd" }, el("h2", {}, title), el("button", { class: "pal", type: "button", "aria-label": "Close", onclick: () => box.close() }, ico("close"))), make((r) => { result = r; box.close(); }));
-    document.body.append(box); box.showModal(); layer(() => { gone = true; box.close(); end(); });
+    document.body.append(box); box.showModal(); motion.menu(box); layer(() => { gone = true; box.close(); end(); });
   });
 }
 /** Where the next cards are from, in a window of its own, so adding cards stays quick. Gives back the purchases you have now. */
@@ -1226,7 +1233,7 @@ async function moneyPage(mine) {
 // The groups under Settings, in the order of the menu. A new group only needs a line here, and it gets its own address: #me/<its id>.
 const GROUPS = {
   general: { name: "General", icon: "settings", about: "Prices, how My cards looks, set names", quick: true, draw: generalGroup },
-  theme: { name: "Theme", icon: "palette", about: "Colors and where the picked card shows", quick: true, draw: themeGroup },
+  theme: { name: "Theme", icon: "palette", about: "Colors, animations, and where the picked card shows", quick: true, draw: themeGroup },
   accounts: { name: "Accounts", icon: "people", get about() { return state.person.owner ? "Passwords, two-step login, and your friends' logins" : "Your password and two-step login"; }, draw: accountsGroup },
   server: { name: "Server", icon: "server", about: "Space used, and the version", owner: true, draw: serverGroup },
   news: { name: "What's new", icon: "new", about: "What changed in each version", draw: newsGroup },
@@ -1259,10 +1266,12 @@ async function example(mine, title) {
   if (mine === page && wide.matches) { fill(); main.append(pan); main.classList.add("haspan"); }
   return { card: c, fill };
 }
+let wasThere = false; // the groups were already open under Settings
 async function mePage(mine, id, more) {
   const mineToSee = Object.entries(GROUPS).filter(([, g]) => !g.owner || state.person.owner), found = mineToSee.find(([g]) => g === id), [now, group] = found ?? mineToSee[0];
   const rail = document.querySelector(".rail [data-jump]"); rail.hidden = false; main.className = "settings";
   rail.replaceChildren(el("ul", { class: "groups", "aria-label": "Groups of settings" }, mineToSee.map(([g, { name, icon }]) => el("li", {}, el("a", { href: `#me/${g}`, "aria-current": g === now && "page" }, ico(icon), el("span", {}, name))))));
+  const mark = rail.querySelector("[aria-current]"); if (wasThere) motion.mark("group", mark); else { motion.mark("group", null); motion.open(rail.querySelector("ul")); motion.mark("group", mark); } wasThere = true;
   if (small.matches && !found) // a phone starts with the list of groups
     return main.replaceChildren(el("div", { class: "left" }, topOf("Settings", el("p", {}, "Pick what you want to change.")), el("nav", { class: "box list", "aria-label": "Groups of settings" }, mineToSee.map(([g, { name, icon, about }]) => el("a", { href: `#me/${g}` }, ico(icon), el("b", {}, name), " ", el("span", {}, about), ico("next")))), el("button", { class: "btn leave", type: "button", onclick: logOut }, ico("logout"), `Log out ${state.person.name}`)));
   document.title = `${group.name}, Settings, Deckbeard`; document.body.classList.toggle("bare", now === "about");
@@ -1315,13 +1324,18 @@ function cardList(mine) {
   const get = async () => { if (b.getAttribute("aria-disabled") === "true") return; b.setAttribute("aria-disabled", "true"); try { await go(await ask("list", {}), true); } catch (error) { said.textContent = error.message; b.setAttribute("aria-disabled", "false"); } };
   ask("list").then((now) => go(now, false), (error) => { said.textContent = error.message; }); return row;
 }
+/** Movement on or off. This device remembers it. */
+function moving() {
+  const box = el("input", { type: "checkbox", class: "tick", "aria-label": "Animations", checked: kept("motion", "yes") === "yes", onchange() { keep("motion", box.checked ? "yes" : "no"); motion.want(box.checked); flash("Saved"); } });
+  const row = setting("Animations", "A card glides to its place when you pick or add it, and foil cards catch the light. They are also off when your computer or phone is set to show less movement. This device remembers it.", box); row.classList.add("flip"); return row;
+}
 async function themeGroup(box, mine) {
   const sw = el("div", { class: "sw" }), draw = (c) => sw.replaceChildren(...colorChoices((input, id, text) => el("label", {}, input, el("span", { class: `ch t-${id}` }, c && picture(c.printing, "", c.picture)), text)));
   const place = (id, text, parts) => el("label", {}, el("input", { type: "radio", name: "place", value: id, checked: state.person.show === id, async onchange() {
     try { state.person.show = (await ask("show", { show: id })).show; flash("Saved"); } catch (error) { for (const r of lay.querySelectorAll("input")) r.checked = r.value === state.person.show; flash(error.message, true); } } }), el("span", { class: `ch dg ${id}`, "aria-hidden": "true" }, parts), text);
   const few = (n) => Array.from({ length: n }, () => el("i")), lay = el("div", { class: "lay" }, place("side", "On the right", [...few(8), el("i", { class: "hot" })]), place("row", "Under the row", [...few(5), el("i", { class: "hot" }), ...few(5)]));
   draw(look.card);
-  box.append(section(null, settings("full", "Color behind the big card", "Card color follows the card you pick. You can also change it with the small palette in the corner of the big card.", sw), settings("places", "Show the picked card", "On the right of your cards, or in a wide strip under the row it's in.", lay)));
+  box.append(section(null, settings("full", "Color behind the big card", "Card color follows the card you pick. You can also change it with the small palette in the corner of the big card.", sw), settings("places", "Show the picked card", "On the right of your cards, or in a wide strip under the row it's in.", lay), moving()));
   const had = look.card, { card } = await example(mine, "You see it here straight away"); if (card && !had && mine === page) draw(card);
 }
 /** For a friend who lost their phone. Asks once more, in the same place. */
@@ -1478,6 +1492,7 @@ document.addEventListener("click", (e) => { if (e.target.closest("nav a[href='#c
 function show() {
   if (/-beta/.test(state.version)) document.documentElement.dataset.beta = ""; // so nobody mixes it up with the normal one
   const mine = ++page, [where, id, more] = location.hash.slice(1).split("/"), inside = !!state.person && !state.trouble;
+  if (where !== "me") wasThere = false;
   outside = back = null; document.querySelector(".foot").inert = false; document.querySelector(".rail [data-jump]").replaceChildren();
   for (const e of document.querySelectorAll("[data-in]")) e.hidden = !inside;
   if (inside) { const own = document.querySelector("[data-name]"); own.title = `Your account, ${state.person.name}`; own.replaceChildren(el("span", {}, state.person.name)); }
@@ -1490,6 +1505,7 @@ function show() {
   if (!state.person) return where === "forgot" ? forgotPage() : loginPage();
   if (state.person.must) { for (const e of document.querySelectorAll("[data-in]")) e.hidden = true; document.title = "Two-step login, Deckbeard"; return mustPage(); }
   typed = null; document.body.className = ""; foot.remove();
+  motion.mark("menu", document.querySelector(".rail .to[aria-current]"));
   ({ cards: cardsPage, card: cardPage, add: addPage, me: mePage, money: moneyPage })[now](mine, id, more);
   if (state.news && now !== "add") { const news = state.news; state.news = null; setTimeout(() => { if (mine === page) whatsNew(news); else state.news ??= news; }, 400); }
 }
@@ -1541,4 +1557,5 @@ function comeBack() {
 }
 document.addEventListener("visibilitychange", comeBack); addEventListener("focus", comeBack);
 
+motion.want(kept("motion", "yes") === "yes");
 start();

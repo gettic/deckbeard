@@ -181,6 +181,12 @@ await page.reload(); const fresh = page.getByRole("dialog", { name: "What's new"
 await page.getByRole("link", { name: "Cards", exact: true }).first().click(); await page.getByRole("button", { name: "Pictures" }).click(); const second = page.locator("[data-i='1']"), back = page.getByRole("button", { name: "My cards" }), picked = async () => { await second.waitFor(); await page.waitForTimeout(700); assert.equal(await page.locator("dialog[open]").count(), 0); assert.ok(page.url().endsWith("#cards")); assert.equal(await page.locator("[data-i][aria-selected=true]").getAttribute("data-i"), "1", "Another card is picked than before"); };
 await second.dblclick(); await back.waitFor(); await page.waitForTimeout(600); await page.locator(".one>.card").dblclick(); await picked();
 await second.dblclick(); await back.waitFor(); await page.keyboard.press("Escape"); await picked();
+// A card glides to the big place, and nothing is left behind. Not when it's off, and not when the computer asks for less movement.
+const glides = () => page.evaluate(() => new Promise((ok) => { document.querySelector("[data-i='0']").click(); document.querySelector("[data-i='1']").click(); document.querySelector("[data-i='0']").click(); requestAnimationFrame(() => ok(document.querySelectorAll(".flying:not(.beneath)").length)); }));
+const resting = async () => { await page.waitForTimeout(900); assert.equal(await page.locator(".flying, .landing, .unfolding").count(), 0, "Something of a movement is left behind"); assert.equal(await page.locator("[data-i][aria-selected=true]").getAttribute("data-i"), "0"); };
+const moves = async (on, where) => { await page.evaluate(() => { location.hash = "#me/theme"; }); if (where) await Promise.all([saved("show"), page.getByRole("radio", { name: where }).check({ force: true })]); await page.getByLabel("Animations", { exact: true }).setChecked(on); await page.evaluate(() => { location.hash = "#cards"; }); await second.waitFor(); await page.waitForTimeout(500); };
+await moves(true, "On the right"); assert.equal(await glides(), 1, "The card doesn't glide"); await resting(); await moves(false); assert.equal(await glides(), 0, "It moves while animations are off"); await resting();
+await moves(true); await page.emulateMedia({ reducedMotion: "reduce" }); await page.waitForTimeout(200); assert.equal(await glides(), 0, "It moves while the computer asks for less"); await resting(); await page.emulateMedia({ reducedMotion: null }); await moves(true, "Under the row");
 await second.dblclick(); await back.waitFor(); const wayOut = await back.boundingBox(); assert.ok(wayOut.height >= 42 && wayOut.y >= 0); await back.click(); await picked();
 await second.click(); await page.locator(".under-row").waitFor({ state: "detached" });
 
@@ -374,7 +380,7 @@ await page.evaluate(async (now) => { const { person } = await (await fetch("api/
 await comeBack(late); await late.getByText("Your password was changed. Log in with the new one.").waitFor(); await look(late, "logged-out-why"); await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password", { exact: true }).fill(password); await late.getByRole("button", { name: "Log in" }).click(); await late.getByText(/worth about/).first().waitFor();
 await late.context().clearCookies(); await comeBack(late); await late.getByText("You're logged out on this device").waitFor(); await look(late, "logged-out-elsewhere"); await late.close();
 // On the phone the ring is above the cards.
-await phone.locator(".ring-home .ring").waitFor(); await look(phone, "phone-ring"); await phone.getByRole("link", { name: /^See / }).tap(); await phone.getByRole("heading", { name: "Won or lost" }).waitFor(); await look(phone, "phone-won-or-lost");
+await phone.locator(".ring-home .ring").waitFor(); await look(phone, "phone-ring"); await phone.getByRole("link", { name: /^See / }).tap(); await phone.getByRole("heading", { name: "Won or lost", exact: true }).waitFor(); await look(phone, "phone-won-or-lost");
 
 await browser.close();
 assert.deepEqual(problems, [], "The browser complained");

@@ -1,0 +1,39 @@
+/* What moves in Deckbeard. Load it after style.css. Everything here needs "moving" on the page, which motion.js puts there
+   when movement is wanted. Without it this file changes nothing you can see. Only transform and opacity move, so it stays smooth. */
+
+/* The mark in the left menu is a part of its own, so it can slide from one line to the next. */
+.rail .to,.rail .jump :is(button,a){isolation:isolate}
+.rail .to[aria-current]:not(.set-up),.rail .jump :is([aria-pressed=true],[aria-current]){background:none}
+.rail .to[aria-current]:not(.set-up)::after,.rail .jump :is([aria-pressed=true],[aria-current])::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:4px;background:var(--raised)}
+.rail .to{position:relative}
+
+/* A list that opens and pushes the rest down. While it opens, what doesn't fit yet is cut off. */
+.unfolding{overflow:clip}
+.ord,.colors{transform-origin:100% 0}
+
+/* A card on its way. It is a copy, drawn at the size it lands in, and nothing can be clicked on it. */
+.card.flying{position:fixed;z-index:20;margin:0;max-width:none;pointer-events:none;transform-origin:0 0;border-radius:4.75%/3.4%;outline:0;box-shadow:0 12px 30px rgba(0,0,0,.7);will-change:transform}
+.card.flying.beneath{z-index:19;box-shadow:none;will-change:auto}
+.landing{visibility:hidden}
+
+/* Foil. The sheet of light lies on the card: a band of color and a soft white light, both where the mouse is. */
+@property --mx{syntax:"<number>";inherits:true;initial-value:30}
+@property --my{syntax:"<number>";inherits:true;initial-value:30}
+@property --lit{syntax:"<number>";inherits:true;initial-value:0}
+.gleam,.cd.foil::after{position:absolute;border-radius:4.75%/3.4%;pointer-events:none;mix-blend-mode:overlay;opacity:0;
+  background:
+    radial-gradient(circle at calc(var(--mx)*1%) calc(var(--my)*1%),rgba(255,255,255,.5),rgba(255,255,255,.1) 30%,transparent 55%),
+    linear-gradient(112deg,transparent 38%,rgba(255,70,130,.7) 43%,rgba(255,190,60,.7) 46.5%,rgba(90,235,140,.7) 50%,rgba(60,180,255,.7) 53.5%,rgba(165,105,255,.7) 57%,transparent 62%) calc(75% - var(--mx)*.5%) 50%/300% 100% no-repeat}
+.cd.foil{position:relative}
+.cd.foil::after{content:"";left:0;top:0;width:100%;aspect-ratio:488/680}
+.lines .cd.foil::after,td .cd.foil::after{display:none}
+.moving .gleam,.moving .cd.foil::after{transition:opacity .3s}
+/* in the big place you can see that it's foil before the mouse gets there */
+.moving .foiled>.gleam{opacity:calc(.68 + var(--lit)*.24)}
+.moving .foiled.lit>.gleam,.moving .cd.foil.lit::after{opacity:.92}
+.foiled>.card,.foiled>.gleam{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.foiled:not(.lit){--rx:0deg;--ry:0deg}
+.moving .foiled>.card,.moving .foiled>.gleam{transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.moving .foiled.lit>.card,.moving .foiled.lit>.gleam{transition:transform .12s linear,opacity .3s}
+:root:not(.moving) .foiled>.card{transform:none}
+.one{position:relative}
