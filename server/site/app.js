@@ -1289,6 +1289,8 @@ function show() {
   ({ cards: cardsPage, card: cardPage, add: addPage, me: mePage, money: moneyPage })[now](mine, id);
 }
 addEventListener("hashchange", () => { if (location.hash === "#main") return; scrollTo(0, 0); show(); if (!main.contains(document.activeElement)) main.focus({ preventScroll: true }); });
+/** The PC program couldn't open a link in your browser. Then you can do it yourself. */
+addEventListener("deckbeard-link", (e) => { const to = String(e.detail); if (/^https?:/.test(to)) ontop("Your browser didn't open", (done) => el("div", { class: "no-link" }, el("p", {}, "Copy this address, and paste it in your browser:"), el("div", { class: "key" }, el("code", {}, to), copyButton(to)), el("button", { class: "btn p", type: "button", onclick: () => done() }, "Close"))); });
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); main.focus(); });
 async function start() {
   try { state = await ask("state"); seen = state.changes ?? 0; note = state.out ?? ""; show(); } catch (error) { door("Can't reach the server", el("p", {}, error.message), el("button", { class: "btn p", onclick: start }, "Try again")); }

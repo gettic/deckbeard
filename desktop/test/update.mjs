@@ -223,8 +223,23 @@ for (const command of ["install_update", "check_for_update", "saved_server", "op
   const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);
   assert.match(got, /^refused/, `The server's page may use ${command}`);
 }
-await cards.getByRole("link", { name: "See how it's made" }).click();
-await sleep(3000);
+// Every kind of link to another website has to reach your own browser. This small website notes who came.
+const came = []; createServer((req, res) => { came.push(req.url); res.end("You can close this"); }).listen(8099, "127.0.0.1");
+const leads = async (name, how) => {
+  await cards.evaluate((n) => { const a = Object.assign(document.createElement("a"), { id: "try", href: `http://127.0.0.1:8099/${n}?idProduct=1&from=deckbeard`, textContent: n }); if (n !== "same") { a.target = "_blank"; a.rel = "noopener noreferrer"; } a.style.cssText = "position:fixed;top:0;left:0;z-index:99"; document.body.append(a); }, name);
+  await how(cards.locator("#try")); await cards.evaluate(() => document.getElementById("try").remove());
+  for (let i = 0; i < 40 && !came.includes(`/${name}?idProduct=1&from=deckbeard`); i++) await sleep(500);
+  assert.ok(came.includes(`/${name}?idProduct=1&from=deckbeard`), `A link (${name}) didn't open in the browser. It got: ${came}`);
+};
+await leads("same", (a) => a.click()); await leads("new-window", (a) => a.click()); await leads("middle", (a) => a.click({ button: "middle" })); await leads("control", (a) => a.click({ modifiers: ["Control"] }));
+await leads("script", () => cards.evaluate(() => { window.open("http://127.0.0.1:8099/script?idProduct=1&from=deckbeard", "_blank", "noopener"); }));
+await sleep(3000); for (const n of ["same", "new-window", "middle", "control", "script"]) assert.equal(came.filter((u) => u.startsWith(`/${n}?`)).length, 1, `${n} opened more than once`);
+for (const [name, part] of [["Help", "deckbeard/wiki"], ["Tell us if something is wrong", "where=The+web+page"], ["See how it's made", "https://github.com/gettic/deckbeard"]]) {
+  await cards.getByRole("link", { name }).click(); for (let i = 0; i < 20 && !opened().includes(part); i++) await sleep(1000); assert.ok(opened().includes(part), `${name} did not open in the browser`);
+}
+console.log("All links to other websites open in the browser, once");
+await cards.evaluate(() => dispatchEvent(new CustomEvent("deckbeard-link", { detail: "https://www.cardmarket.com/en/Magic" }))); await cards.getByRole("heading", { name: "Your browser didn't open" }).waitFor(); await cards.screenshot({ path: "pictures/no-browser.png" });
+await cards.locator("dialog").getByRole("button", { name: "Close", exact: true }).last().click(); await sleep(500);
 assert.ok(cards.url().startsWith("http://127.0.0.1:21993"), "Another website opened in the window with your cards");
 console.log("Opens your own server, which can't use anything of the program");
 

@@ -311,3 +311,6 @@ main:not(.picking) .left:not(.adds) .cd.tile[aria-selected=true]:not(:focus-visi
 @media(max-width:560px){.buys form>.whence{grid-column:1/-1}}.buys .sofar{white-space:normal}
 .cd.tile p.sp,.scrolls .vs.grid .cd.tile p.sp{display:block;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.2}
 @media(min-width:1101px){#sets{left:auto;right:0;width:max(100%,360px)}}#sets li{gap:12px}#sets li>span{flex:none}
+/* Until the page is there. Most of the time that's so quick that you never see it. */
+body>footer{display:none}.opening{display:grid;justify-items:center;align-content:center;gap:10px;max-width:460px;min-height:100dvh;margin:0 auto;padding:24px;text-align:center;animation:opening .3s .25s both}.opening[hidden]{display:none}.opening img{border:1px solid var(--edge);border-radius:50%}.opening .name{font:700 40px/1.15 var(--title)}.opening.stuck .name{font-size:32px}.opening [role=status]{color:var(--dim);font-size:17px}.opening .btn{margin-top:14px}.opening details{margin-top:8px;color:var(--dim);font-size:15px}.opening code{display:block;margin-top:8px;overflow-wrap:anywhere;user-select:text}@keyframes opening{from{opacity:0}}
+.no-link{display:grid;gap:14px;padding:20px}.no-link code{overflow-wrap:anywhere}.no-link>.btn{justify-self:start}

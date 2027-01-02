@@ -127,12 +127,26 @@ pub async fn find_server(app: AppHandle, address: String) -> Result<Found, Strin
     })
 }
 
-/// Other websites open in your own browser.
+/// Other websites open in your own browser. When Windows can't do that, the page shows the address, so you can copy it.
 fn outside(app: &AppHandle, to: &Url) {
-    if matches!(to.scheme(), "http" | "https") {
-        let _ = app.opener().open_url(to.as_str(), None::<&str>);
+    if matches!(to.scheme(), "http" | "https") && app.opener().open_url(to.as_str(), None::<&str>).is_err() {
+        if let (Some(cards), Ok(address)) = (app.get_webview(CARDS), serde_json::to_string(to.as_str())) {
+            let _ = cards.eval(format!("dispatchEvent(new CustomEvent(\"deckbeard-link\", {{ detail: {address} }}))"));
+        }
     }
 }
+/// In here, a link that asks for a new window does nothing at all: `on_new_window` below never gets it. So these links
+/// take the normal way, and `on_navigation` opens them in your own browser. Your cards stay where they are.
+const LINKS: &str = r#"(() => {
+  const go = (to) => { try { const url = new URL(to, location.href); if (/^https?:$/.test(url.protocol)) location.assign(url.href); } catch {} };
+  const click = (e) => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || e.defaultPrevented || a.hasAttribute("download") || e.button > 1) return;
+    if (a.target === "_blank" || e.button === 1 || e.ctrlKey || e.shiftKey || e.metaKey) { e.preventDefault(); go(a.href); }
+  };
+  addEventListener("click", click); addEventListener("auxclick", click);
+  window.open = (to) => { if (to) go(to); return null; };
+})();"#;
 
 #[tauri::command]
 pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), String> {
@@ -154,7 +168,7 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
     let cards = WebviewBuilder::new(CARDS, WebviewUrl::External(server))
         .background_color(Color(10, 8, 7, 255))
         // So the page doesn't offer you the program you're already in.
-        .initialization_script("window.deckbeardProgram = true")
+        .initialization_script(format!("window.deckbeardProgram = true; if (window === top) {LINKS}"))
         // Only your server is shown in here. Other links open in your browser.
         .on_navigation(move |to| {
             if to.origin() == origin {

@@ -3,7 +3,8 @@
 (() => {
   const root = document.documentElement, rules = [];
   const find = (list) => { for (const r of list) if (r.media) { rules.push([r.media, r.media.mediaText]); find(r.cssRules); } };
-  for (const sheet of document.styleSheets) find(sheet.cssRules);
+  // Only our own styles. A browser add-on can put in others that we may not even read, and that once stopped the whole page.
+  for (const sheet of document.styleSheets) try { if (sheet.href?.startsWith(location.origin)) find(sheet.cssRules); } catch {}
   const scaled = (text, by) => text.replace(/((?:width|height):\s*)([\d.]+)px/g, (_, a, n) => `${a}${Math.round(n * by)}px`);
   function size() {
     const w = innerWidth, h = innerHeight, touch = matchMedia("(hover: none) and (pointer: coarse)").matches;

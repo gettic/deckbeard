@@ -1,5 +1,20 @@
 What changed in each version of Deckbeard, the newest first.
 
+## 0.1.2
+
+*2 January 2027.* Two quick fixes.
+
+**Fixed**
+
+- The page stayed empty for people with certain browser add-ons, such as in Firefox.
+- **Cardmarket** and other links did nothing in the PC program. They open in your browser again.
+
+**Better**
+
+- While the page waits for your server, it says so. And when it can't open, it tells you why, with a button to try again.
+
+[Read the full log](https://github.com/gettic/deckbeard/releases/tag/v0.1.2)
+
 ## 0.1.1
 
 *2 January 2027.* What you paid for your cards, and what you've won or lost on them.
