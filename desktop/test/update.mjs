@@ -80,7 +80,7 @@ execFileSync("reg", ["add", "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2
   "/v", "deckbeard.exe", "/t", "REG_SZ", "/d", "--remote-debugging-port=9222", "/f"]);
 // The old version is a beta, so it looks for betas by itself. When it's for everyone, someone said no to them.
 // This PC writes the time like in Denmark, while Windows itself is in English.
-execFileSync("reg", ["add", "HKCU\\Control Panel\\International", "/v", "sTimeFormat", "/d", "HH:mm:ss", "/f"]);
+for (const [name, how] of [["sTimeFormat", "HH:mm:ss"], ["sShortTime", "HH:mm"]]) execFileSync("reg", ["add", "HKCU\\Control Panel\\International", "/v", name, "/d", how, "/f"]);
 const settings = join(process.env.APPDATA, "io.github.gettic.deckbeard"); mkdirSync(settings, { recursive: true });
 if (everyone || !feed) writeFileSync(join(settings, "beta.txt"), "no");
 spawn(exe, { detached: true, stdio: "ignore" }).unref();

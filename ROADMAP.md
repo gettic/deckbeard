@@ -129,6 +129,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Your collection lives on the fast drive of your server, with a safe copy on the big disk, made by itself right after every change
 - 📝 The big disk can sleep when you only look at your cards
 - 📝 If the two are ever different, Deckbeard changes nothing and asks you which one to use, in plain words
+- 📝 When the server is updated, everyone who has Deckbeard open sees "Deckbeard is being updated, one moment". It goes on by itself when the server is back, and nothing you typed is lost
+- 📝 The log of your server says more clearly what's wrong, such as a full disk or a port that's already in use
 - 📝 Deckbeard saves one price a day for the cards you own. The start page needs them, to show which cards went up
 
 🧪 **You can test:** Leave it alone for an hour, and then open it. Are your cards there right away?
@@ -149,7 +151,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 The ring with your colors, and what you've won or lost
 - 📝 Two or three of your cards that went up a lot this week
 - 📝 The cards you added last, so you can go on where you stopped. Your decks come here too, in 0.6.0
-- 💡 A deck of the day: how many of its cards you own, and a link to the website it's from. Only from a website that lets us
+- 📝 A deck of the day: how many of its cards you own, and a link to the website it's from. First from TopDeck.gg, with a free key of your own. Without a key, you get a ready-made Commander deck
 
 🧪 **You can test:** Use it for a few days. Does it show what you want to see first?
 
@@ -184,6 +186,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Sign in with Google in the PC program, without making your own key. Deckbeard can only see the files it made itself
 - 📝 Download your own collection whenever you want
 - 📝 Undo your last changes
+- 📝 When your server is suddenly gone, what you change is kept on your own device, and goes in when the server is back. Each change goes in once. If the same card was changed somewhere else too, you choose
 - 📝 A second login step, such as a code from your phone
 - 📝 A setup guide for beginners
 

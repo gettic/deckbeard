@@ -12,6 +12,8 @@ Do you still have version 0.0.3 or older? Then close the program and open it aga
 
 Nothing is downloaded before you click. The program only accepts updates that really come from us.
 
+**The program and your server each have their own version.** The program updates itself, and the server is updated on Unraid. So one can be newer than the other for a while, and that's fine. In the program, **Settings**, **About** shows both, and tells you when one is behind.
+
 After an update, Deckbeard tells you once what's new. You can read it again under **Settings**, **What's new**.
 
 Want new versions early, to help test them? See [Beta versions](Beta-versions).

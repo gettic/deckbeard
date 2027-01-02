@@ -39,6 +39,8 @@
       "Before you go to Cardmarket the first time, you hear that it may ask you to log in there.",
       "Everything fits in a smaller window too. The wizard only gets the room that's left.",
       "Wrong version?, Undo and the like are real buttons now.",
+      "A few cards have no page of their own on Cardmarket. Their button says Search Cardmarket now.",
+      "The PC program shows both versions, its own and your server's, and tells you when one of them is behind.",
       "Forgot to fill something in? Deckbeard says so under the field."
     ],
     "fixed": [
@@ -49,6 +51,8 @@
       "On your phone, a button covered the prices in the list, and long names were cut off.",
       "On your phone, the price covered the word Foil, and the round button covered the last card.",
       "The day you added a card could be wrong just after midnight.",
+      "The big card jumped when you clicked from card to card. Now it has one place and one size.",
+      "My cards had two scroll bars next to each other.",
       "A double click on the big card closed it right away.",
       "Under Settings, the texts were squeezed on a full HD screen.",
       {

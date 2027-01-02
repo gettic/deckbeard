@@ -62,7 +62,8 @@ const bigPrice = (eur) => el("div", { class: "big" }, eur == null ? el("small", 
 /** Only the card's number, or its name when Scryfall doesn't know the number. Cardmarket blocked people who came with the rest of Scryfall's link. */
 const plain = (url) => { const { origin, pathname, searchParams: has } = new URL(url), key = ["idProduct", "searchString"].find((k) => has.get(k)); return origin + pathname + (key ? `?${new URLSearchParams({ [key]: has.get(key) })}` : ""); };
 /** Only ever a link to Cardmarket itself. */
-const shop = (url, name, text = "Cardmarket") => /^https:\/\/www\.cardmarket\.com\//.test(url ?? "") && el("a", { class: "btn", href: plain(url), target: "_blank", rel: "noopener noreferrer", "aria-label": `${name} on Cardmarket, opens another website`, onclick: askFirst }, text, ico("out"));
+/** A few cards have no page of their own that we know of. Then it opens a search, and the button says so. */
+const shop = (url, name, text = /\/Search\?/.test(url ?? "") ? "Search Cardmarket" : "Cardmarket") => /^https:\/\/www\.cardmarket\.com\//.test(url ?? "") && el("a", { class: "btn", href: plain(url), target: "_blank", rel: "noopener noreferrer", "aria-label": `${/^Search/.test(text) ? "Search Cardmarket for " : ""}${name}${/^Search/.test(text) ? "" : " on Cardmarket"}, opens another website`, onclick: askFirst }, text, ico("out"));
 /** Cardmarket doesn't show its pages to everyone who isn't logged in there. Say so once on each device, before you stand there with an empty page. */
 let warned = false;
 async function askFirst(e) {
@@ -189,6 +190,17 @@ const askProgram = (what) => location.assign(`/program/${what}`);
 const plainVersion = (v) => v.replace(/-beta\.(\d+)$/, " beta $1");
 /** The PC program, for someone on a PC who doesn't use it yet. The program itself says that it's there. */
 const phone = matchMedia("(hover: none)").matches || /Android|iPhone|iPad/.test(navigator.userAgent), program = !!window.deckbeardProgram;
+/** The PC program and the server each have a version of their own. Inside the program you see both, or it looks like an update went wrong. */
+const mixed = () => typeof window.deckbeardProgram === "string";
+const bothVersions = () => [`This program: ${plainVersion(window.deckbeardProgram)}`, `Your server: ${plainVersion(state.version ?? "")}`];
+const isBefore = (a, b) => { const parts = (v) => { const [n, beta] = v.split("-beta."); return [...n.split(".").map(Number), beta ? Number(beta) : Infinity]; }, x = parts(a), y = parts(b), i = x.findIndex((n, k) => n !== y[k]); return i >= 0 && x[i] < y[i]; };
+/** Which of the two is behind, and what to do. A beta is allowed to be ahead. */
+function whoIsBehind() {
+  const mine = window.deckbeardProgram, theirs = state.version ?? "";
+  if (!/-beta/.test(mine) && isBefore(theirs, mine)) return `Your server has an older version than this program. ${state.person?.owner ? "To update it on Unraid, go to Docker, click Check for updates, and apply the update for Deckbeard." : "The person who runs it can update it."}`;
+  if (!/-beta/.test(theirs) && isBefore(mine, theirs)) return "This program has an older version than your server. Click Check for updates under Settings, General.";
+  return "";
+}
 function getProgram() {
   if (typeof window.deckbeardProgram === "string") return el("button", { class: "link", type: "button", onclick: () => askProgram("server") }, "Change server");
   if (phone || program) return null;
@@ -476,6 +488,8 @@ function panel(label, more = "") {
   pan.addEventListener("click", (e) => { if (colors.hidden || colors.contains(e.target) || pal.contains(e.target)) return; if (small.matches) { e.preventDefault(); e.stopPropagation(); } show(false); }, true);
   return { pan, tint(c) { pan.dataset.glow = c?.glow ?? ""; }, fill(...parts) { pan.replaceChildren(pal, colors, ...parts.flat(Infinity).filter(Boolean)); } };
 }
+/** The name and what's under it always get the same room, so nothing jumps when you click from card to card. */
+const naming = (c, under) => el("div", { class: "naming" }, el("h2", { class: c.name.length + 1.6 * (c.cost?.split("{").length ?? 0) > 20 ? "long" : "" }, el("span", {}, c.name), costOf(c.cost)), under);
 const line = (c) => el("p", { class: "ty set-line" }, c.setname && [setSign(c.setcode, c.rarity), c.setname, " · "], place(c), c.rarity && ` · ${RARITY[c.rarity] ?? c.rarity}`, c.called && el("span", { class: "called" }, `Printed as ${c.called}`));
 
 /** Tokens and art cards have no versions people know, and there are many with the same name. So say what they look like. */
@@ -786,7 +800,7 @@ async function cardsPage(mine) {
       now(0); return motion.foil(pan, c.finish !== "nonfoil");
     }
     fill(el("div", { class: "hd" }, wayBack("My cards", () => history.back())), el("button", { class: "grab", type: "button", "aria-label": "Close", onclick: close }),
-      pressable(picture(c.printing, c.name, c.picture), c.name, () => bigCard(rows, i, null, pan.querySelector(":scope>.card"))), el("h2", {}, el("span", {}, c.name), costOf(c.cost)), line(c), el("div", { class: "prc" }, bigPrice(c.price), el("span", {}, trend(c))),
+      pressable(picture(c.printing, c.name, c.picture), c.name, () => bigCard(rows, i, null, pan.querySelector(":scope>.card"))), naming(c, line(c)), el("div", { class: "prc" }, bigPrice(c.price), el("span", {}, trend(c))),
       el("div", { class: "row have" }, el("span", {}, "You have"), stepper(c, now)), el("div", { class: "row kind" }, el("span", {}, "Condition"), el("b", {}, kind(c))), swap, paid, gone,
       el("div", { class: "bt" }, el("a", { class: "btn p open", href: `#card/${c.printing}` }, "Open card"), el("button", { class: "btn p show", type: "button", onclick() { layer(() => full(false)); full(true); } }, ico("bigger"), "Show big card"), shop(c.market, c.name)));
     now(0); motion.foil(pan, c.finish !== "nonfoil"); if (first) motion.rise(pan); else if (from) motion.pick({ from, to: pan.querySelector(":scope>.card"), old, oldRect });
@@ -1038,7 +1052,7 @@ async function addPage(mine) {
     const words = el("b"), from = el("button", { class: "from", type: "button", "aria-haspopup": "dialog", async onclick() { const now = await fromWindow(buys, usual, added); buys = now.buys; fromNow(); } }, el("span", {}, "From"), words, ico("next"));
     const fromNow = () => { const u = buys.find((b) => `p${b.id}` === usual.from); words.textContent = [u ? u.name : FROM[usual.from], u?.paid != null ? typedMoney(u) : usual.paid && `${usual.paid} ${myMoney()} each`].filter(Boolean).join(" · ") || "Not set"; words.className = words.textContent === "Not set" ? "no" : ""; from.hidden = kept("from", "yes") !== "yes" && !usual.from; };
     fromNow(); readBuys.then(fromNow);
-    tint(v); fill(el("div", { class: "upper" }, el("b", {}, place(v)), cost.cloneNode(true), fits.length > 1 && el("button", { type: "button", "aria-label": "Close", onclick: shut }, ico("close"))), pressable(picture(v.id, v.name, v.picture), v.name, () => bigCard(fits, fits.indexOf(v), null, hold.querySelector(":scope>.card"))), el("h2", {}, el("span", {}, v.name), costOf(v.cost)), about,
+    tint(v); fill(el("div", { class: "upper" }, el("b", {}, place(v)), cost.cloneNode(true), fits.length > 1 && el("button", { type: "button", "aria-label": "Close", onclick: shut }, ico("close"))), pressable(picture(v.id, v.name, v.picture), v.name, () => bigCard(fits, fits.indexOf(v), null, hold.querySelector(":scope>.card"))), naming(v, about),
       form("Add to collection", [el("div", { class: "rows" }, row("Foil", finish), row("Condition", condition), row("Language", lang), row("How many", count, el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, ico("minus")), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, ico("plus"))), "many")), from], async () => {
         usual.condition = condition.value; usual.lang = lang.value;
         const got = await ask("cards", { printing: v.id, finish: finish.value, condition: condition.value, lang: lang.value, quantity: Number(count.value), paid: usual.paid, currency: myMoney(), ...fromBody(usual.from) });
@@ -1323,8 +1337,8 @@ function programRows() {
   const betas = el("input", { type: "checkbox", class: "tick", checked: window.deckbeardBeta, onclick(e) { e.preventDefault(); askProgram("beta"); } });
   const flip = setting("Get beta versions", "They come out early, so you can help test what's new. They can have mistakes. This is only for the PC program.", betas); flip.classList.add("flip");
   const now = () => { if (betas.isConnected) betas.checked = window.deckbeardBeta; else removeEventListener("deckbeard-program", now); }; addEventListener("deckbeard-program", () => setTimeout(now));
-  return [section("The PC program", settings("", `Version ${plainVersion(version)}`, "It looks for a new version by itself, and tells you at the bottom of the window.", el("button", { class: "btn", type: "button", onclick: () => askProgram("look") }, "Check for updates")), flip,
-    settings("", "Your server", `You are on ${location.host}.`, el("button", { class: "btn", type: "button", onclick: () => askProgram("server") }, "Change server")))];
+  return [section("The PC program", settings("", bothVersions()[0], "It looks for a new version by itself, and tells you at the bottom of the window.", el("button", { class: "btn", type: "button", onclick: () => askProgram("look") }, "Check for updates")), flip,
+    settings("", bothVersions()[1], `You are on ${location.host}. ${whoIsBehind()}`.trim(), el("button", { class: "btn", type: "button", onclick: () => askProgram("server") }, "Change server")))];
 }
 /** How old the list of all Magic cards is, and a button that gets the newest one. */
 function cardList(mine) {
@@ -1445,7 +1459,7 @@ async function serverGroup(box, mine) {
 function aboutGroup(box) {
   const [load, wrong, help, made] = foot.querySelectorAll("a"), tile = (a, icon, text, away = true) => { const link = a.cloneNode(); link.append(ico(icon), el("b", {}, a.textContent), el("span", {}, text), away && ico("out") || ""); return link; };
   const ours = tile(help, "help", "How things work, in plain words", false); ours.href = "#me/help";
-  box.append(el("section", { class: "box brand" }, el("img", { src: "wizard.webp", alt: "", width: 1000, height: 1223 }), el("div", {}, el("h2", {}, "Deckbeard"), el("p", {}, "All your Magic cards in one place."), el("span", { class: "tagged" }, foot.querySelector("span").textContent))),
+  box.append(el("section", { class: "box brand" }, el("img", { src: "wizard.webp", alt: "", width: 1000, height: 1223 }), el("div", {}, el("h2", {}, "Deckbeard"), el("p", {}, "All your Magic cards in one place."), mixed() ? [bothVersions().map((t) => el("span", { class: "tagged" }, t)), whoIsBehind() && el("p", { class: "note" }, whoIsBehind())] : el("span", { class: "tagged" }, foot.querySelector("span").textContent))),
     el("nav", { class: "tiles", "aria-label": "About Deckbeard" }, !program && tile(load, "download", "For Windows 10 and 11", false), ours, tile(wrong, "tell", "A short form on GitHub, needs a free account"), tile(made, "github", "All the code is on GitHub, free and open")));
 }
 
@@ -1513,6 +1527,7 @@ if (program) addEventListener("mouseup", (e) => { if (e.button === 3) { e.preven
 // "Cards" in the menu always shows all your cards. Only the way back from a card goes to what you were looking at.
 document.addEventListener("click", (e) => { if (e.target.closest("nav a[href='#cards'], .rail a[href='#cards']") && !e.ctrlKey && !e.metaKey && (look.part != null || look.q)) { Object.assign(look, { q: "", part: null, top: 0 }); if (location.hash === "#cards" || !location.hash) { e.preventDefault(); show(); } } });
 function show() {
+  if (mixed()) foot.querySelector("span").textContent = bothVersions().join(" · ");
   if (/-beta/.test(state.version)) document.documentElement.dataset.beta = ""; // so nobody mixes it up with the normal one
   const mine = ++page, [where, id, more] = location.hash.slice(1).split("/"), inside = !!state.person && !state.trouble;
   if (where !== "me") wasThere = false;
