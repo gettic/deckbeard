@@ -180,6 +180,8 @@ const windows = (then = "") => execFileSync("powershell", ["-NoProfile", "-Comma
 let theWindow;
 // How many pages the window shows. The browser itself always says "visible" while a test is connected, so ask Windows.
 const shown = () => Number(windows('[Console]::Out.Write("shown " + [W]::Shown($h) + " ")').match(/shown (\d+)/)[1]);
+// Our own top bar, with the real mouse
+const bar = (...how) => execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "bar.ps1", ...how], { stdio: "inherit" });
 const oneWindow = (when) => { const now = windows(); assert.match(now, /^1 /, `${now.split(" ")[0]} windows ${when}`); theWindow ??= now; assert.equal(now, theWindow, `Another window ${when}`); };
 const resize = (w, h) => windows(`[void][W]::SetWindowPos($h, 0, 0, 0, ${w}, ${h}, 0x16)`);
 const menu = () => { assert.match(windows('[Console]::Out.Write("bar " + [W]::GetMenu($h) + " ")'), /bar 0 /, "There is a menu bar"); windows("[void][W]::PostMessage($h, 0x112, [IntPtr]0x110, [IntPtr]0)"); }; // Alt and the space bar, Change server
@@ -195,9 +197,10 @@ await tryAddress("not an address"); await problem("That isn't an address");
 await tryAddress("127.0.0.1:9"); await problem("Nothing answers");
 await tryAddress(fake.base); await problem("it isn't Deckbeard");
 await page.screenshot({ path: "pictures/address.png" });
+if (everyone) writeFileSync(join(settings, "server.json"), JSON.stringify({ url: "http://127.0.0.1:21993/", id: "another" }));
 await tryAddress("127.0.0.1:21993");
 if (everyone) {
-  // The test before this one used another server at the same address, so it has to warn first.
+  // Another server was at the same address last time, so it has to warn first.
   await problem("This is another Deckbeard than last time");
   await page.screenshot({ path: "pictures/another-server.png" });
   await page.getByRole("button", { name: "Open it anyway" }).click();
@@ -208,7 +211,7 @@ await cards.getByRole("heading", { name: "Make the first login" }).waitFor();
 assert.equal(await cards.getByRole("link", { name: "Download the PC program" }).filter({ visible: true }).count(), 0, "It offers the program inside the program");
 await cards.screenshot({ path: "pictures/cards-window.png" });
 oneWindow("after Open my cards");
-const covered = () => cards.evaluate(() => [innerWidth, innerHeight]), whole = () => page.evaluate(() => [innerWidth, innerHeight]);
+const covered = () => cards.evaluate(() => [innerWidth, innerHeight]), whole = () => page.evaluate(() => [innerWidth, innerHeight - document.getElementById("bar").offsetHeight]);
 for (let i = 0; i < 20 && String(await covered()) !== String(await whole()); i++) await sleep(500);
 assert.deepEqual(await covered(), await whole(), "Your cards don't fill the window");
 // A new version: a line under your cards, and Later puts it away.
@@ -238,13 +241,14 @@ await page.click("#beta"); await sleep(1000); assert.equal(await beta(), true); 
 await sleep(3000); await cards.evaluate(() => location.assign("/program/beta")); await status(page, "You don't get new betas any more"); assert.equal(await beta(), false); await page.click("#later"); await sleep(1000);
 await cards.evaluate(() => location.assign("/program/server")); await page.waitForFunction(() => document.getElementById("server").checkVisibility() && !document.getElementById("back").hidden, null, { timeout: 10000 }); await page.click("#back"); await sleep(1000); assert.equal(shown(), before, "Your cards didn't come back");
 console.log("Betas and Change server work from the settings");
+if (!everyone) { bar("bar"); assert.deepEqual(await covered(), await whole(), "Your cards don't fill the window after all that"); oneWindow("after using the top bar"); }
 console.log("It stays one window, also with another size, the address and a new version");
 for (const command of ["install_update", "check_for_update", "saved_server", "open_server", "tell_us"]) {
   const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);
   assert.match(got, /^refused/, `The server's page may use ${command}`);
 }
 // Every kind of link to another website has to reach your own browser. This small website notes who came.
-const came = []; createServer((req, res) => { came.push(req.url); res.end("You can close this"); }).listen(8099, "127.0.0.1");
+const came = []; createServer((req, res) => { console.log("  came:", req.url, JSON.stringify(Object.fromEntries(["referer", "purpose", "sec-purpose", "sec-fetch-site", "sec-fetch-user"].map((h) => [h, req.headers[h]])))); came.push(req.url); res.end("You can close this"); }).listen(8099, "127.0.0.1");
 const leads = async (name, how) => {
   await cards.evaluate((n) => { const a = Object.assign(document.createElement("a"), { id: "try", href: `http://127.0.0.1:8099/${n}?idProduct=1&from=deckbeard`, textContent: n }); if (n !== "same") { a.target = "_blank"; a.rel = "noopener noreferrer"; } a.style.cssText = "position:fixed;top:0;left:0;z-index:99"; document.body.append(a); }, name);
   await how(cards.locator("#try")); await cards.evaluate(() => document.getElementById("try").remove());
@@ -295,7 +299,7 @@ theWindow = undefined; oneWindow("when it opens your cards by itself");
 console.log("Next time it opens your cards by itself");
 const secret = "a long enough password", logIn = async () => { await inside.getByLabel("Name", { exact: true }).fill("Merlin"); await inside.getByLabel("Password", { exact: true }).fill(secret); await inside.getByRole("button", { name: "Log in" }).click(); };
 assert.equal(await inside.getByLabel("Code from the log").count(), 0, "It asks for the code at home"); await inside.getByLabel("Your name").fill("Merlin"); await inside.getByLabel("Password", { exact: true }).fill(secret);
-assert.equal(await inside.getByLabel("Stay logged in").isChecked(), everyone, "The box isn't how it was left"); await inside.getByLabel("Stay logged in").uncheck(); // the round before this one ticked it
+await inside.getByLabel("Stay logged in").uncheck();
 await inside.getByRole("button", { name: "Make my login" }).click(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await sleep(35000); await again(); // the browser inside saves what it keeps every half minute
 inside = await cardsPage(); await inside.getByRole("heading", { name: "Log in" }).waitFor();
@@ -304,7 +308,7 @@ await inside.getByLabel("Remember my username").check(); await inside.getByLabel
 await sleep(35000); await again();
 inside = await cardsPage(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await pictures(inside); await inside.locator("[data-out]").filter({ visible: true }).first().click();
-await inside.getByRole("heading", { name: "Log in" }).waitFor(); assert.equal(await inside.getByLabel("Name", { exact: true }).inputValue(), "Merlin");
+await inside.getByRole("heading", { name: "Log in" }).waitFor(); assert.equal(await inside.getByLabel("Name", { exact: true }).inputValue(), "Merlin"); assert.ok(await inside.getByLabel("Stay logged in").isChecked(), "The box isn't how it was left");
 theWindow = undefined; oneWindow("after logging out");
 console.log("With it you stay logged in, and your name is remembered");
 // Backup codes as a text file: a download inside the program, into the normal Downloads folder.
@@ -327,7 +331,7 @@ server.kill(); const size = () => windows("$r = New-Object W+R; [void][W]::GetWi
 windows("[void][W]::SetWindowPos($h, 0, 60, 50, 1111, 733, 0x14)"); await sleep(1000); const left = size(); await again(true);
 await page.waitForFunction(() => document.getElementById("wait-title").textContent === "Your Deckbeard isn't answering", null, { timeout: 60000 });
 assert.equal(await text(page, "wait-where"), "http://127.0.0.1:21993/"); assert.ok(await page.locator("#again").isVisible()); assert.ok(!(await page.locator("#server").isVisible()));
-await sleep(500); assert.equal(size(), left, "The window isn't where you left it"); await shot("not-answering"); await page.click("#other"); assert.ok(await page.locator("#address").isVisible());
+await sleep(500); assert.equal(size(), left, "The window isn't where you left it"); await shot("not-answering"); if (!everyone) bar("bar-no-server", "-Quick"); await page.click("#other"); assert.ok(await page.locator("#address").isVisible());
 await again(); await page.waitForFunction(() => !document.getElementById("wait-do").hidden, null, { timeout: 60000 }); server = serve(); await cardsPage();
 console.log("It says so when your server is off, opens by itself when it's back, and the window is where you left it");
 // An update that Windows didn't allow: the same version opens again, and says why.
@@ -339,7 +343,7 @@ onlyOne(newVersion);
 console.log("Installed once,", everyone ? "for everyone" : "only for this user");
 
 await browser.close().catch(() => {});
-execFileSync("taskkill", ["/IM", "deckbeard.exe", "/F"]);
+if (everyone) execFileSync("taskkill", ["/IM", "deckbeard.exe", "/F"]); else bar("-Close");
 await sleep(2000);
 execFileSync(join(exe, "..", "uninstall.exe"), ["/S"]);
 for (let i = 0; i < 30 && (existsSync(exe) || installed("HKLM") || installed("HKCU")); i++) await sleep(1000);

@@ -2,7 +2,7 @@
 
 use std::{fs, path::PathBuf, sync::Mutex};
 
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Window};
+use tauri::{AppHandle, Manager, PhysicalPosition, Window};
 
 #[derive(Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 struct Frame {
@@ -23,18 +23,32 @@ fn file(app: &AppHandle) -> Option<PathBuf> {
 
 /// The window starts hidden, so you don't see it jump. Whatever goes wrong here, it has to be shown.
 pub fn open(app: &AppHandle) {
-    let Some(window) = app.get_window("main") else { return };
-    let kept: Option<Frame> = file(app).and_then(|f| fs::read(f).ok()).and_then(|t| serde_json::from_slice(&t).ok());
+    let Some(window) = app.get_window("main") else {
+        return;
+    };
+    let kept: Option<Frame> = file(app)
+        .and_then(|f| fs::read(f).ok())
+        .and_then(|t| serde_json::from_slice(&t).ok());
     if let Some(f) = kept.filter(|f| f.width >= 300 && f.height >= 200) {
         // The top has to be on a screen that's still there, or you couldn't take hold of it.
         let (x, y) = (f.x + f.width as i32 / 2, f.y + 16);
-        let seen = window.available_monitors().unwrap_or_default().iter().any(|m| {
-            let (at, size) = (m.position(), m.size());
-            x >= at.x && x < at.x + size.width as i32 && y >= at.y && y < at.y + size.height as i32
-        });
+        let seen = window
+            .available_monitors()
+            .unwrap_or_default()
+            .iter()
+            .any(|m| {
+                let (at, size) = (m.position(), m.size());
+                x >= at.x
+                    && x < at.x + size.width as i32
+                    && y >= at.y
+                    && y < at.y + size.height as i32
+            });
         if seen {
             let _ = window.set_position(PhysicalPosition::new(f.x, f.y));
-            let _ = window.set_size(PhysicalSize::new(f.width, f.height));
+            #[cfg(windows)]
+            crate::edge::resize(app, f.width, f.height);
+            #[cfg(not(windows))]
+            let _ = window.set_size(tauri::PhysicalSize::new(f.width, f.height));
             *NOW.lock().unwrap() = Some(f);
             *KEPT.lock().unwrap() = Some(f);
         }
@@ -51,11 +65,19 @@ pub fn changed(window: &Window) {
         return;
     }
     let full = window.is_maximized().unwrap_or(false);
-    let (Ok(at), Ok(size)) = (window.outer_position(), window.inner_size()) else { return };
+    let (Ok(at), Ok(size)) = (window.outer_position(), window.inner_size()) else {
+        return;
+    };
     let mut now = NOW.lock().unwrap();
     *now = Some(match *now {
         Some(before) if full => Frame { full, ..before },
-        _ => Frame { x: at.x, y: at.y, width: size.width, height: size.height, full },
+        _ => Frame {
+            x: at.x,
+            y: at.y,
+            width: size.width,
+            height: size.height,
+            full,
+        },
     });
 }
 

@@ -5,6 +5,16 @@ const say = (text) => { el("status").textContent = text; };
 /** 0.2.0-beta.1 is "0.2.0 beta 1" for people. */
 const called = (version) => version.replace(/-beta\.(\d+)$/, " beta $1");
 
+// The top bar. edge.rs knows where the mouse is, and this shows it.
+const bar = el("bar");
+listen("bar", ({ payload: now }) => {
+  bar.classList.toggle("full", now.full);
+  bar.classList.toggle("active", now.active);
+  for (const b of bar.querySelectorAll("button")) { b.classList.toggle("over", b.dataset.bar === now.over); b.classList.toggle("down", now.down && b.dataset.bar === now.over); }
+  bar.querySelector("[data-bar=big]").setAttribute("aria-label", now.full ? "Restore" : "Maximize");
+}).then(() => invoke("bar_look")).catch(console.error);
+for (const b of bar.querySelectorAll("button")) b.addEventListener("click", () => invoke("bar_button", { what: b.dataset.bar }).catch(console.error));
+
 const minute = 60 * 1000;
 let lastTry = 0;
 let busy = false;

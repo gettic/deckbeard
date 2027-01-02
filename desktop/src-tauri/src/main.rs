@@ -30,17 +30,29 @@ fn tell_us(app: tauri::AppHandle) -> Result<(), String> {
         "https://github.com/gettic/deckbeard/issues/new?template=2-problem.yml&where=The+PC+program&version={}",
         app.package_info().version
     );
-    app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| e.to_string())
 }
 
 /// The newest version, if it isn't this one. With betas on, a beta counts too. That list also has the normal versions.
 async fn newest(app: &tauri::AppHandle) -> Result<Option<Update>, String> {
     let mut look = app.updater_builder();
-    let list = app.config().plugins.0.get("deckbeard").and_then(|c| c["beta"].as_str()).and_then(|u| u.parse().ok());
+    let list = app
+        .config()
+        .plugins
+        .0
+        .get("deckbeard")
+        .and_then(|c| c["beta"].as_str())
+        .and_then(|u| u.parse().ok());
     if let (true, Some(list)) = (server::wants_beta(app), list) {
         look = look.endpoints(vec![list]).map_err(|e| e.to_string())?;
     }
-    look.build().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())
+    look.build()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// Looks for a new version. Downloads nothing.
@@ -62,7 +74,9 @@ async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
         .download(
             move |part, all| {
                 got += part as u64;
-                let now = all.filter(|a| *a > 0).map_or(0, |a| (got * 100 / a).min(100));
+                let now = all
+                    .filter(|a| *a > 0)
+                    .map_or(0, |a| (got * 100 / a).min(100));
                 if now != told {
                     told = now;
                     let _ = teller.emit_to("main", "progress", now);
@@ -102,7 +116,9 @@ fn unfinished_update(app: tauri::AppHandle) -> Option<String> {
 /// Installed for everyone on this PC. Then Windows asks for a yes at each update.
 #[tauri::command]
 fn for_everyone() -> bool {
-    let (Ok(me), Some(shared)) = (std::env::current_exe(), std::env::var_os("ProgramFiles")) else { return false };
+    let (Ok(me), Some(shared)) = (std::env::current_exe(), std::env::var_os("ProgramFiles")) else {
+        return false;
+    };
     me.starts_with(shared)
 }
 
@@ -111,7 +127,11 @@ fn main() {
         .manage(server::Shown(std::sync::Mutex::new(server::View::Home)))
         // Without its own script in every page. That one catches links that open a new window, such as Cardmarket, and then
         // isn't allowed to do anything with them in the page of your server. Ours does it in server.rs.
-        .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             app_version,
@@ -129,7 +149,11 @@ fn main() {
             server::server_answers,
             server::mend_cards,
             server::saved_beta,
-            server::set_beta
+            server::set_beta,
+            #[cfg(windows)]
+            edge::bar_look,
+            #[cfg(windows)]
+            edge::bar_button
         ])
         .setup(|_app| {
             #[cfg(windows)]

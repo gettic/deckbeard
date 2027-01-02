@@ -210,7 +210,8 @@ test("what you paid, and what you've won or lost", async () => {
   const last = (await add(owner, { paid: "75" })).body, off = (await owner.go("take", { id: last.id, quantity: 1 })).body; near(off.spent, 2, "the newest is gone");
   near((await owner.go("more", { id: last.id, quantity: 1, back: off.back })).body.spent, 12, "it came back with its price");
   near((await owner.go("more", { id: last.id, quantity: 1, back: off.back })).body.spent, 12, "it only comes back once");
-  assert.equal((await owner.go("take", { id: last.id, quantity: 2 })).status, 200);
+  // Those two out again. The one without a price joined the one from before, so it can be the newest now.
+  const left = (await copies())[0].bought; for (const paid of [7500, null]) assert.equal((await owner.go("take", { id: last.id, quantity: 1, bought: left.find((x) => x.paid === paid).id })).status, 200);
   // Undo takes out what you just added, also when there is something newer.
   const wrong = (await add(owner, { paid: "150" })).body; await add(owner, { paid: "1" }); await owner.go("take", { id: wrong.id, quantity: 1, bought: wrong.bought });
   assert.ok(!(await copies())[0].bought.some((x) => x.paid === 15000)); assert.ok((await copies())[0].bought.some((x) => x.paid === 100));

@@ -20,7 +20,7 @@ public class Win {
 function Find($part = 'Deckbeard') { Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like "*$part*" } | Select-Object -First 1 }
 function Wait-For([scriptblock]$what, $name, $seconds = 40) { for ($i = 0; $i -lt $seconds * 2; $i++) { $x = & $what; if ($x) { return $x }; Start-Sleep -Milliseconds 500 }; throw "Gave up: $name" }
 function Shot($name) {
-  $h = (Find).MainWindowHandle; [Win]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 700
+  $h = (Wait-For { Find } 'a window').MainWindowHandle; [Win]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 700
   $r = New-Object Win+R; [Win]::DwmGetWindowAttribute($h, 9, [ref]$r, 16) | Out-Null
   $b = New-Object System.Drawing.Bitmap ($r.Ri - $r.L), ($r.B - $r.T)
   [System.Drawing.Graphics]::FromImage($b).CopyFromScreen($r.L, $r.T, 0, 0, $b.Size); $b.Save("$PWD\$shots\$name.png")
@@ -38,7 +38,7 @@ function Close-App { Get-Process deckbeard -ErrorAction SilentlyContinue | Stop-
 function Remove-App($folder) { Close-App; Start-Process "$folder\uninstall.exe" '/S' -Wait; Wait-For { -not (Known HKCU) -and -not (Known HKLM) -and -not (Test-Path "$folder\deckbeard.exe") } 'uninstall' | Out-Null }
 $my = "$env:LOCALAPPDATA\Deckbeard"; $shared = "$env:ProgramFiles\Deckbeard"
 function Walk($prefix) {
-  for ($n = 1; $n -le 6; $n++) { if ((Find).ProcessName -eq 'deckbeard') { break }; Shot "$prefix$n"; Push }
+  for ($n = 1; $n -le 6; $n++) { if ((Wait-For { Find } 'the next step').ProcessName -eq 'deckbeard') { break }; Shot "$prefix$n"; Push }
   Wait-For { Get-Process deckbeard -ErrorAction SilentlyContinue } 'the program opens' | Out-Null
 }
 

@@ -5,6 +5,22 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
 body { display: flex; flex-direction: column; background: var(--bg) url(library.jpg) center / cover; color: var(--text); font: 16px/1.45 Commissioner, "Segoe UI", sans-serif; }
+/* The top bar. Its height and the width of the buttons are also in edge.rs */
+#bar { flex: none; display: flex; align-items: center; height: 32px; padding-left: 12px; background: #0d0a09; box-shadow: inset 0 -1px #2c2220; color: var(--text); font: 600 16px/1 Grenze, Georgia, serif; user-select: none; }
+#bar img { margin-right: 9px; border-radius: 50%; }
+#bar span { flex: 1; padding-bottom: 1px; }
+#bar button, #bar button:hover { display: grid; place-items: center; width: 46px; height: 32px; min-height: 0; padding: 0; border-radius: 0; background: none; color: var(--text); cursor: default; }
+#bar svg { width: 10px; height: 10px; fill: none; stroke: currentColor; }
+#bar .two, #bar.full .one { display: none; }
+#bar.full .two { display: inline; }
+#bar:not(.active) { color: #8d8175; }
+#bar:not(.active) button { color: #8d8175; }
+#bar:not(.active) img { opacity: 0.6; }
+#bar button.over { background: #2a1f1c; color: var(--text); }
+#bar button.over.down { background: #3a2b27; }
+#bar button[data-bar="close"].over { background: #c63c22; color: #fff; }
+#bar button[data-bar="close"].over.down { background: #9e2f1a; }
+@media (forced-colors: active) { #bar button.over { background: Highlight; color: HighlightText; } }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 440px); place-content: center; align-items: center; gap: 24px; min-height: 0; padding: 20px 28px; overflow: auto; }
 main > img { display: block; width: 100%; height: auto; }
 .box { padding: 30px 32px; border: 1px solid var(--edge); border-radius: 4px; background: var(--box); }
