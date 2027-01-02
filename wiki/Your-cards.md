@@ -6,6 +6,8 @@
 4. Say how many you have, if it's foil, which condition it's in and which language.
 5. Click **Add to my cards**.
 
+The line **From** is for where your cards come from and what you paid. You can leave it alone. See [What you paid](What-you-paid).
+
 Made a mistake? Click **Undo** next to the card under **Just added**.
 
 **Faster with the keyboard:** type the name, press Enter, type the number, and press Enter twice. Then type the next name right away.

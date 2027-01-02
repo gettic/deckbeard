@@ -1,8 +1,10 @@
-The first version that does something with your cards.
+What you paid for your cards, and what you've won or lost on them.
 
-**New:** everyone has their own login and their own cards. You can stay logged in, and protect your login with 6 digits from your phone (2FA). Forgot a password? The owner can help with a code. Look up a card by its name, choose the version you have, and add it. See your cards as pictures or as a list, search in them, put them in the order you like, and see about what they are worth. Every version of a card is shown with its picture, and the symbols of the sets have the color of the rarity. Choose your own colors, and how the big card is shown, in Settings. Deckbeard makes a backup every day, and you can put an older one back. The PC program asks for the address of your server once, and then opens your cards.
+**New:** say where your cards are from, and what you paid, if you want to. Opened a box? Give it one price, and see what you got out of it. Deckbeard shows what you've won or lost on a card, on a box and on everything together, with a ring of your colors on your phone. Don't know what you paid? Then a card counts from its price on the day you added it. You can hide the amounts when you show your phone to someone. [How it works](https://github.com/gettic/deckbeard/wiki/What-you-paid)
 
-**Updating from an older version:** the first login needs a code from your server's log, so nobody else can take over your Deckbeard. [How to log in](https://github.com/gettic/deckbeard/wiki/Log-in)
+**Easier:** for the first login you only choose a name and a password, no code from the log. Do it at home, before you open Deckbeard to the internet. And the PC program is now one window: it no longer closes and opens again when you go to your cards.
+
+**Updating from 0.1.0:** all your cards stay, and Deckbeard first makes a copy of your collection. Cards you added before this version have no price from that day, so they don't count in won or lost until you fill it in.
 
 **PC program (Windows):** download `Deckbeard-@VERSION@-setup.exe` below. When there is a new version it tells you, and you click to get it.
 

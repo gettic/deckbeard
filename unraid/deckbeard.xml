@@ -8,7 +8,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/gettic/deckbeard/issues</Support>
   <Project>https://github.com/gettic/deckbeard</Project>
-  <Overview>For your Magic: The Gathering cards. Look up your cards, add them, and see your collection, with a login for everyone. The log shows the code you need for the first login. This is still an early version: decks, boxes and scanning come later. Made with AI. Unofficial Fan Content, not approved or endorsed by Wizards of the Coast.</Overview>
+  <Overview>For your Magic: The Gathering cards. Look up your cards, add them, and see your collection, with a login for everyone. Open WebUI and make the first login before you open it to the internet. This is still an early version: decks, boxes and scanning come later. Made with AI. Unofficial Fan Content, not approved or endorsed by Wizards of the Coast.</Overview>
   <Category>Tools:Utilities</Category>
   <Beta>true</Beta>
   <License>AGPL-3.0-only</License>

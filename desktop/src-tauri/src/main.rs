@@ -61,6 +61,7 @@ async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
+        .manage(server::Shown(std::sync::Mutex::new(server::View::Home)))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
@@ -71,7 +72,8 @@ fn main() {
             server::saved_server,
             server::find_server,
             server::open_server,
-            server::show_home
+            server::show_line,
+            server::back_to_cards
         ])
         .on_menu_event(server::on_menu)
         .on_window_event(server::on_window)

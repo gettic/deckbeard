@@ -1,9 +1,13 @@
-//! Finds your own Deckbeard server, and shows it in a window of its own.
-//! That window can't use anything of this program, whatever the server sends.
+//! Finds your own Deckbeard server, and shows it in the same window, in a page of its own.
+//! That page can't use anything of this program, whatever the server sends.
 
-use std::{fs, net::Ipv4Addr, path::PathBuf, time::Duration};
+use std::{fs, net::Ipv4Addr, path::PathBuf, sync::Mutex, time::Duration};
 
-use tauri::{menu::Menu, menu::MenuItem, AppHandle, Emitter, Manager, Url, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent};
+use tauri::{
+    menu::{Menu, MenuItem},
+    webview::{Color, PageLoadEvent, WebviewBuilder},
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Rect, Url, WebviewUrl, Window, WindowEvent,
+};
 use tauri_plugin_opener::OpenerExt;
 
 const HOME: &str = "main";
@@ -140,20 +144,17 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
     fs::create_dir_all(path.parent().ok_or("No folder")?).map_err(|e| e.to_string())?;
     fs::write(path, serde_json::to_vec(&Saved { url, id }).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
 
-    if let Some(old) = app.get_webview_window(CARDS) {
-        old.destroy().map_err(|e| e.to_string())?;
+    let window = app.get_window(HOME).ok_or("No window")?;
+    if let Some(old) = app.get_webview(CARDS) {
+        old.close().map_err(|e| e.to_string())?;
     }
     let item = MenuItem::with_id(&app, "home", "Server and updates", true, None::<&str>).map_err(|e| e.to_string())?;
     let menu = Menu::with_items(&app, &[&item]).map_err(|e| e.to_string())?;
     let (origin, opener, second) = (server.origin(), app.clone(), app.clone());
-    WebviewWindowBuilder::new(&app, CARDS, WebviewUrl::External(server))
-        .title("Deckbeard")
-        .inner_size(1280.0, 820.0)
-        .min_inner_size(420.0, 360.0)
-        .theme(Some(tauri::Theme::Dark))
+    let cards = WebviewBuilder::new(CARDS, WebviewUrl::External(server))
+        .background_color(Color(10, 8, 7, 255))
         // So the page doesn't offer you the program you're already in.
         .initialization_script("window.deckbeardProgram = true")
-        .menu(menu)
         // Only your server is shown in here. Other links open in your browser.
         .on_navigation(move |to| {
             if to.origin() == origin {
@@ -166,46 +167,90 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
             outside(&second, &to);
             tauri::webview::NewWindowResponse::Deny
         })
-        .build()
-        .map_err(|e| e.to_string())?;
-    if let Some(home) = app.get_webview_window(HOME) {
-        let _ = home.hide();
-    }
+        // It loads below the edge of the window, and only then takes the place of the first page.
+        .on_page_load(|cards, load| {
+            if matches!(load.event(), PageLoadEvent::Finished) && view(cards.app_handle()) == View::Opening {
+                show(cards.app_handle(), View::Cards(0.0));
+            }
+        });
+    set_view(&app, View::Opening);
+    let size = window.inner_size().map_err(|e| e.to_string())?;
+    window.add_child(cards, PhysicalPosition::new(0, size.height as i32), size).map_err(|e| e.to_string())?;
+    window.set_menu(menu).map_err(|e| e.to_string())?;
     Ok(())
 }
 
-/// There is something to tell in the small window. It doesn't take over what you're typing.
-#[tauri::command]
-pub fn show_home(app: AppHandle) {
-    if let Some(home) = app.get_webview_window(HOME) {
-        if !home.is_visible().unwrap_or(true) {
-            let _ = home.set_focusable(false);
-            let _ = home.show();
-            let _ = home.set_focusable(true);
+/// What the one window shows. The first page always fills it, and your cards lie on top.
+#[derive(Clone, Copy, PartialEq)]
+pub enum View {
+    Home,
+    Opening,
+    /// Your cards, with this much room left at the bottom for the line about a new version.
+    Cards(f64),
+}
+pub struct Shown(pub Mutex<View>);
+
+fn view(app: &AppHandle) -> View {
+    *app.state::<Shown>().0.lock().unwrap()
+}
+fn set_view(app: &AppHandle, to: View) {
+    *app.state::<Shown>().0.lock().unwrap() = to;
+}
+fn show(app: &AppHandle, to: View) {
+    set_view(app, to);
+    place(app);
+    let front = if to == View::Home { HOME } else { CARDS };
+    if let Some(page) = app.get_webview(front) {
+        let _ = page.set_focus();
+    }
+}
+/// Puts your cards where they belong, also when the window gets another size.
+fn place(app: &AppHandle) {
+    let (Some(window), Some(cards)) = (app.get_window(HOME), app.get_webview(CARDS)) else { return };
+    let View::Cards(room) = view(app) else {
+        if view(app) == View::Home {
+            let _ = cards.hide();
         }
+        return;
+    };
+    let (Ok(size), Ok(scale)) = (window.inner_size(), window.scale_factor()) else { return };
+    if size.width == 0 || size.height == 0 {
+        return; // the window is down in the taskbar
+    }
+    let height = size.height.saturating_sub((room * scale).ceil() as u32);
+    let _ = cards.set_bounds(Rect { position: PhysicalPosition::new(0, 0).into(), size: PhysicalSize::new(size.width, height).into() });
+    let _ = cards.show();
+}
+
+/// There is a new version: your cards make room for the line at the bottom. It doesn't take over what you're typing.
+#[tauri::command]
+pub fn show_line(app: AppHandle, height: f64) {
+    if matches!(view(&app), View::Cards(_)) {
+        set_view(&app, View::Cards(height.clamp(0.0, 200.0)));
+        place(&app);
+    }
+}
+
+#[tauri::command]
+pub fn back_to_cards(app: AppHandle) {
+    if app.get_webview(CARDS).is_some() {
+        show(&app, View::Cards(0.0));
     }
 }
 
 pub fn on_menu(app: &AppHandle, event: tauri::menu::MenuEvent) {
-    if event.id() == "home" {
-        if let Some(home) = app.get_webview_window(HOME) {
-            let _ = home.show();
-            let _ = home.set_focus();
-        }
+    if event.id() == "home" && matches!(view(app), View::Cards(_)) {
+        show(app, View::Home);
+        let _ = app.emit_to(HOME, "home", ());
     }
 }
 
 pub fn on_window(window: &Window, event: &WindowEvent) {
     let app = window.app_handle();
-    match (window.label(), event) {
-        (CARDS, WindowEvent::CloseRequested { .. }) => app.exit(0),
-        (CARDS, WindowEvent::Focused(true)) => {
+    match event {
+        WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => place(app),
+        WindowEvent::Focused(true) => {
             let _ = app.emit_to(HOME, "back", ());
-        }
-        // With your cards open, closing the small window only puts it away.
-        (HOME, WindowEvent::CloseRequested { api, .. }) if app.get_webview_window(CARDS).is_some() => {
-            api.prevent_close();
-            let _ = window.hide();
         }
         _ => {}
     }

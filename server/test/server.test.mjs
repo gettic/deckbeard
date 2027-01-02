@@ -170,6 +170,8 @@ test("what you paid, and what you've won or lost", async () => {
   // Filling it in later, for some of them. The date stays.
   const row = (await copies())[0].bought.find((x) => x.paid === null); await owner.go("paid", { bought: row.id, quantity: 1, paid: "15", source: "single" });
   assert.ok((await copies())[0].bought.some((x) => x.paid === 1500 && x.source === "single" && x.added === row.added));
+  const again = (await add(owner, { condition: "EX", quantity: 2 })).body, { bought: moved } = (await owner.go("paid", { bought: again.bought, quantity: 2, paid: "", source: "booster" })).body;
+  assert.equal((await owner.go("take", { id: again.id, quantity: 2, bought: moved })).status, 200, "Undo still finds it after you said where it's from");
   // Another kind: they take their price along. What a plain card cost that day says nothing about a foil from another day.
   await empty(); const c = (await add(owner, { quantity: 3, paid: "7,50" })).body, foil = (await owner.go("change", { id: c.id, quantity: 2, finish: "foil", condition: "NM", lang: "en" })).body;
   assert.deepEqual((await copies()).map((x) => [x.finish, x.quantity, x.bought[0].paid]), [["nonfoil", 1, 750], ["foil", 2, 750]]); near((await money()).spentnow, 1.2 + 6, "foil price"); assert.equal(foil.quantity, 2);

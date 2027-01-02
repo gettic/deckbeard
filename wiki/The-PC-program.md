@@ -63,9 +63,9 @@ Don't trust it? No problem, just keep using the web version. Please don't turn o
 
 The first time, the program asks for the address of your Deckbeard server. It's the address you open in your browser, such as `192.168.1.5:21993`. Type it, and click **Open my cards**. Next time, your cards open by themselves.
 
-<img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/program.jpg" width="560" alt="The first window of the program, which asks for the address of your server">
+<img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/program.jpg" width="560" alt="The first page of the program, which asks for the address of your server">
 
-Click **Server and updates** at the top to go back to the small window. There you can:
+Click **Server and updates** at the top to see that page again, and **Back to my cards** to go back. There you can:
 
 - use another server
 - see your version, and if there is a newer one

@@ -201,15 +201,15 @@ export function makeWeb(app, { site, version }) {
     /** Says what you paid for some copies you already have, and where they are from. */
     "POST paid": async ({ person, body }) => {
       const quantity = whole(body.quantity, 1, 1e6, "How many");
-      await app.store.together(async (db) => {
+      const bought = await app.store.together(async (db) => {
         const b = await db.get("SELECT b.* FROM bought b JOIN owned o ON o.id = b.owned WHERE b.id = ? AND o.person = ?", Number(body.bought), person.id);
         if (!b) throw new Refused(404, THERE);
         const from = await readFrom(db, person, body, app.rate());
-        for (const t of await takePurchases(db, b.owned, quantity, b.id)) await addPurchase(db, b.owned, { ...t, ...from });
-        await settle(db, b.owned);
+        let id; for (const t of await takePurchases(db, b.owned, quantity, b.id)) id = await addPurchase(db, b.owned, { ...t, ...from });
+        await settle(db, b.owned); return id;
       });
       app.changed();
-      return {};
+      return { bought };
     },
   };
   // All you can do until your two-step login is on, when the owner wants everyone to use it.

@@ -18,6 +18,7 @@ form p { color: var(--dim); font-size: 14.5px; }
 button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--text); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 button:hover { background: #fff; }
 form button { min-height: 50px; margin-top: 8px; font-size: 17px; }
+#back { justify-self: start; min-height: 44px; margin: 0; font-size: 16px; }
 button:disabled { opacity: 0.6; cursor: default; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 10px 24px; border-top: 1px solid var(--edge); background: #0d0a09e6; color: var(--dim); font-size: 14.5px; }

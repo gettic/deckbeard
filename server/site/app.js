@@ -668,14 +668,14 @@ async function addPage(mine) {
     const row = (label, input, more, kind = "") => { input.id = `f${++ids}`; return el("div", { class: `row ${kind}` }, el("label", { htmlFor: input.id }, label), more ?? input); };
     const about = line(v); about.append(cost);
     const link = shop(v.market, v.name, "See it on Cardmarket"); if (link) link.classList.replace("btn", "link");
-    const words = el("b"), from = el("button", { class: "from", type: "button", "aria-haspopup": "dialog", async onclick() { const now = await fromWindow(buys, usual); buys = now.buys; fromNow(); } }, el("span", {}, "From"), words, ico("next"));
-    const fromNow = () => { const u = buys.find((b) => `p${b.id}` === usual.from); words.textContent = [u ? u.name : FROM[usual.from], u?.paid != null ? typedMoney(u) : usual.paid && `${usual.paid} ${myMoney()} each`].filter(Boolean).join(" · ") || "Not set"; words.className = words.textContent === "Not set" ? "no" : ""; from.hidden = kept("from", "yes") !== "yes"; };
+    const words = el("b"), from = el("button", { class: "from", type: "button", "aria-haspopup": "dialog", async onclick() { const now = await fromWindow(buys, usual, added); buys = now.buys; fromNow(); } }, el("span", {}, "From"), words, ico("next"));
+    const fromNow = () => { const u = buys.find((b) => `p${b.id}` === usual.from); words.textContent = [u ? u.name : FROM[usual.from], u?.paid != null ? typedMoney(u) : usual.paid && `${usual.paid} ${myMoney()} each`].filter(Boolean).join(" · ") || "Not set"; words.className = words.textContent === "Not set" ? "no" : ""; from.hidden = kept("from", "yes") !== "yes" && !usual.from; };
     fromNow(); readBuys.then(fromNow);
     fill(picture(v.id, v.name, v.picture), el("h2", {}, el("span", {}, v.name), costOf(v.cost)), about,
       form("Add to my cards", [el("div", { class: "rows" }, row("Foil", finish), row("Condition", condition), row("Language", lang), row("How many", count, el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, ico("minus")), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, ico("plus"))), "many")), from], async () => {
         usual.condition = condition.value; usual.lang = lang.value;
         const got = await ask("cards", { printing: v.id, finish: finish.value, condition: condition.value, lang: lang.value, quantity: Number(count.value), paid: usual.paid, currency: myMoney(), ...fromBody(usual.from) });
-        added.unshift({ ...v, ...got, printing: v.id }); added.length = Math.min(added.length, 10); count.value = 1; usual.paid = ""; fromNow(); // the price was for that card, the rest stays
+        added.unshift({ ...v, ...got, printing: v.id, paidfor: usual.paid, money: myMoney() }); added.length = Math.min(added.length, 10); count.value = 1; usual.paid = ""; fromNow(); // the price was for that card, the rest stays
         tell(`Added ${got.added} ${got.name}`); justAdded(); name.focus();
       }, "plus"), link);
   }
@@ -703,7 +703,7 @@ const total = (eur, rough) => secret(price(eur, rough));
 function change(eur, was, rough) {
   const same = Math.abs(eur) < .005;
   const sign = eur > 0 ? "+" : "−", part = was > 0 && !same && new Intl.NumberFormat("da-DK", { maximumFractionDigits: Math.abs(eur / was) < .995 ? 1 : 0 }).format(Math.abs(eur / was) * 100);
-  return el("b", { class: `ch-${same ? "even" : eur > 0 ? "won" : "lost"}` }, same ? "No change" : [el("span", { "aria-hidden": "true" }, eur > 0 ? "▲ " : "▼ "), secret(`${sign}${price(Math.abs(eur), rough)}`), part && ` (${sign}${part} %)`]);
+  return el("b", { class: `ch-${same ? "even" : eur > 0 ? "won" : "lost"}` }, same ? "No change" : [el("span", { "aria-hidden": "true" }, eur > 0 ? "▲ " : "▼ "), el("span", { class: "nw" }, secret(`${sign}${price(Math.abs(eur), rough)}`)), part && [" ", el("span", { class: "nw" }, `(${sign}${part}\u00a0%)`)]]);
 }
 /** The whole collection: what you paid apart from the price of the day, so nobody takes that for money they spent. */
 function counted(m) {
@@ -743,17 +743,21 @@ function ontop(title, make) {
   });
 }
 /** Where the next cards are from, in a window of its own, so adding cards stays quick. Gives back the purchases you have now. */
-async function fromWindow(buys, now) {
+async function fromWindow(buys, now, added) {
   let list = buys;
   await ontop("Where are these cards from?", (done) => {
     const body = el("div", {}), paid = moneyBox(now.paid), price = priceField(`What you paid for each card (${myMoney()})`, paid), name = `f${++ids}`; let from = now.from;
     price.append(el("p", { class: "hint" }, "Only for the next card you add. Leave it empty, and the card counts from today's price."));
+    const before = added.reduce((n, a) => n + a.added, 0), also = el("input", { type: "checkbox", class: "tick" }), alsoRow = el("label", { class: "check also", hidden: !before }, also, before === 1 ? `Also for ${added[0].name}, which you just added` : `Also for the ${before} cards you just added`);
     const pick = (value, ...inside) => el("label", {}, el("input", { type: "radio", name, value, checked: value === from, onchange() { from = value; price.hidden = !hasOwnPrice(from); } }), el("span", {}, ...inside));
     const draw = () => { price.hidden = !hasOwnPrice(from); body.replaceChildren(
       el("fieldset", { class: "picks mine" }, el("legend", {}, "My purchases"), ...list.map((u) => pick(`p${u.id}`, el("b", {}, u.name), el("small", {}, [u.paid != null && typedMoney(u), many(u.cards, "card", "cards")].filter(Boolean).join(" · ")))),
         el("button", { class: "btn", type: "button", async onclick() { const made = await purchaseBox(); if (!made) return; try { list = (await ask("purchases")).filter((u) => !u.done); } catch {} from = `p${made}`; draw(); body.querySelector(":checked")?.focus(); } }, ico("plus"), "New purchase")),
       el("fieldset", { class: "picks" }, el("legend", {}, "Or only say where they're from"), pick("", "Don't know"), ...Object.entries(FROM).map(([v, text]) => pick(v, text))), price); };
-    draw(); return form("Done", [body], async () => { now.from = from; now.paid = price.hidden ? "" : paid.value.trim(); done(true); });
+    draw(); return form("Done", [body, alsoRow], async () => {
+      // Each keeps the price it got when it was added.
+      if (also.checked) for (const a of added) a.bought = (await ask("paid", { bought: a.bought, quantity: a.added, paid: hasOwnPrice(from) ? a.paidfor : "", currency: a.money, ...fromBody(from) })).bought;
+      now.from = from; now.paid = price.hidden ? "" : paid.value.trim(); done(true); });
   });
   return { buys: list };
 }
@@ -809,7 +813,7 @@ function overview(m, go, again) {
 
 async function moneyPage(mine) {
   const info = el("p"), wrong = el("p", { class: "wrong", role: "alert" }), body = el("div", { class: "scrolls money" });
-  main.className = ""; main.replaceChildren(el("div", { class: "left" }, topOf("Won or lost", info, el("button", { class: "btn", type: "button", onclick: async () => { if (await purchaseBox()) await draw(); } }, ico("plus"), "New purchase")), wrong, body));
+  main.className = ""; main.replaceChildren(el("div", { class: "left" }, topOf("Won or lost", info), wrong, body));
   const draw = async () => {
     let m; try { m = counted(await ask("money")); } catch (error) { wrong.textContent = error.message; return; }
     if (mine !== page) return;
@@ -833,12 +837,12 @@ async function moneyPage(mine) {
           el("button", { class: "btn", type: "button", onclick: async () => { await save(u, { done: !u.done }); await draw(); } }, u.done ? "Add more cards" : "All cards are added"),
           el("button", { class: "btn", type: "button", "aria-label": `Change ${u.name}`, onclick: async () => { if (await purchaseBox(u)) await draw(); } }, "Change"), drop));
     };
-    body.replaceChildren(el("div", { class: "tiles" },
+    body.replaceChildren(el("div", { class: "sums" },
       el("section", { class: "box" }, overview(m, (part) => { look.part = part; look.top = 0; if (keyOf(state.person.order.split(",")[0]) !== "color") { state.person.order = "color,name"; ask("order", { order: "color,name" }).catch(() => {}); } location.hash = "#cards"; }, draw)),
       tile("What you paid", m.paid, false, `${many(m.paid.cards, "card", "cards")}.${open}`, "Nothing here yet. Fill in what you paid when you add a card, or open a card you already have."),
       tile("Since you added them", m.began, true, `${many(m.began.cards, "card", "cards")} where you didn't fill in what you paid. They count from the Cardmarket price on the day you added them, so this isn't money you spent.`, "No cards here. This is for cards where you didn't fill in what you paid.")),
       m.rest > 0 && el("p", { class: "hint" }, `${many(m.rest, "card isn't", "cards aren't")} counted. There's no price to compare with, or you chose to leave them out.`) || "",
-      el("h2", { class: "part" }, "Boosters, boxes and decks"),
+      el("div", { class: "packtop" }, el("h2", {}, "Boosters, boxes and decks"), el("button", { class: "btn", type: "button", onclick: async () => { if (await purchaseBox()) await draw(); } }, ico("plus"), "New purchase")),
       m.purchases.length ? el("ul", { class: "packs" }, m.purchases.map(row)) : el("p", { class: "hint" }, "When you open a booster, a box, a case or a ready-made deck, make a purchase with one price for all of it. Then add its cards to it. It also works for a pile of old cards, when you only know about what they cost together."));
   };
   await draw();
@@ -896,7 +900,8 @@ async function generalGroup(box, mine) {
   const money = choose(Object.fromEntries(Object.keys({ DKK: 1, ...state.rate }).sort().map((c) => [c, `${names.of(c)} (${c})`])), me.currency, saved("currency", () => money, () => seen?.fill()));
   const views = choose({ pictures: "Pictures", list: "List" }, kept("view", "pictures"), () => { keep("view", views.value); tell("Saved"); });
   const sets = choose({ code: "Short code, such as M19", name: "Full name, such as Core Set 2019" }, me.sets, saved("sets", () => sets, () => seen?.fill()));
-  box.append(section(null, setting("Show prices in", "Prices come from Cardmarket in euros, and are changed with today's rate.", money), setting("My cards open as", "This device remembers it.", views), setting("Show sets as", small.matches ? "The full name takes more room." : "Hold the mouse over a short code to see the full name.", sets)));
+  const line = choose({ yes: "Show it", no: "Hide it" }, kept("from", "yes"), () => { keep("from", line.value); if (line.value === "no") { usual.from = ""; usual.paid = ""; } tell("Saved"); });
+  box.append(section(null, setting("Show prices in", "Prices come from Cardmarket in euros, and are changed with today's rate.", money), setting("My cards open as", "This device remembers it.", views), setting("Show sets as", small.matches ? "The full name takes more room." : "Hold the mouse over a short code to see the full name.", sets), setting("Where new cards are from", "The line on Add cards for a booster, a box or a price. This device remembers it.", line)));
   seen = await example(mine, "This is how a card shows");
 }
 async function themeGroup(box, mine) {

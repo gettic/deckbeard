@@ -37,7 +37,7 @@ All it does is put one small file, our template, in the folder where Unraid keep
 
    <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/unraid-5-docker.png" width="640" alt="Deckbeard in the Docker list, started and up-to-date">
 
-6. Open `http://YOUR-SERVER:21993` in your browser, with your server's own address in place of `YOUR-SERVER`. Deckbeard asks you to [make the first login](Log-in).
+6. Open `http://YOUR-SERVER:21993` in your browser, with your server's own address in place of `YOUR-SERVER`. Deckbeard asks you to [make the first login](Log-in). Do that right away, before you open it to the internet.
 
 Which folder is best for your collection? See [Where things are kept](Where-things-are-kept).
 

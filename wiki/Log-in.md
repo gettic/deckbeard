@@ -2,12 +2,14 @@ Everyone who uses your Deckbeard has their own login and their own cards.
 
 ## The first time
 
-The first person who logs in becomes the owner. To make sure that's you, and not a stranger who finds your page, Deckbeard asks for a code that only you can see.
+The first person who makes a login becomes the owner. So do this right after installing, and before you open Deckbeard to the internet.
 
-1. Open Deckbeard in your browser. It says **Make the first login**.
-2. On Unraid, go to the **Docker** page, click Deckbeard's icon, and choose **Logs**.
-3. Look for a code like `ABCD-EFGH-JKLM`. Is there more than one? Take the lowest one, because a new code is made every time Deckbeard starts.
-4. Type the code, your name and a password of at least 10 characters. A short sentence works well.
+1. Open Deckbeard at home. On Unraid, click its icon on the **Docker** page and choose **WebUI**. It says **Make the first login**.
+2. Choose a name and a password of at least 10 characters. A short sentence works well.
+
+That's all. After that, nobody else can make themselves the owner. You make the logins for your friends in **Settings**, under **Accounts**.
+
+**Does it ask for a code?** Then you're not opening it from home, for example because you use your own web address. Open it with **WebUI** instead, or take the code from the log: on the **Docker** page, click Deckbeard's icon, choose **Logs**, and look for a code like `ABCD-EFGH-JKLM`. Is there more than one? Take the lowest one.
 
 The first time, Deckbeard also gets the list of all Magic cards. That takes a minute or two. You can't add cards until it's ready.
 

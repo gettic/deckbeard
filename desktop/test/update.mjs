@@ -159,12 +159,28 @@ const server = spawn(process.execPath, ["--no-warnings", "../../server/app/main.
   env: { ...process.env, DATA: join(place, "data"), CONFIG: join(place, "config"), PORT: "21993", SCRYFALL: fake.base, RATES: `${fake.base}/rates`, LEAST_CARDS: "5", DOOR: "\\\\.\\pipe\\deckbeard" } });
 server.stdout.on("data", (d) => process.stdout.write(d));
 await sleep(3000);
+// Asks Windows itself which windows the program has, and uses them as a person would.
+const windows = (then = "") => execFileSync("powershell", ["-NoProfile", "-Command", `
+  Add-Type -TypeDefinition 'using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+  public static class W { public delegate bool F(IntPtr h, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumWindows(F f, IntPtr l); [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f); [DllImport("user32.dll")] public static extern IntPtr GetMenu(IntPtr h);
+    [DllImport("user32.dll")] public static extern uint GetMenuItemID(IntPtr m, int i); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+    public static List<IntPtr> Of(uint id) { var all = new List<IntPtr>(); EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); var s = new StringBuilder(99); GetWindowText(h, s, 99); if (p == id && IsWindowVisible(h) && s.ToString() == "Deckbeard") all.Add(h); return true; }, IntPtr.Zero); return all; } }'
+  $all = [W]::Of((Get-Process deckbeard).Id); $h = $all[0]; ${then}; "$($all.Count) $h"`]).toString().trim();
+let theWindow;
+const oneWindow = (when) => { const now = windows(); assert.match(now, /^1 /, `${now.split(" ")[0]} windows ${when}`); theWindow ??= now; assert.equal(now, theWindow, `Another window ${when}`); };
+const resize = (w, h) => windows(`[void][W]::SetWindowPos($h, 0, 0, 0, ${w}, ${h}, 0x16)`);
+const menu = () => windows("$m = [W]::GetMenu($h); [void][W]::PostMessage($h, 0x111, [IntPtr][int64][W]::GetMenuItemID($m, 0), 0)");
+const shot = (name) => execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\\pictures\\window-${name}.png")`]);
 const cardsPage = async () => {
   for (let i = 0; i < 40; i++) { const p = browser.contexts()[0].pages().find((q) => q.url().startsWith("http://127.0.0.1:21993")); if (p) return p; await sleep(500); }
   throw new Error(`Your cards didn't open. ${await text(page, "problem")}`);
 };
 const problem = (part) => page.waitForFunction((p) => document.getElementById("problem").textContent.includes(p), part, { timeout: 60000 });
 const tryAddress = async (address) => { await page.fill("#address", address); await page.click("#open"); };
+oneWindow("at the start");
 await tryAddress("not an address"); await problem("That isn't an address");
 await tryAddress("127.0.0.1:9"); await problem("Nothing answers");
 await tryAddress(fake.base); await problem("it isn't Deckbeard");
@@ -181,6 +197,24 @@ const cards = await cardsPage();
 await cards.getByRole("heading", { name: "Make the first login" }).waitFor();
 assert.equal(await cards.getByRole("link", { name: "Download the PC program" }).filter({ visible: true }).count(), 0, "It offers the program inside the program");
 await cards.screenshot({ path: "pictures/cards-window.png" });
+oneWindow("after Open my cards");
+const covered = () => cards.evaluate(() => [innerWidth, innerHeight]), whole = () => page.evaluate(() => [innerWidth, innerHeight]);
+for (let i = 0; i < 20 && String(await covered()) !== String(await whole()); i++) await sleep(500);
+assert.deepEqual(await covered(), await whole(), "Your cards don't fill the window");
+// A new version: a line under your cards, and Later puts it away.
+await page.evaluate(() => { document.getElementById("update").hidden = false; line(); });
+await sleep(1500); const strip = await page.evaluate(() => document.querySelector("footer").offsetHeight);
+assert.ok(Math.abs((await whole())[1] - (await covered())[1] - strip) <= 2, `The line has no room: ${await whole()} and ${await covered()}, needs ${strip}`);
+await shot("line"); await page.evaluate(() => document.getElementById("later").click()); await sleep(1000);
+assert.deepEqual(await covered(), await whole(), "Later doesn't put the line away");
+await page.evaluate(() => { document.getElementById("update").hidden = true; });
+// Another size: your cards keep filling it.
+resize(900, 640); await sleep(1500); assert.deepEqual(await covered(), await whole(), "Your cards don't follow the window"); await shot("smaller"); oneWindow("after another size");
+// The menu shows the address again, and back.
+menu(); await page.waitForFunction(() => !document.getElementById("back").hidden, null, { timeout: 10000 }); await sleep(500); await shot("address-again"); oneWindow("after Server and updates");
+assert.equal(await cards.evaluate(() => document.visibilityState), "hidden", "Your cards still cover the address");
+await page.click("#back"); await sleep(1000); assert.equal(await cards.evaluate(() => document.visibilityState), "visible"); oneWindow("after Back to my cards");
+console.log("It stays one window, also with another size, the address and a new version");
 for (const command of ["install_update", "check_for_update", "saved_server", "open_server", "tell_us"]) {
   const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);
   assert.match(got, /^refused/, `The server's page may use ${command}`);
@@ -199,6 +233,7 @@ const again = async () => {
 };
 await again();
 let inside = await cardsPage(); await inside.getByRole("heading", { name: "Make the first login" }).waitFor();
+theWindow = undefined; oneWindow("when it opens your cards by itself");
 console.log("Next time it opens your cards by itself");
 const secret = "a long enough password", logIn = async () => { await inside.getByLabel("Name", { exact: true }).fill("Merlin"); await inside.getByLabel("Password").fill(secret); await inside.getByRole("button", { name: "Log in" }).click(); };
 assert.equal(await inside.getByLabel("Code from the log").count(), 0, "It asks for the code at home"); await inside.getByLabel("Your name").fill("Merlin"); await inside.getByLabel("Password").fill(secret);
@@ -212,6 +247,7 @@ await sleep(35000); await again();
 inside = await cardsPage(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await inside.goto(new URL("#me/accounts", inside.url()).href); await inside.getByRole("button", { name: "Log out" }).click();
 await inside.getByRole("heading", { name: "Log in" }).waitFor(); assert.equal(await inside.getByLabel("Name", { exact: true }).inputValue(), "Merlin");
+theWindow = undefined; oneWindow("after logging out");
 console.log("With it you stay logged in, and your name is remembered");
 server.kill(); await sleep(1000);
 await again();

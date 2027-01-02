@@ -9,6 +9,7 @@
 **Use it**
 - [Log in](Log-in)
 - [Your cards](Your-cards)
+- [What you paid](What-you-paid)
 - [Backups](Backups)
 
 **Good to know**

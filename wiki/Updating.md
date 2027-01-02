@@ -18,4 +18,4 @@ Nothing is downloaded before you click. The program only accepts updates that re
 2. Click **Check for Updates** at the bottom.
 3. If there is a new version, click **apply update** next to Deckbeard.
 
-**Coming from 0.0.4 or older?** Then you make the first login once, with a code from the log. [Here is how](Log-in#the-first-time).
+**Coming from 0.0.4 or older?** Then you make the first login once, with a name and a password. [Here is how](Log-in#the-first-time).

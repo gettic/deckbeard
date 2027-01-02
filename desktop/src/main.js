@@ -7,6 +7,15 @@ let lastTry = 0;
 let busy = false;
 let told = "";
 
+// Your cards lie on top of this page. They make room for the line at the bottom, until you say later.
+let open = false;
+function line() {
+  const on = open && !el("update").hidden;
+  el("later").hidden = !on;
+  if (on) invoke("show_line", { height: document.querySelector("footer").offsetHeight }).catch(console.error);
+}
+function back() { el("later").hidden = true; open = true; invoke("back_to_cards").catch(console.error); }
+
 // "quiet" is a look by itself: it only changes the text when there is something to tell.
 async function check(quiet) {
   if (busy) return;
@@ -21,8 +30,8 @@ async function check(quiet) {
       ? `Version ${found.version} is ready. ${found.notes}`.trim()
       : `You have the newest version. Last checked at ${time}.`);
     el("update").hidden = !found;
-    // Shown once for each new version, when your cards cover this window.
-    if (found && found.version !== told) { told = found.version; invoke("show_home").catch(console.error); }
+    // Shown once for each new version, in a line under your cards.
+    if (found && found.version !== told) { told = found.version; line(); }
   } catch (error) {
     console.error(error);
     if (!quiet) say("Couldn't look for a new version. Is the internet on?");
@@ -52,8 +61,14 @@ async function update() {
 const lookAfter = (time) => { if (Date.now() - lastTry >= time) check(true); };
 setInterval(() => lookAfter(60 * minute), minute);
 window.addEventListener("focus", () => lookAfter(10 * minute));
-// The window with your cards tells us when you come back to it.
+// Also when you come back while your cards are on top.
 window.__TAURI__.event.listen("back", () => lookAfter(10 * minute));
+
+window.addEventListener("resize", () => { if (!el("later").hidden) line(); });
+// "Server and updates" in the menu shows this page again.
+window.__TAURI__.event.listen("home", () => { open = false; el("later").hidden = true; el("back").hidden = false; el("open").textContent = "Open my cards"; el("address").focus(); });
+el("later").addEventListener("click", back);
+el("back").addEventListener("click", back);
 
 el("update").addEventListener("click", update);
 el("check").addEventListener("click", () => check());
@@ -82,6 +97,9 @@ async function openServer(alone) {
     } else {
       await invoke("open_server", { url: found.url, id: found.id });
       el("address").value = found.url;
+      label = "Opening your cards…";
+      open = true;
+      setTimeout(line, 3000); // a new version that was found before your cards were there
     }
   } catch (error) {
     warned = "";
