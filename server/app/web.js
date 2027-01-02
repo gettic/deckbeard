@@ -56,10 +56,12 @@ export function makeWeb(app, { site, version }) {
   };
   const today = async (db, printing, finish) => (await db.get(`SELECT ${PRICE.replaceAll("o.finish", "?")} price FROM printings p WHERE p.id = ?`, finish, printing))?.price ?? null;
 
+  // Counts what each person changed, so a page that's open on another device knows it's behind. It starts at the clock, so it also goes up after a restart.
+  const counts = new Map(), began = Date.now(), countOf = (person) => person && (counts.get(person.id) ?? began);
   const firstLogin = async (home) => { const first = !(await app.logins.hasOwner()); return { first, code: first && !home }; };
   const open = {
-    "GET state": async ({ person, home }) => app.trouble ? { trouble: app.trouble }
-      : { version, id: app.store.id, person, ...await firstLogin(home), cards: app.cards, rate: app.rate() },
+    "GET state": async ({ person, home, changes }) => app.trouble ? { trouble: app.trouble }
+      : { version, id: app.store.id, person, ...await firstLogin(home), changes, cards: app.cards, rate: app.rate() },
     "POST first": async ({ body, enter, home }) => enter(await app.logins.first(body, home)),
     "POST login": async ({ body, known, enter }) => enter(await app.logins.login(body, known)),
     "POST code": async ({ body, known, enter }) => enter(await app.logins.code(body, known)),
@@ -251,7 +253,7 @@ export function makeWeb(app, { site, version }) {
       const work = (Object.hasOwn(open, name) && open[name]) || (Object.hasOwn(inside, name) && inside[name]);
       if (app.trouble && name !== "GET state") throw new Refused(503, "Deckbeard can't open your collection right now.");
       const token = cookies.deckbeard;
-      const person = app.trouble ? null : await app.logins.who(token);
+      const person = app.trouble ? null : await app.logins.who(token, name === "GET state" && url.searchParams.has("look"));
       // Without an age the browser forgets it when it closes. 400 days is the most a browser allows, and it starts over each time you use it.
       const set = [];
       const cookie = (k, v, age) => set.push(`${k}=${v}; Path=/; HttpOnly; SameSite=Lax${age == null ? "" : `; Max-Age=${age}`}${secure ? "; Secure" : ""}`);
@@ -275,7 +277,7 @@ export function makeWeb(app, { site, version }) {
       }
       if (!work) throw new Refused(404, "There is nothing here.");
       const result = await work({
-        person, token, home: atHome(req), query: url.searchParams, known: cookies.deckbeard_known,
+        person, token, changes: countOf(person), home: atHome(req), query: url.searchParams, known: cookies.deckbeard_known,
         body: req.method === "POST" ? await readBody(req) : {},
         enter: async ({ ticket, token: fresh, stay, person: who }) => {
           if (ticket) return { ticket }; // only half logged in
@@ -284,6 +286,7 @@ export function makeWeb(app, { site, version }) {
         },
         leave: () => cookie("deckbeard", "", 0),
       });
+      if (person && req.method === "POST") { counts.set(person.id, countOf(person) + 1); res.setHeader("X-Changes", countOf(person)); }
       say(200, result, set.length ? { "Set-Cookie": set } : {});
     } catch (error) {
       if (res.headersSent) return res.destroy();

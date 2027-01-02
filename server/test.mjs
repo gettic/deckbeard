@@ -12,7 +12,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 const problems = [];
 const open = async (options) => {
   const page = await browser.newPage(options);
-  page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/status of (401|403)/.test(m.text())) problems.push(m.text()); });
+  page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/status of (401|403|409)/.test(m.text())) problems.push(m.text()); });
   page.on("pageerror", (e) => problems.push(String(e)));
   await page.goto(home); return page;
 };
@@ -29,11 +29,18 @@ await page.getByRole("heading", { name: "Make the first login" }).waitFor();
 assert.equal(await page.getByRole("link", { name: "Download the PC program" }).count(), 1);
 await look(page, "first-login");
 assert.equal(await page.getByLabel("Code from the log").count(), 0, "It asks for the code at home");
+const late = await open({ viewport: { width: 1280, height: 800 } }), later = await open({ viewport: { width: 1280, height: 800 } }); // left open on other devices
+const comeBack = (p) => p.evaluate(() => dispatchEvent(new Event("focus")));
 await page.getByLabel("Your name").fill("Merlin");
 await page.getByLabel("Password").fill(password);
 await page.getByRole("button", { name: "Make my login" }).click();
 await page.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await look(page, "empty");
+await comeBack(late); await late.getByRole("heading", { name: "Log in" }).waitFor(); await late.getByText("The first login has just been made").waitFor(); await look(late, "first-login-made-elsewhere");
+await later.evaluate(() => { const real = fetch; window.fetch = (u, o) => String(u).includes("state?look") && !window.sent ? new Promise(() => {}) : real(u, o).then((r) => { if (String(u).endsWith("first")) window.sent = true; return r; }); });
+await later.getByLabel("Your name").fill("Mordred"); await later.getByLabel("Password").fill(password); await later.getByRole("button", { name: "Make my login" }).click();
+await later.getByText("The first login has just been made").waitFor(); await later.getByRole("button", { name: "Log in" }).waitFor(); await later.close();
+await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password").fill(password); await late.getByRole("button", { name: "Log in" }).click(); await late.getByRole("heading", { name: "Your box is empty" }).waitFor();
 
 // Only the keyboard: find a card, choose the version by its number, add it, and the next one.
 await page.getByRole("link", { name: "Add your first card" }).press("Enter");
@@ -270,6 +277,12 @@ await box.getByRole("button", { name: "Delete Test box" }).click(); await page.g
 // The line can be hidden, and then nothing is filled in behind your back.
 await page.getByRole("link", { name: "Settings" }).first().click(); await page.getByLabel("Where new cards are from").selectOption("no");
 await page.getByRole("link", { name: "Add cards", exact: true }).first().click(); await putOne("263"); assert.ok(await page.locator(".from").isHidden(), "The line is still there");
+// Cards changed on one device show up on the other, and a password changed there logs this one out.
+await late.getByLabel("Name", { exact: true }).or(late.getByText(/worth about/)).first().waitFor();
+if (await late.getByLabel("Name", { exact: true }).isVisible()) { await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password").fill(password); await late.getByRole("button", { name: "Log in" }).click(); }
+await comeBack(late); const sumOf = (p) => p.getByText(/worth about/).first().innerText().then((t) => t.match(/^[\d.]+/)[0]); await late.getByText(/worth about/).first().waitFor(); await late.waitForTimeout(1500); const had = Number(await sumOf(late));
+await putOne("263"); await comeBack(late); await late.getByText(new RegExp(`^${had + 1} cards, worth about`)).waitFor();
+await late.context().clearCookies(); await comeBack(late); await late.getByText("You're logged out on this device").waitFor(); await look(late, "logged-out-elsewhere"); await late.close();
 // On the phone the ring is above the cards.
 await phone.locator(".ring-home .ring").waitFor(); await look(phone, "phone-ring"); await phone.getByRole("link", { name: /^See / }).tap(); await phone.getByRole("heading", { name: "Won or lost" }).waitFor(); await look(phone, "phone-won-or-lost");
 

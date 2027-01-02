@@ -69,6 +69,10 @@ test("the first login: at home only a name and a password, from outside also the
   // From now on it's closed, also at home and with the right code.
   for (const headers of [{}, outside]) assert.equal((await stranger.go("first", { code: codeIn(log), name: "Thief", password: secret }, headers)).status, 409);
   assert.equal((await stranger.go("state")).body.first, false);
+  // A page on another device sees that something changed, but only for its own person.
+  const changes = async () => (await owner.go("state?look")).body.changes, before = await changes(); assert.equal(await changes(), before);
+  const answer = await owner.go("show", { show: "side" }); assert.equal(Number(answer.headers.get("x-changes")), before + 1); assert.equal(await changes(), before + 1);
+  assert.equal((await stranger.go("state")).body.changes ?? null, null);
 });
 
 test("another website can't act in your name", async () => {

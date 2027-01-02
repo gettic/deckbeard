@@ -1,6 +1,8 @@
 // All of Deckbeard's pages. Text from cards and people is only ever put in as text, never as HTML.
 const main = document.querySelector("#main"), said = document.querySelector("#said");
 let state = {}, page = 0;
+let seen = 0, behind = false, note = ""; // what this page knows of your changes, if another device changed more, and a line for the login page
+const OUT = "You're logged out on this device. Log in to go on.";
 const small = matchMedia("(max-width: 1100px)"), wide = matchMedia("(min-width: 1600px)"), foot = document.querySelector("footer");
 
 /** el("p", { class: "quiet" }, "text", other) */
@@ -22,9 +24,10 @@ async function ask(path, body) {
   try {
     answer = await fetch(`api/${path}`, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Deckbeard": "1" }, body: JSON.stringify(body) });
   } catch { throw new Error("Deckbeard's server doesn't answer. Check that it's running, and try again."); }
-  const result = await answer.json().catch(() => ({}));
+  const result = await answer.json().catch(() => ({})), changes = Number(answer.headers.get("X-Changes"));
+  if (changes) { if (changes > seen + 1) behind = true; seen = Math.max(seen, changes); }
   if (answer.ok) return result;
-  if (answer.status === 401 && state.person) { state.person = null; show(); }
+  if (answer.status === 401 && state.person) { state.person = null; note = OUT; show(); }
   if (result.must && state.person && !state.person.must) { state.person.must = true; show(); } // the owner just asked everyone for two-step login
   throw new Error(result.error ?? "Something went wrong. Try again.");
 }
@@ -113,13 +116,14 @@ let typed = null; // the password, only until the next page, for who has to set 
 async function enter(path, body, stay) {
   const { ticket } = await ask(path, { ...body, ...(stay && { stay: stay.checked }) }); if (stay) keep("stay", stay.checked ? "yes" : "");
   if (ticket) return codePage(ticket);
-  typed = body.password ?? null; state = await ask("state"); toCards(); }
+  typed = body.password ?? null; state = await ask("state"); seen = state.changes ?? 0; toCards(); }
 
 function door(title, ...inside) {
   document.body.className = "out";
   main.className = "";
   main.replaceChildren(el("div", { class: "door" }, el("img", { src: "wizard-login.webp", alt: "", width: 1204, height: 2260 }),
-    el("div", { class: "box" }, el("h1", {}, "Deckbeard"), el("p", { class: "tag" }, "All your Magic cards in one place."), el("h2", {}, title), inside), foot));
+    el("div", { class: "box" }, el("h1", {}, "Deckbeard"), el("p", { class: "tag" }, "All your Magic cards in one place."), el("h2", {}, title), note && el("p", { class: "note", role: "status" }, note), inside), foot));
+  note = "";
 }
 /** The PC program, for someone on a PC who doesn't use it yet. The program itself says that it's there. */
 const phone = matchMedia("(hover: none)").matches || /Android|iPhone|iPad/.test(navigator.userAgent), program = !!window.deckbeardProgram;
@@ -133,7 +137,7 @@ function firstPage() {
   door("Make the first login", code ? el("p", {}, "You're not opening this from home, so it needs a code from the log of your server. Or open it at home instead, such as with WebUI on Unraid. Then you don't need the code.")
     : el("p", {}, "This one is yours: whoever makes it runs this Deckbeard. Do it before you open Deckbeard to the internet."),
     form("Make my login", [code && field("Code from the log", code), field("Your name", name), field("Password", pass, "At least 10 characters. A short sentence works well."), stay.row],
-      () => enter("first", { code: code ? code.value : undefined, name: name.value, password: pass.value }, stay)), getProgram());
+      async () => { try { await enter("first", { code: code ? code.value : undefined, name: name.value, password: pass.value }, stay); } catch (error) { await lookAgain(); if (state.first) throw error; } }), getProgram());
 }
 function loginPage() {
   const name = nameBox(), pass = password("current-password"), remember = tick("remember", "Remember my username"), stay = stayBox();
@@ -198,7 +202,7 @@ function mustPage() {
   door("Turn on two-step login", el("p", {}, "Whoever runs this Deckbeard wants everyone to use it. It takes a minute. From then on, a stolen password isn't enough to get in."), box, el("div", {}, el("button", { class: "link", type: "button", onclick: logOut }, "Log out")));
   main.firstChild.classList.add("wide"); setUp(box, () => { state.person.must = false; state.person.twostep = true; show(); }, pass);
 }
-async function logOut() { try { await ask("logout", {}); } catch {} state.person = null; added.length = 0; Object.assign(look, { q: "", part: null, card: null, open: false, count: 0, top: 0 }); toCards(); }
+async function logOut() { note = ""; try { await ask("logout", {}); } catch {} state.person = null; added.length = 0; Object.assign(look, { q: "", part: null, card: null, open: false, count: 0, top: 0 }); toCards(); }
 function forgotPage() {
   const code = codeBox(), pass = password("new-password"), stay = stayBox();
   door("New password", el("p", {}, "Ask whoever runs the server for a code. They can make one in Settings, under Accounts. Do you run it yourself? On Unraid: click Deckbeard's icon on the Docker page, then Console, and type: deckbeard new-password"),
@@ -1002,6 +1006,27 @@ function show() {
 addEventListener("hashchange", () => { if (location.hash === "#main") return; scrollTo(0, 0); show(); if (!main.contains(document.activeElement)) main.focus({ preventScroll: true }); });
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); main.focus(); });
 async function start() {
-  try { state = await ask("state"); show(); } catch (error) { door("Can't reach the server", el("p", {}, error.message), el("button", { class: "btn p", onclick: start }, "Try again")); }
+  try { state = await ask("state"); seen = state.changes ?? 0; show(); } catch (error) { door("Can't reach the server", el("p", {}, error.message), el("button", { class: "btn p", onclick: start }, "Try again")); }
 }
+/** Something can change on another device while this page is open: the first login is made, you're logged out, you add a card there, or the server gets a new version. */
+async function lookAgain() {
+  const was = state, door = (s) => s.trouble ? "trouble" : s.first ? `first ${s.code}` : s.person ? `in ${s.person.id} ${s.person.must}` : "login";
+  let now; try { now = await ask("state?look"); } catch { return; }
+  if (state !== was || !was.version && !was.trouble) return; // you did something in the meantime
+  // Never while you're typing or have something open. Then it waits until you're done.
+  const busy = look.open || document.querySelector("dialog[open], .pan.full, main [aria-expanded=true]") || document.activeElement?.matches("input, textarea, select") && document.activeElement.value;
+  if (now.version && was.version && now.version !== was.version) { if (!busy) location.reload(); return; }
+  if (door(now) !== door(was)) {
+    note = was.first && !now.first && !now.person ? "The first login has just been made, so this is now the normal login page. Log in with that name and password." : was.person && !now.person && !now.first ? OUT : "";
+    state = now; seen = now.changes ?? 0; behind = false; return show();
+  }
+  if (now.changes > seen) behind = true;
+  if (!behind || busy || !now.person) return;
+  const showing = location.hash.slice(1).split("/")[0] || "cards"; state = now; seen = now.changes; behind = false;
+  if (["cards", "card", "money"].includes(showing)) show();
+}
+setInterval(() => { if (!document.hidden) lookAgain(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lookAgain(); });
+addEventListener("focus", () => lookAgain());
+
 start();

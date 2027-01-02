@@ -249,11 +249,12 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     /** Changes when the password does. Useless for logging in by itself. */
     knownMark: (person) => hashOf(`known:${store.id}:${person.id}:${person.password}`),
     async markFor(id) { const p = await store.get("SELECT id, password FROM people WHERE id = ?", id); return p && this.knownMark(p); },
-    async who(token) {
+    /** A page that only looks if something changed doesn't count as using it, or an open page stays logged in forever. */
+    async who(token, looking) {
       if (!token) return null;
       const row = await store.get(`SELECT p.id, p.name, p.owner, p.currency, p.sort, p.panel, p.sets, p.show, p.totp IS NOT NULL twostep, (${EVERYONE}) everyone, l.used, l.stay FROM devices.logins l JOIN people p ON p.id = l.person WHERE l.token = ? AND NOT (${OLD})`, hashOf(token), now());
       if (!row) return null;
-      const again = now() - row.used > DAY / 24;
+      const again = !looking && now() - row.used > DAY / 24;
       if (again) await store.run("UPDATE devices.logins SET used = ? WHERE token = ?", now(), hashOf(token));
       return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show, stay: !!row.stay, again, twostep: !!row.twostep, must: !!row.everyone && !row.twostep };
     },

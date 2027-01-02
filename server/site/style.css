@@ -233,5 +233,5 @@ em.on{padding:2px 9px;border:1px solid #4d6b43;border-radius:4px;color:#a9cf97;f
 .door{overflow:clip}.door>img{width:100%;height:auto;margin-bottom:calc((1472 - 2260)/1204*100%);mask:none}
 @media(max-width:1100px){.door>img{width:210px;margin:0 auto calc(210px*(1472 - 2260)/1204 - 34px)}}
 .out:has(.door){overflow-x:clip}
-.nw{color:inherit!important;font-size:inherit!important}.tile .big{font-size:34px}
+.door .box>.note{padding:12px 16px;border-left:3px solid var(--red);background:#1e1614;color:var(--text)}.nw{color:inherit!important;font-size:inherit!important}.tile .big{font-size:34px}
 @media(max-width:1100px){.nums{justify-content:flex-start;gap:12px 28px}.tile .big{font-size:28px}}
