@@ -279,7 +279,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 See what your collection is worth over time, and save a list with values, for example for your insurance
 - 📝 Prices for sealed boxes
-- 📝 More about your purchases: a case with boxes in it, the best cards you pulled, and what pays off best for you: boxes, singles or ready-made decks
+- 📝 More about your purchases: a case with boxes in it, and what pays off best for you: boxes, singles or ready-made decks
+- 📝 A wall with the best cards you ever pulled. Add a note, such as which tournament it was at, and your own pictures from that day
 - 📝 Write down what you got for a card you sold or traded, so it counts for the box it came from
 - 📝 A want list, with a message when a card gets cheaper
 - 📝 Mark cards as "bought, on its way" so you don't buy twice
@@ -304,7 +305,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Your own tags on cards, for one deck or for all decks
 - 📝 Save a group of cards you often use together, and add them in one go
 - 📝 Keep older versions of a deck, so you can compare them or go back
-- 💡 "Suggest me decks": see which decks from other players you already own the most cards for, such as "You own 71 of 100", and what is missing. Only from websites that let us
+- 📝 "Make this deck cheaper": say what you want to spend, and get swaps for the expensive cards you don't have. Cards you own come first, and you say yes or no to each swap. You can also swap just one card
 
 🧪 **You can test:** Change a deck, and go back to the older version.
 
@@ -314,7 +315,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Suggestions for cards you already own, with the box they are in
 - 📝 Search by meaning: type "cards that reward me for sacrificing creatures" and see cards that fit, also among your own
 - 📝 "This new card fits in one of your decks"
-- 📝 "Which decks can I nearly build?"
+- 📝 "Which decks can I nearly build?" See how many of the cards you own, such as "You own 71 of 100", what is missing and what that costs. Also decks from other players, but only from websites that let us
 - 📝 New set out? See only the cards that fit your decks
 - 📝 One buying list for all your decks: which card helps the most
 
@@ -361,6 +362,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 Choose what your friends can see: nothing, your decks, or your collection too
 - 📝 See what your friends own, if they allow it
+- 📝 Your friends' best pulls on the wall, next to yours. You choose who sees your pictures
 - 📝 Make a deck private, public, or only for people with the link
 - 📝 Copy a friend's deck and make your own version
 - 📝 Other themes to choose from, for each person
