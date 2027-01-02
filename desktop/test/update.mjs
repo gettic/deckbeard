@@ -234,8 +234,12 @@ const leads = async (name, how) => {
 await leads("same", (a) => a.click()); await leads("new-window", (a) => a.click()); await leads("middle", (a) => a.click({ button: "middle" })); await leads("control", (a) => a.click({ modifiers: ["Control"] }));
 await leads("script", () => cards.evaluate(() => { window.open("http://127.0.0.1:8099/script?idProduct=1&from=deckbeard", "_blank", "noopener"); }));
 await sleep(3000); for (const n of ["new-window", "middle", "control", "script"]) assert.equal(came.filter((u) => u.startsWith(`/${n}?`)).length, 1, `${n} opened more than once`);
-for (const [name, part] of [["Help", "deckbeard/wiki"], ["Tell us if something is wrong", "where=The+web+page"], ["See how it's made", "https://github.com/gettic/deckbeard"]]) {
-  await cards.getByRole("link", { name }).click(); for (let i = 0; i < 20 && !opened().includes(part); i++) await sleep(1000); assert.ok(opened().includes(part), `${name} did not open in the browser`);
+// The page's own links, with the real address first changed to the small website: a browser that is already open shows no address to look for.
+for (const [name, part] of [["Help", "/gettic/deckbeard/wiki"], ["Tell us if something is wrong", "where=The+web+page"], ["See how it's made", "/gettic/deckbeard"]]) {
+  const link = cards.getByRole("link", { name }), before = came.length; assert.match(await link.getAttribute("href"), /^https:\/\/github\.com\//);
+  await link.evaluate((a) => { a.href = a.href.replace("https://github.com", "http://127.0.0.1:8099"); }); await link.click();
+  const arrived = () => came.slice(before).some((u) => part.startsWith("/") ? u === part : u.includes(part)); for (let i = 0; i < 40 && !arrived(); i++) await sleep(500);
+  assert.ok(arrived(), `${name} did not open in the browser. It got: ${came.slice(before)}`);
 }
 console.log("All links to other websites open in the browser");
 await cards.evaluate(() => dispatchEvent(new CustomEvent("deckbeard-link", { detail: "https://www.cardmarket.com/en/Magic" }))); await cards.getByRole("heading", { name: "Your browser didn't open" }).waitFor(); await cards.screenshot({ path: "pictures/no-browser.png" });
