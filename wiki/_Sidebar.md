@@ -14,6 +14,7 @@
 - [Backups](Backups)
 
 **Good to know**
+- [What's new](Whats-new)
 - [What works now](What-works-now)
 - [Is it safe?](Is-it-safe)
 - [Where things are kept](Where-things-are-kept)
