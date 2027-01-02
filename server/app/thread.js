@@ -11,14 +11,15 @@ export async function openAside(data, config) {
   const send = (what) => new Promise((ok, no) => { const n = ++count; waiting.set(n, { ok, no, since: Date.now() }); worker.postMessage({ n, ...what }); });
   worker.on("message", ({ n, answer, error }) => {
     const w = waiting.get(n); waiting.delete(n);
+    if (n === 0 && error) closed = true; // it couldn't open, and then it stops by itself: sometimes before anyone heard why
     if (error) w.no(Object.assign(new Error(error.message), error)); else w.ok(answer);
   });
   const id = await new Promise((ok, no) => {
     waiting.set(0, { ok, no, since: Date.now() });
     // Without its database Deckbeard can't go on, so then it stops, and your server starts it again.
     worker.on("error", (error) => { if (waiting.has(0)) no(error); else throw error; });
-    worker.on("exit", () => { if (!closed && !waiting.has(0)) throw new Error("The database stopped."); });
-  }).catch((error) => { closed = true; throw error; });
+    worker.on("exit", () => { const stopped = new Error("The database stopped."); if (waiting.has(0)) no(stopped); else if (!closed) throw stopped; });
+  });
   const asks = (t) => Object.fromEntries(["all", "get", "run"].map((call) => [call, (...args) => send({ call, args, t })]));
   return {
     id,
