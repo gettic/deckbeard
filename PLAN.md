@@ -803,6 +803,16 @@ On a phone, Cards, Decks, Add, Storage and More are at the bottom, where a thumb
 - "My account" and "People" are one group, Accounts (Gettic, 2 January).
 - My collection is sorted by color, then A to Z, because that is Gettic's own order. "Newest first" and others are a choice.
 
+**What you paid, and if you've won or lost money (Gettic, 2 January). Not built yet.** Suggested as a small 0.1.1, because what isn't saved when you add a card can't be filled in later.
+- Now there is one line per version, foil, condition and language. Adding a second copy overwrites the date of the first, and no price is kept.
+- **New:** a table `bought` under each line, with one row for every time you add cards: how many, the date, what you paid for each with its currency (may be empty, and 0 means a gift), and that day's Cardmarket price in euros. The numbers in `bought` always add up to the number on the line, and both are saved together or not at all.
+- **Adding:** one extra field, "What you paid for each", in your own currency. You may skip it, so adding stays fast, also later with the webcam.
+- **Win or loss:** today's price minus what you paid, on the card and for the whole collection, with today's exchange rate. Cards without a paid price aren't counted, and it says how many. Next to it: the change since the day you added them, which needs no typing.
+- **Changing and removing:** when copies become foil or another condition, their rows move along with date and price. The minus button and Undo take the newest ones first. On the card you can see each purchase, fix it, or choose which one to remove.
+- **Cards added in 0.1.0:** each line gets one row with the date it has now, and no paid price. That day's price isn't known, so it stays empty instead of a guess. You can fill in the paid price afterwards. Before the change, Deckbeard makes a backup.
+- **ManaBox files (0.4.0):** the export has the purchase price and its currency, so those can come along. Its [guide](https://manabox.app/guides/collection/import-export/) calls the second one "Purchase currency", while someone who posted a real file has "Purchase price currency", so we accept both. Not tried with a file of our own.
+- **Tests:** the numbers always add up, also after changing, undoing and stopping hard; the update from a 0.1.0 collection; a gift; another currency; a card without a price today.
+
 **Where the cards are kept (Gettic asked, 1 January):** in SQLite, a database that is one file inside Deckbeard. No MySQL needed: nothing to install, no password, easy to back up, and plenty fast for a group of friends. Deck Lotus uses it too.
 - **Which folder (Gettic, 1 January): the collection lives in `/data`,** the folder you chose. We had proposed `/config`, and Gettic said no, because then there is no reason to have a data folder.
 - **Made as safe as possible there.** Unraid puts an extra layer between programs and its shares, and people have reported damaged databases there, mostly with older versions. We found no official word that it is safe or unsafe. So:

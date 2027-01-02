@@ -179,6 +179,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 ## Version 0.11.0
 **Know what you have.** What it is worth, what you want, and what is on its way.
 
+- 📝 What you paid for a card, and if you've won or lost money on it, for one card and for everything
 - 📝 See what your collection is worth over time, and save a list with values, for example for your insurance
 - 📝 Prices for sealed boxes
 - 📝 A want list, with a message when a card gets cheaper
