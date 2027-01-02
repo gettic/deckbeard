@@ -309,6 +309,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 See only your spares, for trading
 - 📝 More places for the copy outside your house: OneDrive, Dropbox, Proton Drive, your own second server and many more
 - 📝 "Tell me when it's cheap enough": set a price for a deck you want to finish, and get a message when the cards you still miss cost less than that
+- 📝 A warning when a card you own or want is printed again, because then its price often drops
 
 🧪 **You can test:** Put a few cards on your want list. Do the values look right?
 
@@ -350,6 +351,10 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Your commanders: every card you own that can lead a deck, and how many of your cards fit with it
 - 📝 "Not this one again": hide a commander or a kind of deck from all suggestions. A list under Settings shows what you've hidden, and there you bring it back
 - 📝 Improve a ready-made deck, only when you ask for it: choose an amount, get a few changes, and always see what differs from the deck you bought
+- 📝 Decks at the same time, on a page of its own: which of your decks can all be built side by side with the cards you have, and not just two or three of them
+- 📝 Surprise me: several decks you could build, instead of just one
+- 📝 The first five cards to buy for a deck, the ones that help it most
+- 📝 Swipe through decks to find one you like. Made for the phone first, and it works on the PC too
 
 🧪 **You can test:** Ask for cards for one of your decks. Are they any good?
 
