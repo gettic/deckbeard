@@ -80,6 +80,7 @@ export function openStore(data, config) {
     throw new Trouble("damaged", "The collection file is damaged.");
   }
 
+  db.function("dayof", { deterministic: true }, (added) => added && here(added).day); // just after midnight it's already the next day
   const at = db.prepare("PRAGMA user_version").get().user_version;
   if (at > STEPS.length) { db.close(); throw new Trouble("newer", "This collection was used by a newer Deckbeard."); }
   // A copy from before a new version changes anything.
@@ -132,7 +133,7 @@ export function openStore(data, config) {
       return false;
     }),
     /** A checked copy of the collection. It only gets its real name when it is whole. */
-    backup: (day = new Date().toISOString().slice(0, 10)) => turn(() => {
+    backup: (day = here().day) => turn(() => {
       const made = [];
       for (const [folder, keep] of [[join(data, "backups"), 14], [join(config, "backups"), 7]]) {
         mkdirSync(folder, { recursive: true });
@@ -149,6 +150,12 @@ export function openStore(data, config) {
     }),
     close: () => turn(() => db.close()),
   };
+}
+
+/** The day and the time on your server's own clock. Unraid tells us its time zone. The collection itself keeps world time (UTC). */
+export function here(at = new Date()) {
+  const d = typeof at === "string" ? new Date(`${at.replace(" ", "T")}Z`) : at, two = (n) => String(n).padStart(2, "0");
+  return { day: `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`, time: `${two(d.getHours())}:${two(d.getMinutes())}` };
 }
 
 const backups = (folder) => existsSync(folder)

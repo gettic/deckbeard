@@ -17,7 +17,7 @@ const KEYS = {
   rarity: { by: [`-${among("rarity", "common", "uncommon", "rare", "mythic", "special", "bonus")}`], group: "rarity" },
   mana: { by: ["mana"], group: "mana" },
   price: { by: ["-price"] },
-  added: { by: ["-added", "-id"], group: "substr(added, 1, 10)" },
+  added: { by: ["-added", "-id"], group: "dayof(added)" },
   copies: { by: ["-quantity"], group: "quantity" },
   condition: { by: [among("condition", "MT", "NM", "EX", "GD", "LP", "PL", "PO")], group: "condition" },
   foil: { by: [among("finish", "nonfoil", "foil", "etched")], group: "finish" },

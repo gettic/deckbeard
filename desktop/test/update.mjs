@@ -218,6 +218,13 @@ resize(900, 640); await sleep(1500); assert.deepEqual(await covered(), await who
 const before = shown(); menu(); await page.waitForFunction(() => !document.getElementById("back").hidden, null, { timeout: 10000 }); await sleep(500); await shot("address-again"); oneWindow("after Server and updates");
 const both = shown(); assert.equal(both, before - 1, `Your cards still cover the address: ${before} and ${both}`);
 await page.click("#back"); await sleep(1000); assert.equal(shown(), before, "Your cards didn't come back"); oneWindow("after Back to my cards");
+// The button in the settings can only make the program look. What it finds is in the line under your cards.
+assert.equal(await cards.evaluate(() => window.deckbeardProgram), newVersion);
+await sleep(11000); const where = cards.url(); await cards.evaluate(() => location.assign("/program/look-for-update")); await page.waitForFunction(() => !document.getElementById("later").hidden, null, { timeout: 20000 });
+await page.waitForFunction(() => /newest version|Couldn't look/.test(document.getElementById("status").textContent), null, { timeout: 60000 }); await sleep(1000); await shot("asked"); assert.equal(await text(page, "later"), "Close");
+assert.ok((await whole())[1] - (await covered())[1] > 30, "You can't see what it found"); assert.equal(cards.url(), where, "Your cards went to another page"); await cards.getByRole("heading", { name: "Make the first login" }).waitFor();
+await page.click("#later"); await sleep(1000); assert.deepEqual(await covered(), await whole(), "Close doesn't put the line away"); oneWindow("after Check for updates");
+console.log("Check for updates works from the settings");
 console.log("It stays one window, also with another size, the address and a new version");
 for (const command of ["install_update", "check_for_update", "saved_server", "open_server", "tell_us"]) {
   const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);

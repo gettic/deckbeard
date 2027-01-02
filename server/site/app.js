@@ -331,7 +331,11 @@ function swipeDown(pan, away) {
 const short = (eur) => { const text = price(eur); return text.length > 9 && eur != null ? price(eur, true) : text; };
 const onCard = (img, left, right) => el("div", { class: "on" }, img, left && el("span", { class: "l" }, left), right && el("span", { class: "r" }, right));
 /** The button with the filters in the search line. */
-const filterButton = (label, box) => el("button", { class: "filters", type: "button", "aria-label": label, title: label, "aria-expanded": "false", onclick() { this.setAttribute("aria-expanded", String(box().classList.toggle("tools"))); } }, ico("filter"));
+function filterButton(label, box) {
+  const show = popup((on) => { box().classList.toggle("tools", on); b.setAttribute("aria-expanded", String(on)); });
+  const b = el("button", { class: "filters", type: "button", "aria-label": label, title: label, "aria-expanded": "false", onclick: () => show(b.getAttribute("aria-expanded") !== "true") }, ico("filter"));
+  return b;
+}
 /** Cards you can pick with the mouse, a finger or the arrow keys. Only one of them is in the Tab order. */
 function pickable(box, { pick, open, count, closed, again, big }) {
   let at = -1;
@@ -876,7 +880,7 @@ async function addPage(mine) {
     for_ = find.value.trim() && "search"; clearTimeout(soon); if (found) { if (found.q || find.value.trim()) soon = setTimeout(showAll, 300); else { asked = null; clear(START); } }
   });
   // The sets that fit what you type. The ones that have the card come first.
-  let sets = [], setHits = [], setAt = -1, having = null; ask("sets").then((got) => { sets = got; }, () => {});
+  let sets = [], setHits = [], setAt = -1, having = null; ask("sets").then((got) => { sets = got; if (mine === page && document.activeElement === find && find.value.trim()) showSets(); }, () => {});
   const closeSets = () => { setList.hidden = true; find.setAttribute("aria-expanded", "false"); find.removeAttribute("aria-activedescendant"); setAt = -1; };
   const markSet = (i) => { setAt = i; [...setList.children].forEach((li, n) => { li.setAttribute("aria-selected", String(n === i)); if (n === i) { find.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); } }); };
   const useSet = (s) => { find.value = `${s.setcode.toUpperCase()} `; closeSets(); find.focus(); if (all.length) { for_ = "version"; draw(); } else { for_ = "search"; showAll(); } };
@@ -1009,7 +1013,7 @@ const moneyBox = (value = "", hint = "Not filled in") => el("input", { inputMode
 /** Where a card is from. Your boxes and other purchases are in the same list. */
 function fromBox(buys, value, onchange) {
   const s = el("select", { onchange });
-  s.fill = (list, now) => { s.replaceChildren(el("option", { value: "" }, small.matches ? "Where is it from?" : "Don't know"), ...Object.entries(FROM).map(([v, t]) => el("option", { value: v }, t)),
+  s.fill = (list, now) => { s.replaceChildren(el("option", { value: "" }, "Don't know"), ...Object.entries(FROM).map(([v, t]) => el("option", { value: v }, t)),
     el("optgroup", { label: "My purchases, one price for all of it" }, list.map((u) => el("option", { value: `p${u.id}` }, u.name)), el("option", { value: "new" }, "New purchase…"))); s.value = now; if (s.selectedIndex < 0) s.value = ""; };
   s.fill(buys, value); return s;
 }
@@ -1184,7 +1188,30 @@ async function generalGroup(box, mine) {
   const sets = choose({ code: "Short code, such as M19", name: "Full name, such as Core Set 2019" }, me.sets, saved("sets", () => sets, () => seen?.fill()));
   const line = choose({ yes: "Show it", no: "Hide it" }, kept("from", "yes"), () => { keep("from", line.value); if (line.value === "no") { usual.from = ""; usual.paid = ""; } tell("Saved"); });
   box.append(section(null, setting("Show prices in", "Prices come from Cardmarket in euros, and are changed with today's rate.", money), setting("My cards open as", "This device remembers it.", views), setting("Show sets as", small.matches ? "The full name takes more room." : "Hold the mouse over a short code to see the full name.", sets), setting("Where new cards are from", "The line on Add cards for a booster, a box or a price. This device remembers it.", line)));
+  const program = window.deckbeardProgram; // its version, and before 0.1.2 only that it's there
+  box.append(section(null, await cardList(mine), program && settings("tops", "The PC program", typeof program === "string" ? `You have version ${program}. It looks for a new version by itself, and tells you at the bottom of the window.` : "To look for a new version, open the small menu at the top of the window, and choose Server and updates.",
+    typeof program === "string" && el("button", { class: "btn", type: "button", onclick: () => location.assign("/program/look-for-update") }, "Check for updates"))));
   seen = await example(mine, "This is how a card shows");
+}
+/** How old the list of all Magic cards is, and a button that gets the newest one. */
+async function cardList(mine) {
+  const about = el("p", { class: "hint" }), said = el("p", { class: "said", role: "status" }), b = el("button", { class: "btn", type: "button", onclick: () => get() }, "Get the newest list");
+  const row = settings("tops", "Magic cards and prices", "", b); row.querySelector(".hint").replaceWith(about); row.firstElementChild.append(said);
+  const show = (now) => {
+    const day = now.updated && new Date(`${now.updated.day}T12:00:00`).toLocaleDateString("en-GB", { dateStyle: "long" });
+    about.textContent = `${now.updated ? `Last updated ${day} at ${now.updated.time}, with ${now.count.toLocaleString("en-GB")} cards.` : "The list isn't there yet."} Deckbeard looks for a newer one every day.`;
+    b.setAttribute("aria-disabled", String(!!now.busy)); b.textContent = now.busy ? "One moment…" : "Get the newest list";
+  };
+  const wait = async (now, tell) => {
+    while (now.busy) {
+      said.textContent = now.busy === "getting" ? "Getting the newest list. This takes a minute or two, and you can go on meanwhile." : "Looking for a newer list…";
+      await new Promise((r) => setTimeout(r, 1000)); if (mine !== page) return; now = await ask("list"); show(now); tell = true;
+    }
+    if (tell) said.textContent = { new: "You have the newest list now.", same: `You already have the newest list. Checked at ${now.looked}.`, failed: `${now.updated ? "The newest list couldn't be downloaded. The one you have still works." : "The list couldn't be downloaded."} Try again in ten minutes.` }[now.found] ?? "";
+  };
+  const go = async (now, tell) => { show(now); try { await wait(now, tell); } catch (error) { said.textContent = error.message; b.setAttribute("aria-disabled", "false"); b.textContent = "Get the newest list"; } };
+  const get = async () => { if (b.getAttribute("aria-disabled") === "true") return; b.setAttribute("aria-disabled", "true"); try { await go(await ask("list", {}), true); } catch (error) { said.textContent = error.message; b.setAttribute("aria-disabled", "false"); } };
+  go(await ask("list"), false); return row;
 }
 async function themeGroup(box, mine) {
   const sw = el("div", { class: "sw" }), draw = (c) => sw.replaceChildren(...colorChoices((input, id, text) => el("label", {}, input, el("span", { class: `ch t-${id}` }, c && picture(c.printing, "", c.picture)), text)));

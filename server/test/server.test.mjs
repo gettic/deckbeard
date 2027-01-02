@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { connect } from "node:net";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,14 +13,14 @@ import { startFake } from "./fake.mjs";
 const folder = mkdtempSync(join(tmpdir(), "deckbeard-"));
 const data = join(folder, "data"), config = join(folder, "config");
 mkdirSync(data);
-const { base, asked, sample, size, close } = await startFake();
+const { base, asked, newer, breaks, sample, size, close } = await startFake();
 const door = process.platform === "win32" ? `\\\\.\\pipe\\deckbeard-${process.pid}` : join(folder, "door");
 
 let child, log, url;
-async function start() {
+async function start(more = {}) {
   log = "";
   child = spawn(process.execPath, ["--no-warnings", fileURLToPath(new URL("../app/main.js", import.meta.url))], {
-    env: { ...process.env, DATA: data, CONFIG: config, PORT: "0", SCRYFALL: base, SYMBOLS: `${base}/symbols`, RATES: `${base}/rates`, DOOR: door, LEAST_CARDS: "5", LIST_MB: "1", OFTEN_MS: "300", VERSION: "9.9.9" } });
+    env: { ...process.env, DATA: data, CONFIG: config, PORT: "0", SCRYFALL: base, SYMBOLS: `${base}/symbols`, RATES: `${base}/rates`, DOOR: door, LEAST_CARDS: "5", LIST_MB: "1", OFTEN_MS: "300", VERSION: "9.9.9", ...more } });
   child.stdout.on("data", (d) => { log += d; }); child.stderr.on("data", (d) => { log += d; });
   await until(() => /open on port (\d+)/.test(log));
   url = `http://127.0.0.1:${log.match(/open on port (\d+)/)[1]}`;
@@ -44,6 +44,7 @@ test.after(async () => { await stop(); close(); rmSync(folder, { recursive: true
 import { digits } from "./digits.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { SUMS } from "../app/bought.js";
+import { request as secure } from "node:https";
 const owner = browser(), friend = browser(), stranger = browser();
 const secret = "a long enough password";
 const sol = sample[0], id = sol.id;
@@ -75,6 +76,28 @@ test("the first login: at home only a name and a password, from outside also the
   const changes = async () => (await owner.go("state?look")).body.changes, before = await changes(); assert.equal(await changes(), before);
   const answer = await owner.go("show", { show: "side" }); assert.equal(Number(answer.headers.get("x-changes")), before + 1); assert.equal(await changes(), before + 1);
   assert.equal((await stranger.go("state")).body.changes ?? null, null);
+});
+
+test("https on the same port, for a proxy on another server", async () => {
+  const ca = readFileSync(join(config, "https.pem"), "utf8"), go = (path, headers = {}, body) => new Promise((done, fail) => { const q = secure({ host: "127.0.0.1", port: new URL(url).port, path, ca, servername: "deckbeard", method: body ? "POST" : "GET", headers: { ...(body && { "Content-Type": "application/json", "X-Deckbeard": "1" }), ...headers } }, (res) => { let text = ""; res.on("data", (d) => { text += d; }).on("end", () => done({ status: res.statusCode, headers: res.headers, text })); }); q.on("error", fail); q.end(body); });
+  const page = await go("/"); assert.equal(page.status, 200); assert.match(page.text, /Deckbeard/); assert.match(page.headers["content-security-policy"], /default-src 'self'/);
+  const login = JSON.stringify({ name: "Merlin", password: "a long enough password", stay: true }), cookies = async (headers) => { const got = await go("/api/login", headers, login); assert.equal(got.status, 200, got.text); return got.headers["set-cookie"].join("\n"); };
+  // The visitor's own browser decides if the login is only for https, not the stretch from the proxy to here.
+  assert.match(await cookies({ "X-Forwarded-Proto": "https", "X-Forwarded-For": "203.0.113.9" }), /; Secure/); assert.doesNotMatch(await cookies({ "X-Forwarded-Proto": "http", "X-Forwarded-For": "203.0.113.9" }), /; Secure/);
+  const again = ca; await stop(); await start(); assert.equal(readFileSync(join(config, "https.pem"), "utf8"), again, "a restart keeps the certificate"); assert.doesNotMatch(log, /certificate/);
+  assert.equal((await (await fetch(`${url}/health`)).json()).ok, true, "http still works");
+});
+
+test("the button for the newest card list, and nobody can make us ask Scryfall all the time", async () => {
+  const looks = () => asked.filter((p) => p === "/bulk-data").length, got = () => asked.filter((p) => p === "/cards.jsonl.gz").length, list = async () => (await owner.go("list")).body, done = async () => { await until(async () => !(await list()).busy); return list(); };
+  assert.equal((await stranger.go("list")).status, 401); assert.equal((await stranger.go("list", {})).status, 401);
+  const now = await done(), before = [looks(), got()]; assert.match(now.updated.day, /^2027-01-0[12]$/); assert.match(now.updated.time, /^\d\d:00$/); assert.ok(now.count > 5); assert.match(now.looked, /^\d\d:\d\d$/);
+  const many = await Promise.all(Array.from({ length: 30 }, () => owner.go("list", {}))); assert.ok(many.every((m) => m.status === 200 && m.body.found === "same" && !m.body.busy)); assert.deepEqual([looks(), got()], before, "it asked Scryfall again so soon");
+  await stop(); await start({ ASK_MS: "1" }); await done(); const fresh = looks();
+  await Promise.all(Array.from({ length: 30 }, () => owner.go("list", {}))); assert.equal((await done()).found, "same"); assert.ok(looks() - fresh <= 2, `30 clicks asked ${looks() - fresh} times`); assert.equal(got(), before[1], "it downloaded the same list again");
+  newer("2027-01-02T09:30:00Z"); await owner.go("list", {}); const better = await done(); assert.equal(better.found, "new"); assert.equal(got(), before[1] + 1); assert.match(better.updated.time, /:30$/);
+  breaks(true); await owner.go("list", {}); const bad = await done(); assert.equal(bad.found, "failed"); assert.equal(bad.updated.time, better.updated.time); assert.equal((await owner.go("names?q=sol")).status, 200, "the list from before doesn't work any more"); breaks(false);
+  await stop(); await start();
 });
 
 test("another website can't act in your name", async () => {
@@ -365,5 +388,5 @@ test("starting over makes old logins worthless", async () => {
 });
 
 test("nothing but Deckbeard's own things in the folders", async () => {
-  assert.deepEqual(readdirSync(config).filter((f) => !/^(cards\.db|devices\.db(-journal)?|backups|pictures|symbols|collection.*|known.*|.*\.json)$/.test(f)), []);
+  assert.deepEqual(readdirSync(config).filter((f) => !/^(cards\.db|https\.pem|devices\.db(-journal)?|backups|pictures|symbols|collection.*|known.*|.*\.json)$/.test(f)), []);
 });

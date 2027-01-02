@@ -24,6 +24,7 @@ export function whoAsks(req) {
 /** Both who asks and the address they typed have to be from your own network. A website's name never is. */
 export function atHome(req) {
   if (PASSED_ON.some((h) => req.headers[h] !== undefined)) return false;
+  if (req.socket.encrypted) return false; // https straight to this port is for a proxy. At home it's http
   if (req.httpVersion === "1.0") return false; // no browser does that, but a simple proxy does
   const typed = String(req.headers.host ?? "").toLowerCase().replace(/:\d+$/, "");
   const name = /^[a-z0-9_-]+$/.test(typed) || /^[a-z0-9_-]+(\.[a-z0-9_-]+)*\.(local|lan|home|internal|home\.arpa)$/.test(typed);

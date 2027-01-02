@@ -9,12 +9,14 @@ let told = "";
 
 // Your cards lie on top of this page. They make room for the line at the bottom, until you say later.
 let open = false;
+let asked = false; // with the button in the settings. Then you also hear that there is nothing new
 function line() {
-  const on = open && !el("update").hidden;
+  const on = open && (asked || !el("update").hidden);
   el("later").hidden = !on;
+  el("later").textContent = el("update").hidden ? "Close" : "Later";
   if (on) invoke("show_line", { height: document.querySelector("footer").offsetHeight }).catch(console.error);
 }
-function back() { el("later").hidden = true; open = true; invoke("back_to_cards").catch(console.error); }
+function back() { el("later").hidden = true; open = true; asked = false; invoke("back_to_cards").catch(console.error); }
 
 // "quiet" is a look by itself: it only changes the text when there is something to tell.
 async function check(quiet) {
@@ -38,6 +40,7 @@ async function check(quiet) {
   }
   el("check").disabled = false;
   busy = false;
+  if (asked) line();
 }
 
 async function update() {
@@ -65,8 +68,15 @@ window.addEventListener("focus", () => lookAfter(10 * minute));
 window.__TAURI__.event.listen("back", () => lookAfter(10 * minute));
 
 window.addEventListener("resize", () => { if (!el("later").hidden) line(); });
+window.__TAURI__.event.listen("look", () => {
+  asked = true;
+  // Your server's page asks for this, so it can't make us look again and again.
+  if (!busy && Date.now() - lastTry > 10000) check();
+  line();
+  el("later").focus();
+});
 // "Server and updates" in the menu shows this page again.
-window.__TAURI__.event.listen("home", () => { open = false; el("later").hidden = true; el("back").hidden = false; el("open").textContent = "Open my cards"; el("address").focus(); });
+window.__TAURI__.event.listen("home", () => { open = asked = false; el("later").hidden = true; el("back").hidden = false; el("open").textContent = "Open my cards"; el("address").focus(); });
 el("later").addEventListener("click", back);
 el("back").addEventListener("click", back);
 

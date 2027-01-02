@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { Refused } from "./logins.js";
+import { here } from "./store.js";
 import { atHome, whoAsks } from "./home.js";
 
 const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", svg: "image/svg+xml", exe: "application/octet-stream", webmanifest: "application/manifest+json" };
@@ -106,6 +107,8 @@ export function makeWeb(app, { site, version }) {
       await app.store.run("UPDATE people SET currency = ? WHERE id = ?", body.currency, person.id);
       return { currency: body.currency };
     },
+    "GET list": () => app.list(),
+    "POST list": () => app.newest(),
     "GET space": async ({ person }) => { onlyOwner(person); return app.space.used(); },
     // While you type: the best 12, and how many there are in all.
     "GET names": async ({ query }) => { const all = await findNames(query); const hits = all.slice(0, 12); return { total: all.length, real: all.filter((n) => !n.extra).length, hits: await withLooks(hits), guess: guesses(all, query) }; },
@@ -163,10 +166,10 @@ export function makeWeb(app, { site, version }) {
         const finish = to && !finishes.includes(row.finish) ? finishes[0] : oneOf(body.finish ?? row.finish, finishes, "foil"), condition = oneOf(body.condition ?? row.condition, CONDITIONS, "condition"), lang = oneOf(body.lang ?? row.lang, LANGS, "language");
         if (!to && row.finish === finish && row.condition === condition && row.lang === lang) return { id, quantity: row.quantity };
         // They keep their date and what you paid. But the price of that day was for the other kind, such as not foil, or for the wrong version.
-        const moved = await takePurchases(db, id, Math.min(quantity, row.quantity)), as = to ? { ...row, printing: to.id, name: to.name, setcode: to.setcode, number: to.number } : row, price = await today(db, as.printing, finish), { day } = await db.get("SELECT CURRENT_DATE day");
+        const moved = await takePurchases(db, id, Math.min(quantity, row.quantity)), as = to ? { ...row, printing: to.id, name: to.name, setcode: to.setcode, number: to.number } : row, price = await today(db, as.printing, finish), { day } = here();
         await settle(db, id);
         let now;
-        for (const b of moved) now = await putIn(db, { ...as, finish, condition, lang }, { ...b, worth: !to && finish === row.finish ? b.worth : b.added.startsWith(day) ? price : null });
+        for (const b of moved) now = await putIn(db, { ...as, finish, condition, lang }, { ...b, worth: !to && finish === row.finish ? b.worth : here(b.added).day === day ? price : null });
         return { id: now.id, quantity: now.quantity, finish };
       });
       app.changed();
@@ -265,6 +268,7 @@ export function makeWeb(app, { site, version }) {
 
   async function answer(req, res) {
     const url = new URL(req.url, "http://deckbeard");
+    // Only when the visitor uses https. https from the proxy to here says nothing about that, and the proxy does.
     const secure = req.headers["x-forwarded-proto"]?.split(",")[0].trim() === "https";
     for (const [k, v] of Object.entries(SAFE)) res.setHeader(k, v);
     const say = (status, body, more = {}) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...more }); res.end(JSON.stringify(body)); };

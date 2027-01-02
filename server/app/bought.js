@@ -76,7 +76,7 @@ export async function savePurchase(db, person, body, rate) {
 /** Writes down cards you got. Ones from the same day at the same price join the one that's there. */
 export async function addPurchase(db, owned, { quantity, added, paid = null, currency = null, worth = null, guess = 0, skip = 0, source = null, purchase = null }) {
   added ??= (await db.get("SELECT CURRENT_TIMESTAMP now")).now;
-  const same = await db.get("SELECT id FROM bought WHERE owned = ? AND substr(added, 1, 10) = substr(?, 1, 10) AND paid IS ? AND currency IS ? AND worth IS ? AND guess = ? AND skip = ? AND source IS ? AND purchase IS ?", owned, added, paid, currency, worth, guess, skip, source, purchase);
+  const same = await db.get("SELECT id FROM bought WHERE owned = ? AND dayof(added) = dayof(?) AND paid IS ? AND currency IS ? AND worth IS ? AND guess = ? AND skip = ? AND source IS ? AND purchase IS ?", owned, added, paid, currency, worth, guess, skip, source, purchase);
   if (same) { await db.run("UPDATE bought SET quantity = quantity + ?, added = max(added, ?) WHERE id = ?", quantity, added, same.id); return same.id; }
   return Number((await db.run("INSERT INTO bought (owned, quantity, added, paid, currency, worth, guess, skip, source, purchase) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", owned, quantity, added, paid, currency, worth, guess, skip, source, purchase)).lastInsertRowid);
 }

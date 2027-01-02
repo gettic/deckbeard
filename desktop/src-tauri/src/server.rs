@@ -12,6 +12,8 @@ use tauri_plugin_opener::OpenerExt;
 
 const HOME: &str = "main";
 const CARDS: &str = "cards";
+/// The only thing your server's page can ask this program: to look for a new version. It never hears the answer.
+const LOOK: &str = "/program/look-for-update";
 
 #[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Saved {
@@ -153,11 +155,16 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
     let (origin, opener, second) = (server.origin(), app.clone(), app.clone());
     let cards = WebviewBuilder::new(CARDS, WebviewUrl::External(server))
         .background_color(Color(10, 8, 7, 255))
-        // So the page doesn't offer you the program you're already in.
-        .initialization_script("window.deckbeardProgram = true")
+        // So the page doesn't offer you the program you're already in, and can say which version it is.
+        .initialization_script(format!("window.deckbeardProgram = \"{}\"", app.package_info().version))
         // Only your server is shown in here. Other links open in your browser.
         .on_navigation(move |to| {
             if to.origin() == origin {
+                if to.path() == LOOK {
+                    let app = opener.clone();
+                    tauri::async_runtime::spawn(async move { look(&app) });
+                    return false;
+                }
                 return true;
             }
             outside(&opener, to);
@@ -228,6 +235,16 @@ pub fn show_line(app: AppHandle, height: f64) {
     if matches!(view(&app), View::Cards(_)) {
         set_view(&app, View::Cards(height.clamp(0.0, 200.0)));
         place(&app);
+    }
+}
+
+/// The button in the settings. Our own page looks, and shows what it finds in the line under your cards.
+fn look(app: &AppHandle) {
+    if matches!(view(app), View::Cards(_)) {
+        if let Some(page) = app.get_webview(HOME) {
+            let _ = page.set_focus();
+        }
+        let _ = app.emit_to(HOME, "look", ());
     }
 }
 

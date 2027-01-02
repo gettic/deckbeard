@@ -5,16 +5,17 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { newestList, Names } from "./cards.js";
+import { certificate, onePort } from "./https.js";
 import { makeLogins } from "./logins.js";
 import { makeSpace } from "./space.js";
-import { allBackups, newestBackup, openStore, putBack, startFresh } from "./store.js";
+import { allBackups, here, newestBackup, openStore, putBack, startFresh } from "./store.js";
 import { makeWeb } from "./web.js";
 
 const env = process.env;
 const data = env.DATA || "/data", config = env.CONFIG || "/config";
 const version = env.VERSION || "dev", api = env.SCRYFALL || "https://api.scryfall.com";
 const headers = { "User-Agent": `Deckbeard/${version}`, Accept: "*/*" };
-const say = (text) => console.log(`${new Date().toISOString().slice(0, 16).replace("T", " ")}  ${text}`);
+const say = (text) => { const now = here(); console.log(`${now.day} ${now.time}  ${text}`); };
 
 // Unraid needs the container to start as the administrator. We only use that to make our two
 // folders ours, and then go on as Unraid's ordinary user.
@@ -34,7 +35,7 @@ const TROUBLE = {
 };
 const app = { trouble: null, cards: { state: "none" }, names: new Names([]), rate: () => rate, changed: () => { dirty = true; } };
 // One euro in other money. The krone follows the euro, so it is right enough until we have asked.
-let rate = { EUR: 1, DKK: 7.46 }, dirty = false, updating = false;
+let rate = { EUR: 1, DKK: 7.46 }, dirty = false, updating = false, asked = 0, found = null;
 
 async function begin() {
   app.trouble = null;
@@ -67,29 +68,39 @@ async function useCards(fresh) {
 /** Downloads and builds a new list in its own program. The old one stays in use until the new one is good. */
 async function updateCards() {
   if (updating || app.trouble) return;
-  updating = true;
+  updating = "looking"; asked = Date.now(); found = null;
   const fresh = join(config, "cards-new.db");
   const first = app.cards.state !== "ready";
   try {
-    const found = await newestList(api);
-    if (found.updated === app.cards.updated) return;
+    const list = await newestList(api);
+    if (list.updated === app.cards.updated) { found = "same"; return; }
+    updating = "getting";
     rmSync(fresh, { force: true });
     if (!(await app.space.makeRoom(env.LIST_MB ? env.LIST_MB * 1048576 : 300 * 1048576))) throw new Error("there isn't enough room on the settings drive");
     if (first) app.cards = { state: "loading" };
     say("Getting the newest list of all Magic cards.");
     await new Promise((done, fail) => {
-      const child = spawn(process.execPath, [fileURLToPath(new URL("./cards.js", import.meta.url)), "build", found.url, fresh, found.updated, env.LEAST_CARDS || "50000"], { env: { ...env, NODE_NO_WARNINGS: "1" }, stdio: ["ignore", "ignore", "pipe"] });
+      const child = spawn(process.execPath, [fileURLToPath(new URL("./cards.js", import.meta.url)), "build", list.url, fresh, list.updated, env.LEAST_CARDS || "50000"], { env: { ...env, NODE_NO_WARNINGS: "1" }, stdio: ["ignore", "ignore", "pipe"] });
       let why = ""; child.stderr.on("data", (d) => { why = (why + d).slice(-2000); });
       const late = setTimeout(() => child.kill(), 30 * 60000);
       child.on("error", fail).on("exit", (code) => { clearTimeout(late); code === 0 ? done() : fail(new Error(why.match(/Error: (.*)/)?.[1] ?? "it stopped halfway")); });
     });
-    await useCards(fresh);
+    await useCards(fresh); found = "new";
     say(`The card list is ready: ${app.cards.count} cards.`);
   } catch (error) {
+    found = "failed";
     if (first) app.cards = { state: "failed" };
     say(`The card list couldn't be updated: ${error.message}. ${first ? "I'll try again in ten minutes." : "The one from before still works."}`);
   } finally { rmSync(fresh, { force: true }); updating = false; }
 }
+/** How old the card list is, and what came of the last look for a newer one. */
+app.list = () => ({ count: app.cards.count ?? 0, updated: app.cards.updated ? here(new Date(app.cards.updated)) : null, busy: updating, found, looked: asked ? here(new Date(asked)).time : null });
+/** The button in the settings. However often it's clicked, and by how many, Scryfall is asked once in ten minutes at most. */
+app.newest = () => {
+  if (!updating && Date.now() - asked >= Number(env.ASK_MS || 6e5)) updateCards().catch((e) => say(e.message));
+  else if (!updating && found === "new") found = "same";
+  return app.list();
+};
 async function updateRate() {
   const text = await (await fetch(env.RATES || "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", { headers, signal: AbortSignal.timeout(20000) })).text();
   const all = Object.fromEntries([...text.matchAll(/currency=['"]([A-Z]{3})['"] rate=['"]([\d.]+)/g)].map(([, k, v]) => [k, Number(v)]).filter(([, v]) => v > 0 && v < 1e6));
@@ -103,7 +114,7 @@ async function daily() {
   const now = Date.now(), DAY = 864e5;
   // Only when something changed, so a sleeping disk isn't woken for nothing.
   if (dirty) {
-    const day = new Date().toISOString().slice(0, 10);
+    const { day } = here();
     if (daily.backup !== day) try { dirty = false; await app.store.backup(day); daily.backup = day; say("Made today's backup of the collection."); }
     catch (error) { dirty = true; say(`The backup didn't work: ${error.message}`); }
   }
@@ -112,11 +123,13 @@ async function daily() {
   app.space.tidy();
 }
 
-const web = makeWeb(app, { site: env.SITE || fileURLToPath(new URL("../site/", import.meta.url)), version });
+const pages = makeWeb(app, { site: env.SITE || fileURLToPath(new URL("../site/", import.meta.url)), version });
 const inks = ["250;242;228", "248;232;206", "246;214;172", "244;188;132", "238;154;92", "228;116;62", "212;78;44"]; // bone to ember
 const name = readFileSync(new URL("name.txt", import.meta.url), "utf8").trimEnd().split(/\r?\n/);
 console.log(`\n${name.map((l, i) => env.NO_COLOR ? l : `\x1b[1m\x1b[38;2;${inks[i]}m${l}\x1b[0m`).join("\n")}\n\n  Version ${version}\n`);
 await begin();
+const pem = certificate(config), web = onePort(pages, pem);
+if (pem.isNew) say("Made a certificate for https. It's for a proxy on another server. At home, keep using http.");
 // A list from less than a day ago is fresh enough, so a restart doesn't ask Scryfall again.
 if (app.cards.updated && Date.now() - Date.parse(app.cards.updated) < 864e5) lastList = Date.parse(app.cards.updated);
 web.listen(Number(env.PORT || 21993), () => say(`Deckbeard ${version} is open on port ${web.address().port}.`));

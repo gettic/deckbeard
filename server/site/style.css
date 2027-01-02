@@ -308,6 +308,14 @@ main:not(.picking) .left:not(.adds) .cd.tile[aria-selected=true]:not(:focus-visi
 .sums,.packtop,.packs,.none-yet{max-width:1500px}@media(min-width:1900px){.money .sums,.packtop,.packs,.none-yet{max-width:none}.money .packs{grid-template-columns:repeat(2,minmax(0,1fr))}.money .packs>:only-child{grid-column:1/-1}}
 @media(min-width:2200px){.money .sums{grid-template-columns:repeat(3,1fr)}.money .box .overview .ring{width:230px}.money .box .ring b{font-size:30px}.money .box .stats dd{font-size:21px}.tile .big{font-size:42px}.tile dd{font-size:21px}}
 @media(min-width:1101px){.haspan .pan:not(.shelf)>.colors{position:fixed;right:calc(var(--panw) + 10px);top:30px;z-index:6}}
-@media(max-width:560px){.buys form>.whence{grid-column:1/-1}}.buys .sofar{white-space:normal}
+@media(max-width:560px){.buys form>.whence,.buys form>:has(>.with){grid-column:1/-1}}.buys .sofar{white-space:normal}
 .cd.tile p.sp,.scrolls .vs.grid .cd.tile p.sp{display:block;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.2}
 @media(min-width:1101px){#sets{left:auto;right:0;width:max(100%,360px)}}#sets li{gap:12px}#sets li>span{flex:none}
+/* only what really scrolls has a bar, and it's our own: thin, dark and without arrows */
+#said{top:0;left:0}
+@media(hover:hover) and (pointer:fine){@supports selector(::-webkit-scrollbar){:root{scrollbar-color:auto}.scrolls,.pan{scrollbar-width:auto}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-button,::-webkit-scrollbar-corner{display:none}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:6px;background:var(--edge) padding-box}::-webkit-scrollbar-thumb:hover{background-color:#6b554d}}}
+/* the big card gets smaller before the panel has to scroll */
+@media(min-width:1101px){.pan:not(.shelf){--in:40px;padding-inline:var(--in)}.pan:not(.shelf)>.card{flex:0 1 calc((var(--panw) - 2*var(--in))*1.3934);align-self:center;width:auto;height:auto;min-width:0;min-height:230px;max-width:100%;aspect-ratio:488/680}}
+@media(min-width:1101px) and (max-width:1400px){.pan:not(.shelf){--in:clamp(22px,calc(2vw/var(--zoom,1)),40px)}}
+@media(min-width:1101px) and (max-height:940px){.pan:not(.shelf){padding-block:22px 16px}.pan:not(.shelf,.note) h2{margin-top:14px;font-size:26px}.pan:not(.shelf) .ty{margin-top:4px}.pan:not(.shelf) .prc{margin-top:10px;padding:7px 0}.pan:not(.shelf) .big{font-size:32px}.pan:not(.shelf) .prc span{white-space:nowrap;font-size:13.5px}.pan:not(.shelf) .row{min-height:42px;padding-block:3px}.pan:not(.shelf) .bt{margin-top:10px}.pan:not(.shelf) .swapper{margin:2px 0 4px}}

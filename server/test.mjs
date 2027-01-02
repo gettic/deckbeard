@@ -240,6 +240,10 @@ const mine = phone.getByRole("option", { name: /^Sol Ring/ }); await calm(); awa
 // The order comes up from the bottom too. Back closes it, and so does a tap next to it, which does nothing else.
 const sheet = phone.getByRole("dialog", { name: "Order" }), orderButton = phone.getByRole("button", { name: /^Order/ }); await orderButton.tap(); await sheet.waitFor(); await phone.goBack(); await sheet.waitFor({ state: "hidden" }); assert.match(phone.url(), /#cards/); await calm();
 await orderButton.tap(); await sheet.waitFor(); await phone.locator("main a[href='#money']:visible").first().tap(); await sheet.waitFor({ state: "hidden" }); await calm(); assert.match(phone.url(), /#cards/, "The tap did more than close the order"); await calm();
+// The row under the filter button: Back closes it, and so does the button.
+const sizes = phone.getByRole("button", { name: /^Size of the cards/ }), bigger = phone.getByRole("button", { name: "Bigger cards" });
+await sizes.tap(); await bigger.waitFor(); await calm(); await phone.goBack(); await bigger.waitFor({ state: "hidden" }); assert.match(phone.url(), /#cards/, "Back left My cards"); await calm();
+await sizes.tap(); await bigger.waitFor(); await calm(); await sizes.tap(); await bigger.waitFor({ state: "hidden" }); await calm(); assert.equal(await phone.evaluate(() => history.state?.layer ?? 0), 0);
 // Two quick taps, and then Back two times: still on My cards.
 const spot = await mine.boundingBox(); for (let i = 0; i < 2; i++) await phone.touchscreen.tap(spot.x + 40, spot.y + 60);
 await big.waitFor(); await calm(); await phone.goBack(); await big.waitFor({ state: "detached" }); await phone.goBack(); await phone.getByRole("button", { name: "Show big card" }).waitFor({ state: "hidden" }); await mine.waitFor(); assert.match(phone.url(), /#cards/, "Back left My cards after two taps"); await calm();

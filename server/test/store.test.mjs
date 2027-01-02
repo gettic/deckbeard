@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fork } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
-import { openStore, newestBackup, putBack, startFresh } from "../app/store.js";
+import { addPurchase } from "../app/bought.js";
+import { here, openStore, newestBackup, putBack, startFresh } from "../app/store.js";
 import { makeLogins } from "../app/logins.js";
 
 function folders(t) {
@@ -180,4 +181,16 @@ test("wrong passwords are slowed down, and a stranger can't keep you out", async
   clock += 91 * 86400000;
   assert.equal(await logins.who(theirs.token), null);
   await s.close();
+});
+
+test("the day is the one on your own clock, also just after midnight and in summer", async (t) => {
+  const was = process.env.TZ; t.after(() => { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; });
+  process.env.TZ = "Europe/Copenhagen";
+  assert.deepEqual(here("2027-01-01 23:30:00"), { day: "2027-01-02", time: "00:30" }); assert.deepEqual(here("2027-06-30 22:10:00"), { day: "2027-07-01", time: "00:10" }); assert.deepEqual(here(new Date("2027-01-02T13:26:00Z")), { day: "2027-01-02", time: "14:26" });
+  const [data, config] = folders(t), store = openStore(data, config);
+  await store.useCards(); await store.run("INSERT INTO people (id, name, password) VALUES (1, 'Merlin', 'x')");
+  await store.run("INSERT INTO owned (id, person, printing, finish, condition, lang, quantity, name, setcode, number) VALUES (1, 1, 'a', 'nonfoil', 'NM', 'en', 1, 'Sol Ring', 'c21', '263')");
+  const days = await store.together(async (db) => { for (const added of ["2027-01-01 22:30:00", "2027-01-01 23:30:00", "2027-01-02 12:00:00"]) await addPurchase(db, 1, { quantity: 1, added }); return db.all("SELECT dayof(added) day, quantity FROM bought ORDER BY added"); });
+  assert.deepEqual(days.map((d) => ({ ...d })), [{ day: "2027-01-01", quantity: 1 }, { day: "2027-01-02", quantity: 2 }], "half an hour after midnight is the next day"); await store.close();
+  process.env.TZ = "America/New_York"; assert.equal(here("2027-01-02 03:00:00").day, "2027-01-01");
 });

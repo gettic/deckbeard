@@ -27,6 +27,24 @@ for port in 8180 8280; do curl -fsS -H "Host: cards.example.com" "http://127.0.0
   [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Host: cards.example.com" -H 'X-Deckbeard: 1' -H 'Content-Type: application/json' -d '{"name":"Thief","password":"a long enough password"}' "http://127.0.0.1:$port/api/first")" = 403 ]; done
 docker rm -f told silent > /dev/null
 
+say "A proxy on another server, with https all the way: the same port, and only http changed to https"
+# The same as Nginx Proxy Manager sends, with a certificate for the visitors too.
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=cards.example.com -keyout "$work/visitor.key" -out "$work/visitor.pem" 2> /dev/null; chmod 644 "$work/visitor.key"
+cat > "$work/safe.conf" <<'CONF'
+events {} http { server { listen 443 ssl; server_name cards.example.com; ssl_certificate /v.pem; ssl_certificate_key /v.key;
+  location / { proxy_set_header Host $host; proxy_set_header X-Forwarded-Scheme $scheme; proxy_set_header X-Forwarded-Proto $scheme; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Real-IP $remote_addr; proxy_pass https://172.17.0.1:21993; } } }
+CONF
+docker run -d --name safe -p 8443:443 -v "$work/safe.conf:/etc/nginx/nginx.conf:ro" -v "$work/visitor.pem:/v.pem:ro" -v "$work/visitor.key:/v.key:ro" nginx:alpine > /dev/null; sleep 3
+visit() { curl -fsSk --resolve cards.example.com:8443:127.0.0.1 "https://cards.example.com:8443$1" "${@:2}"; }
+visit / | grep -i deckbeard > /dev/null; visit /api/state | grep '"first":true,"code":true' > /dev/null; for _ in $(seq 20); do visit /wizard.webp -o /dev/null; done
+# What travels between the proxy and here: nothing of it can be read.
+echo | openssl s_client -connect 172.17.0.1:21993 2> /dev/null | openssl x509 -noout -subject -dates -ext subjectAltName,basicConstraints,keyUsage | tee /dev/stderr | grep 'CN *= *Deckbeard' > /dev/null
+[ "$(sudo stat -c '%U %a' "$work/config/https.pem" | sed 's/.* //')" = 600 ]; [ "$(sudo stat -c %u "$work/config/https.pem")" = 99 ]
+docker rm -f safe > /dev/null; ready 21993
+
+say "Its clock follows the time zone that Unraid gives it"
+docker run --rm -e TZ=Asia/Tokyo --entrypoint node "$image" --no-warnings -e 'import("/deckbeard/app/store.js").then(({ here }) => console.log(here("2027-01-01 15:30:00")))' | grep "day: '2027-01-02', time: '00:30'"
+
 say "In a real browser"
 node test.mjs "$version" $installer
 
