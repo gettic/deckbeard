@@ -1,0 +1,20 @@
+name: Try
+on: { push: { branches: [try] } }
+permissions: { contents: read, actions: read }
+jobs:
+  try:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    defaults: { run: { shell: bash, working-directory: desktop/test } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: 24 }
+      - run: |
+          gh run download 53318695809 --name desktop --dir ..
+          npm install --no-save --no-package-lock playwright-core@1.66.1 && npm ci --prefix ../../server/app --ignore-scripts --no-audit --no-fund
+          FOR=me node update.mjs "$(cygpath -w ../old/old-setup.exe)" "$(jq -r .version ../src-tauri/tauri.conf.json)" ../new
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: pictures, path: desktop/test/pictures }
