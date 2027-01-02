@@ -122,6 +122,12 @@ const was = page.viewportSize(); for (const [width, height] of [[1280, 788], [13
 }
 // A window that gets small and big again, or a tablet you turn: the cards change their look along.
 for (const [width, tiles] of [[1000, true], [1400, false]]) { await page.setViewportSize({ width, height: 800 }); await page.waitForFunction((tiles) => { const all = [...document.querySelectorAll("main .cd")]; return all.length > 0 && all.every((e) => e.classList.contains("tile") === tiles); }, tiles); }
+// The buttons above the cards stay in one row.
+for (const width of [1101, 1180, 1250, 1400, 1530, 1650, 1920, 2200]) {
+  await page.setViewportSize({ width, height: 820 }); await page.waitForTimeout(200);
+  const rows = await page.evaluate(() => [...document.querySelectorAll("main .top > :is(.find,.orders,.tog)")].filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }));
+  assert.ok(rows.length > 2 && Math.max(...rows) - Math.min(...rows) < 7, `Not in one row at ${width}: ${rows}`);
+}
 await page.setViewportSize(was); await panel.waitFor(); await page.waitForTimeout(500);
 // The wizard only gets the room that's left: all the colors are there without a scroll bar, in every ordinary window.
 for (const [width, height, wizard] of [[1920, 900, false], [1920, 950, true], [1536, 760, false], [1366, 640, false], [2560, 1300, true]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150);
