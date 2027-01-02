@@ -62,7 +62,9 @@ async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
 fn main() {
     tauri::Builder::default()
         .manage(server::Shown(std::sync::Mutex::new(server::View::Home)))
-        .plugin(tauri_plugin_opener::init())
+        // Without its own script in every page. That one catches links that open a new window, such as Cardmarket, and then
+        // isn't allowed to do anything with them in the page of your server. Ours does it in server.rs.
+        .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             app_version,

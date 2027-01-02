@@ -135,18 +135,6 @@ fn outside(app: &AppHandle, to: &Url) {
         }
     }
 }
-/// In here, a link that asks for a new window does nothing at all: `on_new_window` below never gets it. So these links
-/// take the normal way, and `on_navigation` opens them in your own browser. Your cards stay where they are.
-const LINKS: &str = r#"(() => {
-  const go = (to) => { try { const url = new URL(to, location.href); if (/^https?:$/.test(url.protocol)) location.assign(url.href); } catch {} };
-  const click = (e) => {
-    const a = e.target.closest?.("a[href]");
-    if (!a || e.defaultPrevented || a.hasAttribute("download") || e.button > 1) return;
-    if (a.target === "_blank" || e.button === 1 || e.ctrlKey || e.shiftKey || e.metaKey) { e.preventDefault(); go(a.href); }
-  };
-  addEventListener("click", click); addEventListener("auxclick", click);
-  window.open = (to) => { if (to) go(to); return null; };
-})();"#;
 
 #[tauri::command]
 pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), String> {
@@ -168,7 +156,7 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
     let cards = WebviewBuilder::new(CARDS, WebviewUrl::External(server))
         .background_color(Color(10, 8, 7, 255))
         // So the page doesn't offer you the program you're already in.
-        .initialization_script(format!("window.deckbeardProgram = true; if (window === top) {LINKS}"))
+        .initialization_script("window.deckbeardProgram = true")
         // Only your server is shown in here. Other links open in your browser.
         .on_navigation(move |to| {
             if to.origin() == origin {
