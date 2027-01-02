@@ -48,4 +48,4 @@ It can't do decks, boxes or scanning yet.
 - **0.4.0:** move your cards in and out, and add ready-made decks
 - **0.5.0:** know which box or binder every card is in
 
-See the whole list on the [roadmap](https://github.com/gettic/deckbeard/blob/main/ROADMAP.md). Plans can change, and there are no dates.
+See the whole list on the [roadmap](Roadmap). Plans can change, and there are no dates.
