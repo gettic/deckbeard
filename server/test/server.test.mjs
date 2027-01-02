@@ -93,10 +93,10 @@ test("the button for the newest card list, and nobody can make us ask Scryfall a
   assert.equal((await stranger.go("list")).status, 401); assert.equal((await stranger.go("list", {})).status, 401);
   const now = await done(), before = [looks(), got()]; assert.match(now.updated.day, /^2027-01-0[12]$/); assert.match(now.updated.time, /^\d\d:00$/); assert.ok(now.count > 5); assert.match(now.looked, /^\d\d:\d\d$/);
   const many = await Promise.all(Array.from({ length: 30 }, () => owner.go("list", {}))); assert.ok(many.every((m) => m.status === 200 && m.body.found === "same" && !m.body.busy)); assert.deepEqual([looks(), got()], before, "it asked Scryfall again so soon");
-  await stop(); await start({ ASK_MS: "1" }); await done(); const fresh = looks();
-  await Promise.all(Array.from({ length: 30 }, () => owner.go("list", {}))); assert.equal((await done()).found, "same"); assert.ok(looks() - fresh <= 2, `30 clicks asked ${looks() - fresh} times`); assert.equal(got(), before[1], "it downloaded the same list again");
-  newer("2027-01-02T09:30:00Z"); await owner.go("list", {}); const better = await done(); assert.equal(better.found, "new"); assert.equal(got(), before[1] + 1); assert.match(better.updated.time, /:30$/);
-  breaks(true); await owner.go("list", {}); const bad = await done(); assert.equal(bad.found, "failed"); assert.equal(bad.updated.time, better.updated.time); assert.equal((await owner.go("names?q=sol")).status, 200, "the list from before doesn't work any more"); breaks(false);
+  await stop(); await start({ ASK_MS: "700" }); await done(); const fresh = looks(), wait = () => new Promise((ok) => setTimeout(ok, 800)); await wait();
+  await Promise.all(Array.from({ length: 30 }, () => owner.go("list", {}))); assert.equal((await done()).found, "same"); assert.equal(looks() - fresh, 1, "30 clicks asked more than once"); assert.equal(got(), before[1], "it downloaded the same list again");
+  newer("2027-01-02T09:30:00Z"); await wait(); await owner.go("list", {}); const better = await done(); assert.equal(better.found, "new"); assert.equal(got(), before[1] + 1); assert.match(better.updated.time, /:30$/);
+  breaks(true); await wait(); await owner.go("list", {}); const bad = await done(); assert.equal(bad.found, "failed"); assert.equal(bad.updated.time, better.updated.time); assert.equal((await owner.go("names?q=sol")).status, 200, "the list from before doesn't work any more"); breaks(false);
   await stop(); await start();
 });
 

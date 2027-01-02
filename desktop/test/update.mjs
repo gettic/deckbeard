@@ -254,8 +254,11 @@ const leads = async (name, how) => {
 await leads("same", (a) => a.click()); await leads("new-window", (a) => a.click()); await leads("middle", (a) => a.click({ button: "middle" })); await leads("control", (a) => a.click({ modifiers: ["Control"] }));
 await leads("script", () => cards.evaluate(() => { window.open("http://127.0.0.1:8099/script?idProduct=1&from=deckbeard", "_blank", "noopener"); }));
 await sleep(3000); for (const n of ["new-window", "middle", "control", "script"]) assert.equal(came.filter((u) => u.startsWith(`/${n}?`)).length, 1, `${n} opened more than once`);
+// Help is a page of Deckbeard itself, so it stays in the window.
+const visitors = came.length, was = cards.url(); await cards.getByRole("link", { name: "Help", exact: true }).first().click(); await cards.waitForURL(/#help/); await cards.screenshot({ path: "pictures/help.png" }); await sleep(2000);
+assert.equal(came.length, visitors, "Help opened the browser"); oneWindow("after Help"); await cards.goBack(); await cards.waitForURL(was);
 // The page's own links, with the real address first changed to the small website: a browser that is already open shows no address to look for.
-for (const [name, part] of [["Help", "/gettic/deckbeard/wiki"], ["Tell us if something is wrong", "where=The+web+page"], ["See how it's made", "/gettic/deckbeard"]]) {
+for (const [name, part] of [["Tell us if something is wrong", "where=The+web+page"], ["See how it's made", "/gettic/deckbeard"]]) {
   const link = cards.getByRole("link", { name }), before = came.length; assert.match(await link.getAttribute("href"), /^https:\/\/github\.com\//);
   await link.evaluate((a) => { a.href = a.href.replace("https://github.com", "http://127.0.0.1:8099"); }); await link.click();
   const arrived = () => came.slice(before).some((u) => part.startsWith("/") ? u === part : u.includes(part)); for (let i = 0; i < 40 && !arrived(); i++) await sleep(500);
