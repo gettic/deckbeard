@@ -129,13 +129,34 @@ function eyed(input) {
 }
 const choose = (options, value, onchange) => { const s = el("select", { onchange }, Object.entries(options).map(([v, t]) => el("option", { value: v }, t))); if (value in options) s.value = value; return s; };
 
+/** What is wrong with what you typed, in our own words. The browser's own box looks like it belongs to another program. */
+function wrongWith(i) {
+  const v = i.value.trim();
+  if (i.type === "number") return (!v && !i.required && !i.validity.badInput) || (v && Number.isInteger(Number(v)) && Number(v) >= Number(i.min) && Number(v) <= Number(i.max)) ? "" : `Type a number from ${i.min} to ${i.max}.`;
+  if (!i.required) return "";
+  if (!v) return "Fill this in first.";
+  if (i.minLength > 0 && i.value.length < i.minLength) return `Use at least ${i.minLength} characters.`;
+  return i.pattern && !new RegExp(`^(?:${i.pattern})$`).test(i.value) ? i.dataset.wrong : "";
+}
+/** Says it under each field that isn't right, and goes to the first one. True when everything is right. */
+function allRight(inputs) {
+  let first;
+  for (const i of inputs) {
+    i.clear?.(); const what = i.type !== "checkbox" && !i.closest("[hidden]") && wrongWith(i); if (!what) continue;
+    const says = el("p", { class: "bad", id: `bad${++ids}`, role: "alert" }, what), was = i.getAttribute("aria-describedby");
+    (i.closest(".row") ?? i.closest(".eyed") ?? i).after(says); i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-describedby", `${says.id} ${was ?? ""}`.trim());
+    i.clear = () => { says.remove(); i.removeAttribute("aria-invalid"); was ? i.setAttribute("aria-describedby", was) : i.removeAttribute("aria-describedby"); i.clear = null; };
+    i.addEventListener("input", () => i.clear?.(), { once: true }); first ??= i;
+  }
+  first?.focus(); return !first;
+}
 /** A form that shows what went wrong, and can't be sent twice. */
 function form(button, fields, send, icon) {
   const wrong = el("p", { class: "wrong", role: "alert" });
   const b = el("button", { class: "btn p" }, icon && ico(icon), button);
   const all = fields.flat(Infinity).filter(Boolean).flatMap((f) => [f, ...(f.querySelectorAll?.("input") ?? [])]), whose = all.some((f) => f.type === "password") && !all.some((f) => f.name === "username" || f.name === "friend") && state.person;
-  return el("form", { method: "post", async onsubmit(e) {
-    e.preventDefault(); wrong.textContent = ""; b.disabled = true; for (const f of all) f.hide?.();
+  return el("form", { method: "post", noValidate: true, async onsubmit(e) {
+    e.preventDefault(); wrong.textContent = ""; if (!allRight(this.querySelectorAll("input"))) return; b.disabled = true; for (const f of all) f.hide?.();
     try { await send(); } catch (error) { wrong.textContent = error.message; } finally { b.disabled = false; }
   } }, whose && el("input", { class: "whose", type: "text", name: "username", autocomplete: "username", tabIndex: -1, "aria-hidden": "true", value: whose.name }), fields, wrong, b);
 }
@@ -191,7 +212,7 @@ function loginPage() {
   if (name.value && !phone) pass.focus();
 }
 // Two-step login (2FA)
-const digitBox = () => el("input", { ...named("totp"), type: "text", class: "code", inputMode: "numeric", autocomplete: "one-time-code", required: true, maxLength: 7, pattern: "[0-9 ]{6,7}", title: "The 6 digits from the app", spellcheck: false, placeholder: "123 456" });
+const digitBox = () => el("input", { ...named("totp"), type: "text", class: "code", inputMode: "numeric", autocomplete: "one-time-code", required: true, maxLength: 7, pattern: "[0-9 ]{6,7}", "data-wrong": "It's the 6 digits from the app.", spellcheck: false, placeholder: "123 456" });
 /** After the password. With a backup code for who doesn't have the phone. */
 function codePage(ticket, backup) {
   const code = backup ? codeBox() : digitBox();
@@ -484,12 +505,12 @@ function sifter(changed) {
 }
 /** For a card that was added as the wrong version. What you paid and where it's from stays with it. */
 const wrongVersion = (x, name) => ontop("Which version do you have?", (done) => {
-  const wrong = el("p", { class: "wrong", role: "alert" }), list = el("ul", { class: "pickver" }), count = el("input", { type: "number", min: 1, max: x.quantity, value: x.quantity, required: true, inputMode: "numeric" }), find = el("input", { placeholder: "Such as CMM or 410", maxLength: 40, autocomplete: "off", spellcheck: false });
+  const wrong = el("p", { class: "wrong", role: "alert" }), list = el("ul", { class: "pickver" }), count = el("input", { type: "number", min: 1, max: x.quantity, value: x.quantity, required: true, title: "", inputMode: "numeric" }), find = el("input", { placeholder: "Such as CMM or 410", maxLength: 40, autocomplete: "off", spellcheck: false });
   let all = []; const sifted = sifter(() => draw());
   const draw = () => {
     const words = find.value.toLowerCase().trim().split(/\s+/).filter(Boolean), some = sifted.sift(all.filter((v) => words.every((w) => v.setcode.startsWith(w) || v.number.toLowerCase() === w.replace(/^0+(?=\d)/, "") || v.setname.toLowerCase().includes(w))));
     list.replaceChildren(...some.map((v) => el("li", {}, el("button", { type: "button", disabled: v.id === x.printing, "aria-label": `${v.setname}, ${place(v)}, ${v.variant || "Normal"}, ${v.released.slice(0, 4)}`, async onclick() {
-      wrong.textContent = ""; if (!count.reportValidity()) return;
+      wrong.textContent = ""; if (x.quantity > 1 && !allRight([count])) return;
       try { const got = await ask("change", { id: x.id, quantity: Number(count.value), printing: v.id }); flash(`Changed to ${place(v)}`); done({ ...got, printing: v.id }); } catch (error) { wrong.textContent = error.message; }
     } }, picture(v.id, v.name, v.picture), el("span", { class: "a" }, setOf(v), el("span", {}, v.released.slice(0, 4))), el("span", { class: "b" }, v.id === x.printing ? "What it is now" : `${v.number} · ${v.variant || "Normal"}`)))));
     if (!some.length && all.length) list.replaceChildren(el("li", { class: "quiet" }, "No version fits that."));

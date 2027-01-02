@@ -45,7 +45,10 @@ button:disabled { opacity: 0.6; cursor: default; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 10px 24px; border-top: 1px solid var(--edge); background: #0d0a09e6; color: var(--dim); font-size: 14.5px; }
 #status { flex: 1; min-width: 180px; }
-.quiet, .quiet:hover { padding: 0; background: none; color: var(--text); font-weight: 400; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
+/* what does something is a button, and only what takes you somewhere is a link */
+.quiet { border: 1px solid var(--edge); background: none; color: var(--text); }
+.quiet:hover { background: #1e1614; }
+#tell, #tell:hover { padding: 0; border: 0; background: none; font-weight: 400; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
 [hidden] { display: none !important; }
 /* under your cards: only what it has to say */
 .line :is(#version, #check, #tell) { display: none; }

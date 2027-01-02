@@ -36,6 +36,11 @@ await look(page, "first-login");
 assert.equal(await page.getByLabel("Code from the log").count(), 0, "It asks for the code at home");
 const late = await open({ viewport: { width: 1280, height: 800 } }), later = await open({ viewport: { width: 1280, height: 800 } }); // left open on other devices
 const comeBack = (p) => p.evaluate(() => dispatchEvent(new Event("focus")));
+// It fits without a scroll bar, in the window the PC program opens with and in a smaller one.
+const lot = page.viewportSize(); for (const [width, height] of [[1280, 788], [1084, 680]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), `The first login doesn't fit at ${width} x ${height}`); } await page.setViewportSize(lot);
+// What's wrong is told in our own words, and never in the browser's own box.
+const makeIt = page.getByRole("button", { name: "Make my login" }), blank = page.getByText("Fill this in first."); await makeIt.click(); assert.equal(await blank.count(), 2); await look(page, "empty-fields");
+await page.getByLabel("Password", { exact: true }).fill("short"); assert.equal(await blank.count(), 1, "It stays while you type"); await makeIt.click(); await page.getByText("Use at least 6 characters.").waitFor(); assert.equal(await page.locator("form:not([novalidate])").count(), 0);
 await page.getByLabel("Your name").fill("Merlin");
 await page.getByLabel("Password", { exact: true }).fill(password);
 await page.getByRole("button", { name: "Make my login" }).click();
@@ -109,7 +114,7 @@ await panel.getByRole("button", { name: "Wrong version?" }).click(); await page.
 await panel.getByRole("button", { name: "Change the color" }).click(); await panel.getByLabel("Card color").check(); await page.locator(".pan.t-card[data-glow]").waitFor(); assert.match(await page.locator(".pan.t-card").getAttribute("data-glow"), /^[wubrgmc]$/); await panel.getByLabel("Forest").check(); await page.locator(".pan.t-forest").waitFor(); await page.keyboard.press("Escape");
 // The wizard only gets the room that's left: all the colors are there without a scroll bar, in every ordinary window.
 const was = page.viewportSize(); for (const [width, height, wizard] of [[1920, 900, false], [1920, 950, true], [1536, 760, false], [1366, 640, false], [2560, 1300, true]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150);
-  assert.deepEqual(await page.evaluate(() => { const l = document.querySelector(".rail .jump ul"); return [l.children.length, l.scrollHeight <= l.clientHeight, document.querySelector(".wz img").checkVisibility()]; }), [9, true, wizard], `The menu at ${width} x ${height}`); } await page.setViewportSize(was);
+  assert.deepEqual(await page.evaluate(() => { const l = document.querySelector(".rail .jump ul"); return [l.children.length, l.scrollHeight <= l.clientHeight, document.querySelector(".wz img").checkVisibility()]; }), [9, true, wizard], `The menu at ${width} x ${height}`); assert.ok(await page.evaluate(() => { const e = document.querySelector(".pan"); return e.scrollHeight <= e.clientHeight; }), `The big card's panel scrolls at ${width} x ${height}`); } await page.setViewportSize(was);
 // The big card: a second double click only closes it, and the same card stays picked.
 const stays = await page.locator("[data-i][aria-selected=true]").getAttribute("data-i"); await page.locator(".pan>.card").dblclick(); await page.locator(".bigcard[open]").waitFor(); await page.waitForTimeout(500); await page.locator(".bigcard .card").dblclick(); await page.locator(".bigcard[open]").waitFor({ state: "detached" }); await page.waitForTimeout(700); assert.ok(page.url().endsWith("#cards")); assert.equal(await page.locator("[data-i][aria-selected=true]").getAttribute("data-i"), stays);
 await page.getByRole("button", { name: "List" }).click();

@@ -79,6 +79,8 @@ assert.ok(process.env.GITHUB_ACTIONS, "Only run this on GitHub");
 execFileSync("reg", ["add", "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments",
   "/v", "deckbeard.exe", "/t", "REG_SZ", "/d", "--remote-debugging-port=9222", "/f"]);
 // The old version is a beta, so it looks for betas by itself. When it's for everyone, someone said no to them.
+// This PC writes the time like in Denmark, while Windows itself is in English.
+execFileSync("reg", ["add", "HKCU\\Control Panel\\International", "/v", "sTimeFormat", "/d", "HH:mm:ss", "/f"]);
 const settings = join(process.env.APPDATA, "io.github.gettic.deckbeard"); mkdirSync(settings, { recursive: true });
 if (everyone || !feed) writeFileSync(join(settings, "beta.txt"), "no");
 spawn(exe, { detached: true, stdio: "ignore" }).unref();
@@ -156,6 +158,8 @@ for (let i = 0; i < 20 && !opened().includes("2-problem.yml"); i++) await sleep(
 assert.ok(opened().includes(`&version=${newVersion}`), "The form did not open in the browser");
 console.log("Tell us opens the form, with the version filled in");
 
+assert.match(await page.evaluate(() => window.__TAURI__.core.invoke("clock")), /^\d\d:\d\d$/, "It doesn't write the time like this PC"); console.log("The time is written like this PC does it");
+
 // Your own server, with a made-up Scryfall next to it.
 const { startFake } = await import("../../server/test/fake.mjs");
 const fake = await startFake();
@@ -193,7 +197,7 @@ const cardsPage = async () => {
 const problem = (part) => page.waitForFunction((p) => document.getElementById("problem").textContent.includes(p), part, { timeout: 60000 });
 const tryAddress = async (address) => { await page.fill("#address", address); await page.click("#open"); };
 oneWindow("at the start");
-await tryAddress("not an address"); await problem("That isn't an address");
+await tryAddress(""); await problem("Fill in the address first"); await tryAddress("not an address"); await problem("That isn't an address");
 await tryAddress("127.0.0.1:9"); await problem("Nothing answers");
 await tryAddress(fake.base); await problem("it isn't Deckbeard");
 await page.screenshot({ path: "pictures/address.png" });
@@ -241,7 +245,7 @@ await page.click("#beta"); await sleep(1000); assert.equal(await beta(), true); 
 await sleep(3000); await cards.evaluate(() => location.assign("/program/beta")); await status(page, "You don't get new betas any more"); assert.equal(await beta(), false); await page.click("#later"); await sleep(1000);
 await cards.evaluate(() => location.assign("/program/server")); await page.waitForFunction(() => document.getElementById("server").checkVisibility() && !document.getElementById("back").hidden, null, { timeout: 10000 }); await page.click("#back"); await sleep(1000); assert.equal(shown(), before, "Your cards didn't come back");
 console.log("Betas and Change server work from the settings");
-if (!everyone) { bar("bar"); assert.deepEqual(await covered(), await whole(), "Your cards don't fill the window after all that"); oneWindow("after using the top bar"); }
+if (!everyone) { execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "clean.ps1"]); bar("bar"); assert.deepEqual(await covered(), await whole(), "Your cards don't fill the window after all that"); oneWindow("after using the top bar"); }
 console.log("It stays one window, also with another size, the address and a new version");
 for (const command of ["install_update", "check_for_update", "saved_server", "open_server", "tell_us"]) {
   const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);

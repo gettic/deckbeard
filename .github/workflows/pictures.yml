@@ -9,6 +9,32 @@ permissions:
   contents: read
   actions: read
 jobs:
+  program:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop/test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: The program with a made-up collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "${{ inputs.run }}" ]; then gh run download "${{ inputs.run }}" -n desktop -D built && mv built/new/*-setup.exe setup.exe
+          else gh release download --pattern "*-setup.exe" -O setup.exe; fi
+          npm install --no-save --no-package-lock playwright-core@1.66.1
+          npm ci --prefix ../../server/app --ignore-scripts --no-audit --no-fund
+          node pictures.mjs "$(cygpath -w "$PWD/setup.exe")"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: program
+          path: desktop/test/pictures
   installer:
     runs-on: windows-latest
     timeout-minutes: 10

@@ -48,7 +48,7 @@ async function check(quiet) {
   if (!quiet) say("Looking for a new version…");
   try {
     const found = await invoke("check_for_update");
-    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const time = await invoke("clock");
     // A question or a problem stays until you've seen it.
     if (!quiet || why === null) say(found
       ? `Version ${called(found.version)} is ready. ${found.notes}`.trim()
@@ -171,6 +171,8 @@ async function openServer(alone) {
   const address = el("address").value.trim();
   const problem = (text) => { el("problem").textContent = text; };
   problem("");
+  // Our own line, and not the white box of the browser.
+  if (!address) { problem("Fill in the address first."); return el("address").focus(); }
   el("open").disabled = true;
   el("open").textContent = "Looking for it…";
   let label = "Open my cards";

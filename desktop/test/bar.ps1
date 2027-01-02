@@ -1,6 +1,6 @@
 # Uses our own top bar like a person, with the real mouse and keyboard, while the program is open.
 # Only for GitHub's throwaway machine. Run from the folder desktop/test. -Close also closes the program with its button.
-param([string]$name = 'bar', [switch]$Close, [switch]$Quick)
+param([string]$name = 'bar', [switch]$Close, [switch]$Quick, [switch]$Look)
 $ErrorActionPreference = 'Stop'
 if (-not $env:GITHUB_ACTIONS) { throw 'Only run this on GitHub' }
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
@@ -40,7 +40,7 @@ public static class B {
 # GitHub's screen is only 1024 wide, and then the buttons are outside it
 if ([Windows.Forms.Screen]::PrimaryScreen.Bounds.Width -lt 1600 -and -not $env:BIGGER) {
   Set-DisplayResolution -Width 1920 -Height 1080 -Force | Out-Null; Start-Sleep 3
-  $env:BIGGER = 1; $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, $name); if ($Close) { $again += '-Close' }; if ($Quick) { $again += '-Quick' }
+  $env:BIGGER = 1; $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, $name); if ($Close) { $again += '-Close' }; if ($Quick) { $again += '-Quick' }; if ($Look) { $again += '-Look' }
   powershell @again; exit $LASTEXITCODE
 }
 $screen = New-Object B+R; [void][B]::GetWindowRect([B]::GetDesktopWindow(), [ref]$screen); "  the screen is $($screen.X) x $($screen.B)"; if ($screen.X -lt 1400) { throw 'The screen stays too small to test the bar' }
@@ -67,6 +67,11 @@ function Parts {
   foreach ($e in @((($b.L + 3), (($b.T + $b.B) / 2), 10, 'left'), (($b.X - 4), (($b.T + $b.B) / 2), 11, 'right'), ((($b.L + $b.X) / 2), ($b.B - 4), 15, 'bottom'))) { Check ((Part $e[0] $e[1]) -eq $e[2]) "the $($e[3]) edge" }
 }
 
+if ($Look) { # only pictures: as it opens, with the mouse on the close button, and maximized
+  function Open { [void][B]::ShowWindow($h, 9); [void][B]::SetWindowPos($h, [IntPtr]-1, 320, 110, 1280, 820, 0); [void][B]::SetForegroundWindow($h); Go 310 60; Start-Sleep -Milliseconds 1500 }
+  Open; Shot "$name"; $at = Button 0; Go $at.X $at.Y; Start-Sleep -Milliseconds 500; Shot "$name-close"
+  [void][B]::ShowWindow($h, 3); Go 960 1060; Start-Sleep 2; Shot "$name-maximized"; Open; return
+}
 if ($Close) {
   Normal; $at = Button 0; Go $at.X $at.Y; Click
   for ($n = 0; $n -lt 20 -and (Get-Process deckbeard -ErrorAction SilentlyContinue); $n++) { Start-Sleep -Milliseconds 500 }
@@ -91,6 +96,7 @@ $i = Inside; Go ($i.X + 400) ($i.Y + 18); Click; Click; Start-Sleep 1; Check (-n
 Normal; $i = Inside; Drag ($i.X + 400) ($i.Y + 18) 800 0; Check ([B]::IsZoomed($h)) 'pulled to the top of the screen it maximizes'
 Normal; $i = Inside; Drag ($i.X + 400) ($i.Y + 18) 0 400; $b = Box; Key 0x1B; Check ([Math]::Abs(($b.X - $b.L) - $work.Width / 2) -lt 30 -and ($b.B - $b.T) -ge $work.Height - 2) 'pulled to the side it takes half the screen'; Shot "$name-snapped"
 Normal; $b = Box; Drag ($b.X - 4) 500 ($b.X + 76) 500; $c = Box; Check ($c.X -eq $b.X + 80 -and $c.L -eq $b.L) 'pulling the right edge'
+$b = Box; Drag ($b.L + 3) 500 ($b.L - 57) 500; $c = Box; Check ($c.L -eq $b.L - 60 -and $c.X -eq $b.X) 'pulling the left edge'
 $b = Box; Drag 700 ($b.T + 2) 700 ($b.T - 48); $c = Box; Check ($c.T -eq $b.T - 50 -and $c.B -eq $b.B) 'pulling the top edge'
 $b = Box; Drag 700 ($b.B - 4) 700 ($b.B + 36); $c = Box; Check ($c.B -eq $b.B + 40) 'pulling the bottom edge'
 

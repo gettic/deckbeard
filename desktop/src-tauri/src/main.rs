@@ -23,6 +23,41 @@ fn app_version(app: tauri::AppHandle) -> String {
     app.package_info().version.to_string()
 }
 
+#[cfg(windows)]
+#[link(name = "kernel32")]
+extern "system" {
+    fn GetTimeFormatEx(
+        place: *const u16,
+        flags: u32,
+        time: *const std::ffi::c_void,
+        format: *const u16,
+        text: *mut u16,
+        size: i32,
+    ) -> i32;
+}
+/// What time it is, the way this PC writes it: 16:44 or 4:44 PM. The page only knows the language of Windows, and not that.
+#[tauri::command]
+fn clock() -> String {
+    #[cfg(windows)]
+    {
+        let mut text = [0u16; 80];
+        // 2 leaves out the seconds.
+        let long = unsafe {
+            GetTimeFormatEx(
+                std::ptr::null(),
+                2,
+                std::ptr::null(),
+                std::ptr::null(),
+                text.as_mut_ptr(),
+                text.len() as i32,
+            )
+        };
+        return String::from_utf16_lossy(&text[..(long.max(1) - 1) as usize]);
+    }
+    #[cfg(not(windows))]
+    String::new()
+}
+
 /// Opens our form in the browser, with the version filled in. It can't open anything else.
 #[tauri::command]
 fn tell_us(app: tauri::AppHandle) -> Result<(), String> {
@@ -135,6 +170,7 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             app_version,
+            clock,
             tell_us,
             check_for_update,
             install_update,
