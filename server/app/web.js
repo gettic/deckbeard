@@ -41,7 +41,7 @@ function loadSite(folder, version) {
 }
 
 /** `app` is what main.js put together. It can also be in trouble, and then it only says so. */
-export function makeWeb(app, { site, version }) {
+export function makeWeb(app, { site, version, log = console.error }) {
   const files = loadSite(site, version), bin = makeBin();
   const THERE = "That card isn't in your collection any more.";
   const money = async (db, id) => { const { owned, ...sums } = await db.get(`${SUMS(app.rate())} WHERE b.owned = ?`, id); return sums; };
@@ -347,14 +347,14 @@ export function makeWeb(app, { site, version }) {
     } catch (error) {
       if (res.headersSent) return res.destroy();
       if (error instanceof Refused) return say(error.status, { error: error.message }, error.wait ? { "Retry-After": String(error.wait) } : {});
-      console.error(`${req.method} ${url.pathname}:`, error.message);
+      log(`${url.pathname.startsWith("/api/picture/") ? "A card picture" : `${req.method} ${url.pathname}`}: ${error.message}`); // which card somebody looked at is theirs
       if (/No picture|too big|fetch failed|timeout/i.test(error.message)) return say(502, { error: "The picture couldn't be fetched right now." });
       say(500, { error: "Something went wrong, and nothing was changed. The server's log says more." });
     }
   }
 
   const server = createServer({ requestTimeout: 30000, headersTimeout: 15000, maxHeaderSize: 16384 }, (req, res) => {
-    answer(req, res).catch((error) => { console.error(error.message); if (!res.headersSent) res.writeHead(400); res.end(); });
+    answer(req, res).catch((error) => { log(error.message); if (!res.headersSent) res.writeHead(400); res.end(); });
   });
   return server;
 }

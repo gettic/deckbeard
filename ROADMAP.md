@@ -131,6 +131,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 If the two are ever different, Deckbeard changes nothing and asks you which one to use, in plain words
 - 📝 When the server is updated, everyone who has Deckbeard open sees "Deckbeard is being updated, one moment". It goes on by itself when the server is back, and nothing you typed is lost
 - 📝 The log of your server says more clearly what's wrong, such as a full disk or a port that's already in use
+- 📝 A switch under Settings, Server, that writes more in the log when something is wrong. It turns itself off after 24 hours. If nobody can log in, you can do it from the console on Unraid
 - 📝 Deckbeard saves one price a day for the cards you own. The start page needs them, to show which cards went up
 
 🧪 **You can test:** Leave it alone for an hour, and then open it. Are your cards there right away?
@@ -253,6 +254,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 Which formats each card may be played in
 - 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
+- 📝 It names the exact cards that put your deck in that bracket, and says what the bracket would be without them
 - 📝 Test a deck: mana curve, sample hands and draw odds
 - 📝 Live counts while you build: lands, ramp, card draw, removal and board wipes
 - 📝 Practice your opening hand: keep it or draw again

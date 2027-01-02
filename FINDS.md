@@ -151,6 +151,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 | 🔁 | [TopDeck.gg](https://topdeck.gg/api/docs) | Tournament decks | Free key, with a link |
 | 👀 | [EDHTop16](https://edhtop16.com/about) | Top tournament Commander decks | Terms not found |
 | 👀 | Moxfield | Decks made by players | Only with permission |
+| 💡 | [EDHcheck](https://edhcheck.com) | Found by Gettic. A check of a Commander deck: the bracket and the cards that decide it, a power score, combos, and whether the decks around a table fit together. Ideas only | closed |
 | 💡 | [Foilwick](https://foilwick.com) | 3D practice table, save and share a practice game | closed |
 | 💡 | [Thoughtseize](https://github.com/resumex/thoughtseize) | Improve a deck in a fixed order | none found |
 | 💡 | [magic_decks](https://github.com/anchapin/magic_decks) | Numbered versions of a deck. [Asked for permission](https://github.com/anchapin/magic_decks/issues/1) | not clear |

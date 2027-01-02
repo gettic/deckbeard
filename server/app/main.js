@@ -125,7 +125,7 @@ async function daily() {
   app.space.tidy();
 }
 
-const pages = makeWeb(app, { site: env.SITE || fileURLToPath(new URL("../site/", import.meta.url)), version });
+const pages = makeWeb(app, { site: env.SITE || fileURLToPath(new URL("../site/", import.meta.url)), version, log: say });
 const inks = ["250;242;228", "248;232;206", "246;214;172", "244;188;132", "238;154;92", "228;116;62", "212;78;44"]; // bone to ember
 const name = readFileSync(new URL("name.txt", import.meta.url), "utf8").trimEnd().split(/\r?\n/);
 console.log(`\n${name.map((l, i) => env.NO_COLOR ? l : `\x1b[1m\x1b[38;2;${inks[i]}m${l}\x1b[0m`).join("\n")}\n\n  Version ${version}\n`);

@@ -939,7 +939,7 @@ How windows on top of the page work: each one is a `layer()` in app.js, and ever
 4. The commit goes to `main`, which also updates the guide.
 5. The branch `check-published` downloads what people really get, and tests that too.
 
-**The log of the server (Gettic asked, 2 January 2027).** 17 faults were tried on a copy of 0.1.3, see log-check/README.md in the shared folder. Its first part, the mistakes and small fixes, goes into 0.1.5. A switch for more in the log, and a button that copies it for a bug report, wait for Gettic's answer.
+**The log of the server (Gettic asked, 2 January 2027).** 17 faults were tried on a copy of 0.1.3, see log-check/README.md in the shared folder. Its first part, the mistakes and small fixes, goes into 0.1.5. The switch for more in the log got Gettic's yes, and comes in 0.1.5 too, since it helps to find what's wrong with the new way of saving: under Settings, Server, off by itself after 24 hours, and `deckbeard more-log` in the console. Never names, addresses, card names or codes in the log. A button that copies it for a bug report, and keeping the last problems after an update, wait for an answer.
 
 **While the server is being updated (Gettic, 2 January 2027, for 0.1.5).** Docker tells the server to stop before it ends it, and then waits about 10 seconds. In that time the server tells every open page, saves what's going on, and stops. The server doesn't know why it has to stop, so a page says "being updated" and switches to "Your Deckbeard isn't answering" after two minutes, or right away when there was no signal. What was being sent goes again with the same number, so it's never counted twice. A new page loads by itself, but never while someone is typing.
 
