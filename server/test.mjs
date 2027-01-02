@@ -120,6 +120,9 @@ const was = page.viewportSize(); for (const [width, height] of [[1280, 788], [13
     const d = document.documentElement; return [[...places], over, [d.scrollHeight - d.clientHeight, d.scrollWidth - d.clientWidth]]; });
   assert.equal(places.length, 1, `The big card jumps at ${width}x${height}: ${places}`); assert.equal(over, 0, `The panel has a scroll bar at ${width}x${height}`); assert.deepEqual(doc, [0, 0], `The page scrolls at ${width}x${height}`);
 }
+// A window that gets small and big again, or a tablet you turn: the cards change their look along.
+for (const [width, tiles] of [[1000, true], [1400, false]]) { await page.setViewportSize({ width, height: 800 }); await page.waitForFunction((tiles) => { const all = [...document.querySelectorAll("main .cd")]; return all.length > 0 && all.every((e) => e.classList.contains("tile") === tiles); }, tiles); }
+await page.setViewportSize(was); await panel.waitFor(); await page.waitForTimeout(500);
 // The wizard only gets the room that's left: all the colors are there without a scroll bar, in every ordinary window.
 for (const [width, height, wizard] of [[1920, 900, false], [1920, 950, true], [1536, 760, false], [1366, 640, false], [2560, 1300, true]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150);
   assert.deepEqual(await page.evaluate(() => { const l = document.querySelector(".rail .jump ul"); return [l.children.length, l.scrollHeight <= l.clientHeight, document.querySelector(".wz img").checkVisibility()]; }), [9, true, wizard], `The menu at ${width} x ${height}`); assert.ok(await page.evaluate(() => { const e = document.querySelector(".pan"); return e.scrollHeight <= e.clientHeight; }), `The big card's panel scrolls at ${width} x ${height}`); } await page.setViewportSize(was);

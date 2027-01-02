@@ -95,6 +95,7 @@ No app was found that works out the whole storage setup for you. That part we ma
 ## Playing by the rules and test matches
 | | Name | What it is good for | License |
 |---|---|---|---|
+| 💡 | [mtg-rules](https://github.com/msmorgan/mtg-rules) | The exact text of the official rules. Maybe for 0.22.0, not looked at closely yet | MIT |
 | ⭐ | [Forge](https://github.com/Card-Forge/forge) | Careful test matches, also Commander. [Notes on its computer player](https://github.com/Card-Forge/forge/blob/master/docs/AI.md) | GPL-3.0 |
 | ⭐ | [phase](https://github.com/phase-rs/phase) | Playing in the browser, alone or with friends. Deck Lotus already works with it | Apache-2.0 |
 | 🔁 | [HexDek](https://github.com/hexdek-labs/HexDek) | Thousands of quick Commander games. Many [known mistakes](https://github.com/hexdek-labs/HexDek/blob/main/docs/TODO.md), so only as a first round | MIT |

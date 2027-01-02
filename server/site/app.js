@@ -1547,6 +1547,18 @@ function show() {
   ({ cards: cardsPage, card: cardPage, add: addPage, me: mePage, money: moneyPage })[now](mine, id, more);
   if (state.news && now !== "add") { const news = state.news; state.news = null; setTimeout(() => { if (mine === page) whatsNew(news); else state.news ??= news; }, 400); }
 }
+/** A window that gets narrow or wide, or a tablet you turn, gets the other look right away. What you typed on Add cards stays. Settings does this itself. */
+let turning = 0;
+function turned() {
+  clearTimeout(turning); if (!state.person || state.person.must || main.classList.contains("settings")) return;
+  turning = setTimeout(() => {
+    if (document.querySelector("dialog[open]") || document.activeElement?.matches("input:not([type=search]), textarea") && !main.classList.contains("adding")) return turned(); // first finish what you're doing
+    if (layers.length) { history.go(-layers.length); return turned(); } // the big card at the bottom of a phone
+    const was = main.classList.contains("adding") && [...main.querySelectorAll(".names input")].map((i) => i.value); show();
+    if (was && was.some((v) => v.trim())) { const [name, set] = main.querySelectorAll(".names input"); name.value = was[0]; set.value = was[1]; name.dispatchEvent(new Event("input", { bubbles: true })); name.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); }
+  }, 250);
+}
+small.addEventListener("change", turned);
 let cameFrom = ""; // the page before this one
 addEventListener("hashchange", (e) => { if (location.hash === "#main") return; cameFrom = new URL(e.oldURL).hash || "#cards"; scrollTo(0, 0); show(); if (!main.contains(document.activeElement)) main.focus({ preventScroll: true }); });
 // Cards, pictures and links stay in the page: you can't drag them out like a file, and a file you drop here doesn't open instead of Deckbeard.
