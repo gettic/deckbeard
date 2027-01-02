@@ -19,6 +19,8 @@ Click **Add cards**, and add your 20 cards. Old cards, foils and cards from stra
 - Is the total at the top of **My cards** right?
 - Log in on your phone too. Is anything cut off, too small, or hard to read?
 
+Would you like to go a bit further? Turn on **Two-step login** in **Settings**, under **Accounts**, with an app on your phone that makes 6 digits. Keep the backup codes it gives you. Then log out and in again. Was every step clear?
+
 Please don't share that address with others. It's someone's own server. And it's still early, so don't throw away any other list of your cards yet.
 
 ## 2. Try the PC program, if you want to

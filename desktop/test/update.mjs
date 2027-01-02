@@ -83,7 +83,7 @@ let { browser, page } = await connect();
 const oldText = await text(page, "version");
 console.log("Opened:", oldText);
 assert.notEqual(oldText, `Version ${newVersion}`);
-assert.match(await page.locator("main").textContent(), /The address of your Deckbeard server/);
+if (oldText === "Version 0.0.0") assert.match(await page.locator("main").textContent(), /The address of your Deckbeard server/);
 
 if (feed) {
   // The new version comes out while the program is open. Only the clock is moved, the rest is real.

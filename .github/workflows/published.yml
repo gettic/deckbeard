@@ -1,0 +1,57 @@
+name: Check the published version
+
+# Uses what people really get: the program from the release, and the container from ghcr.io.
+on:
+  workflow_dispatch:
+  push:
+    branches: [check-published]
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT: playwright-core@1.66.1
+  GH_TOKEN: ${{ github.token }}
+  OLD: 0.0.4 # the version people update from
+
+jobs:
+  program:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop/test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Update from the version before, and open your cards
+        run: |
+          npm install --no-save --no-package-lock $PLAYWRIGHT
+          npm ci --prefix ../../server/app --ignore-scripts --no-audit --no-fund
+          gh release download "v$OLD" --pattern '*-setup.exe' --output old-setup.exe
+          node update.mjs "$(cygpath -w old-setup.exe)" "$(gh release view --json tagName -q '.tagName[1:]')"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: published-program
+          path: desktop/test/pictures
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Use the published container
+        run: |
+          v=$(gh release view --json tagName -q '.tagName[1:]')
+          gh release download "v$v" --pattern '*-setup.exe' --output setup.exe
+          docker pull -q "ghcr.io/gettic/deckbeard:$v"; docker pull -q ghcr.io/gettic/deckbeard:latest
+          [ "$(docker inspect -f '{{.Id}}' "ghcr.io/gettic/deckbeard:$v")" = "$(docker inspect -f '{{.Id}}' ghcr.io/gettic/deckbeard:latest)" ]
+          npm install --prefix server --no-save --no-package-lock $PLAYWRIGHT
+          bash server/test/container.sh ghcr.io/gettic/deckbeard:latest "$v" setup.exe

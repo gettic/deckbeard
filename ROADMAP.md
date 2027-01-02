@@ -4,6 +4,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
+**How we test:** after every version we go through a list together, one thing at a time. What doesn't work is fixed before the next version.
+
 **How the numbers work:** every version is small, so you can try it properly before the next one. After 0.9.0 comes 0.10.0, then 0.11.0, and so on. Small fixes change the last number, such as 0.1.1. Version 1.0.0 comes when everything up to there is in and tested. If a version turns out too big, we split it, and the numbers after it move.
 
 **Want to help test?** Every version says what you can try. See [How to help](https://github.com/gettic/deckbeard/wiki/How-to-help).
@@ -75,8 +77,11 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 ## Version 0.1.1
 **What you paid.** A small one, and early on purpose: a price that isn't saved when you add a card can't be found again later.
 
-- 🔨 Type what you paid for a card when you add it. Leave it empty, and it keeps that day's price
-- 🔨 See if you've won or lost money, for one card and for your whole collection
+- 🔨 Type what you paid for a card, exactly or about. Leave it empty, and it counts from that day's price. Adding cards stays as quick as it is now
+- 🔨 Say where a card is from, such as a booster, a box, a trade or a gift, with or without a price
+- 🔨 Make a purchase with one price for all its cards, such as a box of boosters or a pile of old cards, and see how many boosters you've opened
+- 🔨 See if you've won or lost money, for one card, for a purchase and for your whole collection
+- 🔨 An overview on your phone: what it's all worth, and how much you're up or down. You can hide the amounts when you show it to someone
 
 🧪 **You can test:** Add a few cards, some with what you paid and some without. Is it clear what the numbers mean?
 
@@ -109,6 +114,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 **Cards in and out.** Files from other apps, and ready-made decks without scanning.
 
 - 📝 Load and save card files for ManaBox and Moxfield, and then Archidekt, Deckbox and Dragon Shield
+- 📝 Help with moving your collection to another app: Deckbeard makes the right file, and shows you step by step how to load it there
 - 📝 Change many cards at once, such as 50 cards that are all foil
 - 📝 Add a whole ready-made Commander deck by picking its name, without scanning
 - 📝 Mark a deck as still in its packaging, with its own place on the shelf
@@ -126,6 +132,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 - 📝 Choose what goes in the binder, such as cards above a price you set
 - 📝 Scan one card and see where it goes, or scan a pile and get one sorted list
 - 📝 Search for a card and see where it is
+- 📝 See what each box and binder is worth, and how much it's up or down
 
 🧪 **You can test:** Set up one box and one binder, and sort a small pile. Can you find a card again?
 
@@ -197,6 +204,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 
 - 📝 See what your collection is worth over time, and save a list with values, for example for your insurance
 - 📝 Prices for sealed boxes
+- 📝 More about your purchases: a case with boxes in it, the best cards you pulled, and what pays off best for you: boxes, singles or ready-made decks
+- 📝 Write down what you got for a card you sold or traded, so it counts for the box it came from
 - 📝 A want list, with a message when a card gets cheaper
 - 📝 Mark cards as "bought, on its way" so you don't buy twice
 - 📝 See only your spares, for trading
@@ -405,7 +414,7 @@ Not in a version yet, and why.
 - 💡 **A small 3D-printed tool that rounds the corners of proxies, and two more page layouts.** They have to be tried with real paper first
 - 💡 **Which cards people play most with your commander, from EDHREC.** Needs their permission
 - 💡 **Load a deck from a Moxfield link.** Needs their permission. Pasting the list works without it
-- 💡 **The PC program without a server,** with the collection on that one PC. Not decided yet
+- 💡 **The PC program without a server,** with the collection on that one PC, for people who don't have one. We want this, but much later
 - 💡 **More languages.** The app is made ready for it from the start, but someone has to check every text
 - 💡 **Draft with your friends online.** Needs the table for digital cards first
 - 💡 **The webcam follows every card by itself,** without a click. Too hard for now, because cards overlap and get turned over
