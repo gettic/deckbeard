@@ -178,6 +178,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Download it from our releases page, or with a button on the login page, next to the PC program. On a phone, that button comes first
 - 📝 Android warns you, because the app doesn't come from the Play Store. We explain with pictures why that is, how to check that it's really ours, and how to install it
 - 💡 During 2027, Google adds extra steps for apps from outside the Play Store. We look at what that means when we get here
+- 📝 Invite someone with a QR code that you send or show. It opens the right address, works once and only for a short time, and the new person chooses their own password
 
 ## Version 0.3.0
 **Nothing gets lost.** Safe copies outside your house, and a way back.
@@ -237,6 +238,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 The decks you worked on last are on your start page
 - 📝 The text and the rulings of every card are right there while you build
 - 📝 Put a ready-made deck back to how you bought it
+- 📝 "Play this deck now": a button that opens your deck on Moxgate, a free website where you can play it against the computer. Only if their rules allow it, and if it works with a full Commander deck. We check that first
 
 🧪 **You can test:** Load two of your decks. Does the app know which cards are free, and where they are?
 
@@ -246,6 +248,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Keep each themed pack together, pick two for a game, and get a list to split them again afterwards
 - 📝 Collector mode: pick a set, or something like "all dragons", and see what you own, what is missing, and how far you are in percent. For Jumpstart it works with themes and their versions
 - 📝 Make your own themed packs from loose cards
+- 📝 A tiny draft with your own packs: pick one of three, pick one of three again, and play those two together
 
 🧪 **You can test:** Play a game with two packs, and split them again with the list.
 
@@ -261,6 +264,9 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 See the known card combos in your deck
 - 📝 See which tokens a deck needs, and if you own them
 - 📝 A message when the banned list or the brackets change, with the decks it touches
+- 📝 Combos where your deck misses one card, and if that card is already in one of your boxes. Also a warning when you take a card of a combo out
+- 📝 "What's normal?" Such as: you have 7 cards that give extra mana, most decks have 10. With the first three things to fix
+- 📝 Magic words explained: click a word like trample, and read in one plain sentence what it does
 
 🧪 **You can test:** Check a deck you know well. Do you agree with the app?
 
@@ -297,6 +303,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Mark cards as "bought, on its way" so you don't buy twice
 - 📝 See only your spares, for trading
 - 📝 More places for the copy outside your house: OneDrive, Dropbox, Proton Drive, your own second server and many more
+- 📝 "Tell me when it's cheap enough": set a price for a deck you want to finish, and get a message when the cards you still miss cost less than that
 
 🧪 **You can test:** Put a few cards on your want list. Do the values look right?
 
@@ -317,6 +324,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Save a group of cards you often use together, and add them in one go
 - 📝 Keep older versions of a deck, so you can compare them or go back
 - 📝 "Make this deck cheaper": say what you want to spend, and get swaps for the expensive cards you don't have. Cards you own come first, and you say yes or no to each swap. You can also swap just one card
+- 📝 Your own guide for a deck: how it wins, what the cards are for, and a line about why you swapped a card
+- 📝 Put two decks next to each other: their cards, prices and strength
 
 🧪 **You can test:** Change a deck, and go back to the older version.
 
@@ -329,6 +338,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 "Which decks can I nearly build?" See how many of the cards you own, such as "You own 71 of 100", what is missing and what that costs. Also decks from other players, but only from websites that let us
 - 📝 New set out? See only the cards that fit your decks
 - 📝 One buying list for all your decks: which card helps the most
+- 📝 Your commanders: every card you own that can lead a deck, and how many of your cards fit with it
+- 📝 "Not this one again": hide a commander or a kind of deck from all suggestions. A list under Settings shows what you've hidden, and there you bring it back
 
 🧪 **You can test:** Ask for cards for one of your decks. Are they any good?
 
@@ -337,6 +348,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
 - 📝 Choose how the page is laid out, for scissors or a paper cutter
+- 📝 A separate place for "Test decks", made of cards you don't own, to try out with friends before you buy anything. They never count in your collection or what it's worth. Where and how, we work out when we get here
 
 🧪 **You can test:** Print one page and cut it. Do the cards fit in a sleeve?
 
@@ -379,6 +391,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Other themes to choose from, for each person
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
 - 📝 Pick your own shop, also for people in the US
+- 📝 Let a friend suggest a swap in your deck. You say yes or no. Whoever gets a suggestion sees a small message on the start page the next time. How that looks, we work out when we get here
 
 🧪 **You can test:** Look at a friend's page. Can you see only what they wanted to show?
 
@@ -388,6 +401,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Ask a friend for a card you want to borrow
 - 📝 A list of lent cards: who has what
 - 📝 Trade lists: what you look for, and what your friends can spare
+- 📝 "Is this trade fair?" Both piles next to each other, what each side is worth, and how much money makes it even. We think this one out further before we build it
 
 🧪 **You can test:** Lend a card to a friend, and get it back.
 
@@ -401,6 +415,9 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Plan a game night, send an invite link, and let guests join without an account
 - 📝 Planechase and other extra ways to play on a shared screen
 - 📝 Printable help pages for friends who are new to Magic
+- 📝 How fun was it? Give a game 1 to 5 stars with one tap, and see which decks you enjoy most, also when they lose
+- 📝 Scan to join: a friend scans a code and joins the game with their own deck
+- 📝 Small tournaments and leagues with your friends. Deckbeard says who plays who, and keeps the score
 
 🧪 **You can test:** Use it for one real game night.
 
@@ -441,6 +458,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 A practice table to play your deck alone, with undo
 - 📝 Save a practice game, watch it again and share it with a link
+- 📝 A practice opponent that removes some of your cards now and then
 
 🧪 **You can test:** Play a few turns alone, and take one back.
 

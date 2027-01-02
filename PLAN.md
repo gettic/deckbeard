@@ -948,3 +948,10 @@ How windows on top of the page work: each one is a `layer()` in app.js, and ever
 **Links to Cardmarket (0.1.3).** Only `idProduct`, or `searchString` for a card without a number. Gettic was blocked with Scryfall's `referrer` and `utm` parts behind it, and not without them. **Still to look up:** if Scryfall's rules say anything about changing these links. Their site refused automatic reading on 2 January. Deckbeard keeps naming Scryfall as the source.
 
 On the roadmap for later: a case with boxes in it, money from selling or trading a card, the best cards pulled, an overview of what pays off best, and the same numbers on each box and binder in 0.5.0.
+
+**Ideas from other websites (Gettic said yes to all sixteen, 2 January 2027).** They're on the roadmap, with these rules:
+- "Play this deck now" (0.6.0) needs Moxgate's rules read in a browser first, and one try with a full Commander deck of 100 cards. The deck list travels to their website, so the button says that.
+- "What's normal?" (0.8.0) only uses numbers from a source that lets us, so not EDHREC. Our own sentences explain the magic words.
+- Gettic's own additions: 1 to 5 stars for the fun of a game, a list under Settings of what you've hidden, a message on a friend's start page, a QR code to invite people, and a separate place for test decks with cards you don't own.
+- To work out with Gettic before building: that message on the start page (0.19.0), the fair trade (0.20.0), and the place for test decks (0.15.0, next to the proxies they're printed as).
+- To talk about for test decks, not decided: the stars and results from the test games, and one button that makes it a real deck with a shopping list.
