@@ -21,7 +21,7 @@ const CONDITIONS = ["MT", "NM", "EX", "GD", "LP", "PL", "PO"];
 const LANGS = ["en", "de", "fr", "it", "es", "pt", "ja", "ko", "ru", "zhs", "zht"];
 const PAGE = 200;
 const YEAR = 400 * 24 * 60 * 60;
-const PANELS = ["grey", "card", "ember", "night", "forest", "dusk", "black"]; // the color behind the big card
+const PANELS = ["card", "grey", "ember", "night", "forest", "dusk", "black"]; // the color behind the big card
 const KIND = "o.id, o.printing, o.finish, o.condition, o.lang, o.quantity";
 const PRICE = "CASE o.finish WHEN 'nonfoil' THEN p.eur WHEN 'foil' THEN p.eur_foil END";
 const whole = (v, low, high, what) => { const n = Number(v); if (!Number.isInteger(n) || n < low || n > high) throw new Refused(400, `${what} has to be a whole number from ${low} to ${high}.`); return n; };

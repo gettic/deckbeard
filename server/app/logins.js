@@ -107,7 +107,7 @@ export function makeLogins(store, { now = Date.now, log = console.log, newest = 
     return store.together(async (db) => {
       if (owner && await db.get("SELECT 1 FROM people WHERE owner = 1")) throw new Refused(409, "There is already an owner. Log in instead.");
       if (await db.get("SELECT 1 FROM people WHERE name = ?", name)) throw new Refused(409, "Somebody already has that name.");
-      const { lastInsertRowid } = await db.run("INSERT INTO people (name, password, owner, news, must) VALUES (?, ?, ?, ?, ?)", name, packed, owner ? 1 : 0, newest, !owner && (must ?? !!(await db.get(NEW))) ? 1 : 0);
+      const { lastInsertRowid } = await db.run("INSERT INTO people (name, password, owner, news, must, panel) VALUES (?, ?, ?, ?, ?, 'card')", name, packed, owner ? 1 : 0, newest, !owner && (must ?? !!(await db.get(NEW))) ? 1 : 0);
       return { id: Number(lastInsertRowid), name, owner: !!owner };
     });
   }

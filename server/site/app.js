@@ -75,7 +75,7 @@ const FOIL = { nonfoil: "Not foil", foil: "Foil", etched: "Etched foil" };
 const CONDITION = { MT: "Mint", NM: "Near mint", EX: "Excellent", GD: "Good", LP: "Light played", PL: "Played", PO: "Poor" };
 const LANG = { en: "English", de: "German", fr: "French", it: "Italian", es: "Spanish", pt: "Portuguese", ja: "Japanese", ko: "Korean", ru: "Russian", zhs: "Chinese, simplified", zht: "Chinese, traditional" };
 const RARITY = { common: "Common", uncommon: "Uncommon", rare: "Rare", mythic: "Mythic rare", special: "Special", bonus: "Bonus" };
-const PANELS = { grey: "Dark grey", card: "Card color", ember: "Ember", night: "Midnight blue", forest: "Forest", dusk: "Dusk violet", black: "Black" };
+const PANELS = { card: "Card color", grey: "Dark grey", ember: "Ember", night: "Midnight blue", forest: "Forest", dusk: "Dusk violet", black: "Black" };
 const place = (c) => `${c.setcode.toUpperCase()} ${c.number}`;
 const kind = (c) => `${CONDITION[c.condition]}${c.finish === "nonfoil" ? "" : `, ${FOIL[c.finish].toLowerCase()}`}${c.lang === "en" ? "" : `, ${LANG[c.lang]}`}`;
 const kept = (name, usual) => { try { return localStorage.getItem(name) ?? usual; } catch { return usual; } };
@@ -441,7 +441,7 @@ function colorChoices(draw) {
     for (const e of document.querySelectorAll(".pan")) { for (const p in PANELS) e.classList.remove(`t-${p}`); e.classList.add(`t-${id}`); }
     for (const r of document.querySelectorAll("[data-panel]")) r.checked = r.value === id;
     ask("panel", { panel: id }).then(() => flash("Saved"), (error) => flash(error.message, true));
-  } }), id, `${text}${id === "grey" ? " (standard)" : ""}`));
+  } }), id, `${text}${id === "card" ? " (standard)" : ""}`));
 }
 function panel(label, more = "") {
   const colors = el("fieldset", { class: "colors", hidden: true }, el("legend", { class: "hide" }, "Color behind the big card"), colorChoices((input, id, text) => el("label", {}, input, text, el("span", { class: `ch t-${id}` }))));
@@ -803,7 +803,7 @@ async function cardPage(mine, id) {
       el("p", { class: "ty" }, [c.type?.replaceAll(" — ", ", "), c.stats].filter(Boolean).join(" · ")), line(c),
       c.variant && el("p", { class: "ty" }, c.variant),
       c.rules && el("div", { class: "ru" }, c.rules.split("\n").filter(Boolean).map((t) => el("p", {}, withSymbols(t)))), c.flavor && el("p", { class: "fl" }, c.flavor.replaceAll("*", "")),
-      el("div", { class: "boxes" }, copies, el("section", { class: "box" }, el("h2", {}, "Price"), bigPrice(c.eur ?? c.eur_foil), foil && el("p", { class: "ty" }, `Foil ${price(c.eur_foil)}`), sumLine, shop(c.market, c.name, "See it on Cardmarket"))))));
+      el("div", { class: "boxes" }, copies, el("section", { class: "box" }, el("h2", {}, "Price"), bigPrice(c.eur ?? c.eur_foil), foil && el("p", { class: "ty" }, `Foil ${price(c.eur_foil)}`), sumLine, shop(c.market, c.name))))));
     motion.foil(inside.querySelector(".one"), mineToo.some((x) => x.finish !== "nonfoil"));
   };
   await draw();
@@ -860,7 +860,7 @@ async function addPage(mine) {
   /** What you looked at before stays there, but only to look at, until there is something new. So the page doesn't jump, and nobody adds the card from before. */
   const old = (on) => { for (const e of [over, sifted.box, box, hold]) { e.inert = on; e.classList.toggle("old", on); } };
   const clear = (text, all_) => { all = []; fits = []; found = card = pick = null; info.textContent = text; const empty = all_ || !box.firstElementChild || box.querySelector(".how"); old(!empty); if (empty || small.matches) nothing(); if (empty) { over.hidden = toFound.hidden = allOf.hidden = true; sifted.hide(); box.replaceChildren(...(all_ ? [steps()] : box.children)); } };
-  const steps = () => el("section", { class: "how" }, el("h2", {}, "How it works"), el("ol", {}, [["Type the name", "A part of it is enough, such as sol ring. You can also choose a set first."], ["Pick the picture that looks like your card", "Many cards were printed more than once. The set and the number at the bottom of your card tell which one it is."], [`Press Add to my cards`, "Then type the next one. Something wrong? Undo is at the bottom."]].map(([a, b]) => el("li", {}, el("div", {}, el("b", {}, a), el("span", {}, b))))));
+  const steps = () => el("section", { class: "how" }, el("h2", {}, "How it works"), el("ol", {}, [["Type the name", "A part of it is enough, such as sol ring. You can also choose a set first."], ["Pick the picture that looks like your card", "Many cards were printed more than once. The set and the number at the bottom of your card tell which one it is."], [`Press Add to collection`, "Then type the next one. Something wrong? Undo is at the bottom."]].map(([a, b]) => el("li", {}, el("div", {}, el("b", {}, a), el("span", {}, b))))));
   box.replaceChildren(steps());
   // Someone who types fast presses Enter before the list is there. Then the list on the screen is still the old one,
   // so wait for the new one and take its first card.
@@ -1012,12 +1012,11 @@ async function addPage(mine) {
     priced();
     const row = (label, input, more, kind = "") => { input.id = `f${++ids}`; return el("div", { class: `row ${kind}` }, el("label", { htmlFor: input.id }, label), more ?? input); };
     const about = line(v), other = about.querySelector(".called"); other ? other.before(cost) : about.append(cost);
-    const link = shop(v.market, v.name, "See it on Cardmarket"); if (link) link.classList.replace("btn", "link");
     const words = el("b"), from = el("button", { class: "from", type: "button", "aria-haspopup": "dialog", async onclick() { const now = await fromWindow(buys, usual, added); buys = now.buys; fromNow(); } }, el("span", {}, "From"), words, ico("next"));
     const fromNow = () => { const u = buys.find((b) => `p${b.id}` === usual.from); words.textContent = [u ? u.name : FROM[usual.from], u?.paid != null ? typedMoney(u) : usual.paid && `${usual.paid} ${myMoney()} each`].filter(Boolean).join(" · ") || "Not set"; words.className = words.textContent === "Not set" ? "no" : ""; from.hidden = kept("from", "yes") !== "yes" && !usual.from; };
     fromNow(); readBuys.then(fromNow);
     tint(v); fill(el("div", { class: "upper" }, el("b", {}, place(v)), cost.cloneNode(true), fits.length > 1 && el("button", { type: "button", "aria-label": "Close", onclick: shut }, ico("close"))), pressable(picture(v.id, v.name, v.picture), v.name, () => bigCard(fits, fits.indexOf(v), null, hold.querySelector(":scope>.card"))), el("h2", {}, el("span", {}, v.name), costOf(v.cost)), about,
-      form("Add to my cards", [el("div", { class: "rows" }, row("Foil", finish), row("Condition", condition), row("Language", lang), row("How many", count, el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, ico("minus")), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, ico("plus"))), "many")), from], async () => {
+      form("Add to collection", [el("div", { class: "rows" }, row("Foil", finish), row("Condition", condition), row("Language", lang), row("How many", count, el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, ico("minus")), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, ico("plus"))), "many")), from], async () => {
         usual.condition = condition.value; usual.lang = lang.value;
         const got = await ask("cards", { printing: v.id, finish: finish.value, condition: condition.value, lang: lang.value, quantity: Number(count.value), paid: usual.paid, currency: myMoney(), ...fromBody(usual.from) });
         const art = hold.querySelector(":scope>.card"), seen = motion.rectOf(art); // where it flies from
@@ -1026,7 +1025,7 @@ async function addPage(mine) {
         if (from) { tell(`Added ${got.added} ${got.name}`); justAdded(); motion.land(seen, art, just); name.value = ""; find.value = `${from.toUpperCase()} `; find.focus(); return showAll(); } // the next number from the same set
         (small.matches ? flash : tell)(`Added ${got.added} ${got.name}`); justAdded(); motion.land(seen, art, just); if (!small.matches) return name.focus();
         shut(); scrollTo(0, 0); // the versions are there again, for the next one
-      }, "plus"), link);
+      }, "plus"), shop(v.market, v.name));
     motion.foil(hold, finish.value !== "nonfoil");
   }
   function justAdded() {
@@ -1446,7 +1445,7 @@ async function newsGroup(box, mine) {
 // Help. Everyday questions, in plain words. "owner" is only for who runs the server, and "door" is also there before you log in.
 const HELP = [
   ["Your cards", [
-    ["add", "How do I add a card?", "Press Add cards and type a part of the name. Pick the picture that looks like your card, and press Add to my cards. Opened a booster? Type the set first, and then only the numbers."],
+    ["add", "How do I add a card?", "Press Add cards and type a part of the name. Pick the picture that looks like your card, and press Add to collection. Opened a booster? Type the set first, and then only the numbers."],
     ["version", "Which version do I have?", "Look at the bottom left of your card. Newer cards have a short set code and a number there, such as FDN 125. Older cards only have a small symbol on the right, under the picture. Did you pick the wrong one? Open the card and choose Wrong version?"],
     ["condition", "What do Near mint and Played mean?", "How worn a card is. Near mint looks new. Excellent and Good have small marks. Light played, Played and Poor are clearly worn. Deckbeard always shows the price of a card that's like new, so a worn one is worth less."],
     ["price", "Where do the prices come from?", "From Cardmarket, where people in Europe buy and sell cards. They change every day. It's about what one card is sold for, and not what a shop gives you for it."],

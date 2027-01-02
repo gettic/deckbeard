@@ -245,7 +245,7 @@ await phone.getByRole("link", { name: "Add cards", exact: true }).last().tap();
 await phone.getByLabel("Card name").fill("sol ring");
 await phone.getByLabel("Card name").press("Enter");
 // Enter puts the keyboard away and shows the versions. Nothing is picked until you tap one.
-const add = phone.getByRole("button", { name: "Add to my cards" }), c21 = phone.getByRole("option", { name: /C21 263/ }), ltc = phone.getByRole("option", { name: /LTC 284/ }), big = phone.getByRole("dialog", { name: "The card, big" });
+const add = phone.getByRole("button", { name: "Add to collection" }), c21 = phone.getByRole("option", { name: /C21 263/ }), ltc = phone.getByRole("option", { name: /LTC 284/ }), big = phone.getByRole("dialog", { name: "The card, big" });
 await c21.waitFor(); await phone.waitForTimeout(400); assert.ok(!(await phone.evaluate(() => document.activeElement.matches("input")))); assert.ok(await add.isHidden(), "Something is picked already");
 await look(phone, "phone-versions");
 // Tap opens the menu. The same card again, the cross and Back close it, and another card switches.
@@ -353,7 +353,7 @@ await phone.getByRole("link", { name: "I forgot my password" }).tap(); await pho
 await phone.getByText(/^1 card, worth about/).waitFor();
 
 // What you paid: a card first, then a box made from the window behind "From", also for the card that was just added.
-const putOne = async (number) => { await page.getByLabel("Card name").fill("sol ring"); await page.getByRole("option", { name: /^Sol Ring/ }).first().waitFor(); await page.keyboard.press("Enter"); await page.getByLabel("Set or number on the card").fill(number); await page.getByRole("button", { name: "Add to my cards" }).click(); await page.getByRole("button", { name: /^Undo 1 Sol Ring/ }).first().waitFor(); };
+const putOne = async (number) => { await page.getByLabel("Card name").fill("sol ring"); await page.getByRole("option", { name: /^Sol Ring/ }).first().waitFor(); await page.keyboard.press("Enter"); await page.getByLabel("Set or number on the card").fill(number); await page.getByRole("button", { name: "Add to collection" }).click(); await page.getByRole("button", { name: /^Undo 1 Sol Ring/ }).first().waitFor(); };
 await page.getByRole("link", { name: "Add cards", exact: true }).first().click(); await putOne("263");
 await page.locator(".from").filter({ hasText: "Not set" }).click(); await page.getByRole("button", { name: "New purchase" }).click();
 const made = page.getByRole("dialog", { name: "New purchase" }); await made.getByLabel("Name").fill("Test box"); await made.getByLabel(/^Price with shipping/).fill("75"); await made.getByLabel("Boosters in it").fill("36");

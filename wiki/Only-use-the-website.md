@@ -31,7 +31,7 @@ Your friend knows the first password, so change it right away:
 1. Click **Add cards**.
 2. Type a part of the card's name, and choose it from the list.
 3. Click or tap the picture that looks like your card.
-4. Say how many you have, and click **Add to my cards**.
+4. Say how many you have, and click **Add to collection**.
 
 <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/web-3-add.jpg" width="640" alt="The page Add cards, with a part of a name typed and a list of cards under it">
 

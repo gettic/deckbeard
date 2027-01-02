@@ -8,7 +8,7 @@
       "**Help** inside Deckbeard, in plain words, under Settings.",
       "A button under Settings that gets the newest list of Magic cards and prices.",
       "Cards glide to their place when you pick or add one, and foil cards catch the light. Turn it off under Settings, Theme.",
-      "In the PC program, updates and your server are under Settings now. The bar at the top is gone.",
+      "In the PC program, updates and your server are under Settings now. The top bar, with the close button, is now part of Deckbeard.",
       {
         "owner": "Add a friend, and you get a message that's ready to send, with the address and the login."
       },
@@ -20,6 +20,8 @@
       }
     ],
     "better": [
+      "The big card glows in its own color now. Do you like dark grey better? Pick it again with the small palette in the corner of the big card.",
+      "The button on Add cards says **Add to collection**, and Cardmarket is a real button there too.",
       "You see it when something is saved.",
       { "owner": "Choose for each person who must use two-step login. If everyone had to before, that stays." },
       "A disk that has to wake up no longer stops Deckbeard for everyone, and you see what it's waiting for.",
@@ -49,7 +51,7 @@
       "The newest card list with a button asks Scryfall at most once every ten minutes, however often you click.",
       "The image `:beta` has the newest beta, or the normal version when that is newer. `:latest` is never a beta. There is a second Unraid template for it, with its own name, port and folders.",
       "Before a new version changes the collection, it makes `before-update-N.db` next to it. `deckbeard use-backup` can now also go back from a beta.",
-      "The PC program uses Windows' own title bar in dark colors, remembers its size and place, and shows how far an update is. A page from the server can still only ask the program for four things, and can't read anything back.",
+      "The PC program draws its own title bar, and Windows still handles it like a normal one. It remembers its size and place, and shows how far an update is. A page from the server can still only ask the program for four things, and can't read anything back.",
       "The collection gets two new columns: which news each person has seen, and who must use two-step login."
     ]
   },

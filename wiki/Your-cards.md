@@ -4,7 +4,7 @@
 2. Type a part of the name, and choose the card from the list. You don't need accents or signs: `jotun` finds Jötun Grunt. Press Enter to see a picture of every card with that word in its name.
 3. You see a picture of every version, newest first. You can also show the oldest first, or only one year or one look, such as full art. Click the one you have. Are there many? Type the set or the number from your card at **Set or number on the card**. On newer cards, both are at the bottom left, such as `CMM` and `410`.
 4. Say how many you have, if it's foil, which condition it's in and which language.
-5. Click **Add to my cards**.
+5. Click **Add to collection**.
 
 The line **From** is for where your cards come from and what you paid. You can leave it alone. See [What you paid](What-you-paid).
 

@@ -44,7 +44,9 @@ const STEPS = [
   `ALTER TABLE people ADD COLUMN news TEXT;
    -- Who has to use two-step login. It was everyone or nobody before. 'twostep' in about is now only for new logins.
    ALTER TABLE people ADD COLUMN must INTEGER NOT NULL DEFAULT 0;
-   UPDATE people SET must = 1 WHERE EXISTS (SELECT 1 FROM about WHERE key = 'twostep');`,
+   UPDATE people SET must = 1 WHERE EXISTS (SELECT 1 FROM about WHERE key = 'twostep');
+   -- The color of the card is the standard behind the big card now. Dark grey was it before, and nobody could tell if you picked that yourself.
+   UPDATE people SET panel = 'card' WHERE panel = 'grey';`,
 ];
 
 export class Trouble extends Error {
