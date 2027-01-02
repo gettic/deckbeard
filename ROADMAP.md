@@ -53,6 +53,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 | [0.28.0](#version-0280) | Play with a webcam |
 | [0.29.0](#version-0290) | Play with digital cards |
 | [0.30.0](#version-0300) | More ways to play |
+| [0.31.0](#version-0310) | Standard and Pauper |
 | [1.0.0](#version-100) | Everything above is in, and tested |
 | [Later](#ideas-for-later) | Ideas that have to wait, and why |
 | [Maybe](#maybe) | Ideas we're not sure about |
@@ -527,6 +528,17 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 🧪 **You can test:** Play against the zombies together. Was it too easy or too hard?
 
+## Version 0.31.0
+**Standard and Pauper.** Two more formats, once Commander and Jumpstart work well.
+
+- 📝 Build and check a deck for Standard or Pauper: how many cards it needs, how many copies of a card you may play, and which cards are allowed
+- 📝 A sideboard: the extra cards you swap in between two games
+- 📝 Pauper only allows cards that were once printed as a common. Deckbeard shows which of yours count
+- 📝 Pauper Commander
+- 📝 A message when a card in your Standard deck is about to leave the format
+
+🧪 **You can test:** Build a Pauper deck with cards you own. Does the app allow the right ones?
+
 ## Version 1.0.0
 **Everything above is in.** No new things here, only making sure it all works.
 
@@ -537,7 +549,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 ## Ideas for later
 Not in a version yet, and why.
 
-- 💡 **Other formats, such as Standard, and copying a deck to MTG Arena.** We do Commander and Jumpstart well first
+- 💡 **More formats, such as Modern, and copying a deck to MTG Arena.** Standard and Pauper come first, in 0.31.0
 - 💡 **A small 3D-printed tool that rounds the corners of proxies, and two more page layouts.** They have to be tried with real paper first
 - 💡 **Which cards people play most with your commander, from EDHREC.** Needs their permission
 - 💡 **Load a deck from a Moxfield link.** Needs their permission. Pasting the list works without it
