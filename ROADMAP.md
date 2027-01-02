@@ -1,6 +1,6 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Version 0.1.0 is out, and 0.2.0 is next. Everything can still change, also the order.
+What Deckbeard should be able to do, one small version at a time. Version 0.1.0 is out, and the small 0.1.1 is next. Everything can still change, also the order.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
@@ -14,12 +14,13 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 |---|---|
 | [0.0.1](#version-001) | Two empty shells: the Unraid version with a website, and the PC program |
 | [0.1.0](#version-010) | Your first cards |
+| [0.1.1](#version-011) | What you paid |
 | [0.2.0](#version-020) | Scan with your webcam |
 | [0.3.0](#version-030) | Nothing gets lost |
 | [0.4.0](#version-040) | Cards in and out |
 | [0.5.0](#version-050) | A place for every card |
 | [0.6.0](#version-060) | Your decks |
-| [0.7.0](#version-070) | Jumpstart |
+| [0.7.0](#version-070) | Jumpstart, and collecting sets |
 | [0.8.0](#version-080) | Check and test a deck |
 | [0.9.0](#version-090) | Sorting made easy |
 | [0.10.0](#version-0100) | Labels and box check-up |
@@ -71,6 +72,14 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 
 🧪 **You can test:** Log in on your PC and your phone, and add 20 cards. Did you get the right version of each card?
 
+## Version 0.1.1
+**What you paid.** A small one, and early on purpose: a price that isn't saved when you add a card can't be found again later.
+
+- 🔨 Type what you paid for a card when you add it. Leave it empty, and it keeps that day's price
+- 🔨 See if you've won or lost money, for one card and for your whole collection
+
+🧪 **You can test:** Add a few cards, some with what you paid and some without. Is it clear what the numbers mean?
+
 ## Version 0.2.0
 **Scan with your webcam.** Add cards by showing them to the camera instead of typing.
 
@@ -78,6 +87,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 - 📝 The phone camera works the same way. If that needs more time, it comes right after, as a small update
 - 📝 It asks you when it isn't sure which version it is, and never counts the same card twice by mistake
 - 📝 Undo a whole scan
+- 📝 Only look in the sets you pick, so it's right more often
+- 📝 See right away if you already own the card, and what the pile is worth so far
 
 🧪 **You can test:** Scan a pile of 50 cards. How many did it get wrong, and was it fast enough?
 
@@ -98,6 +109,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 **Cards in and out.** Files from other apps, and ready-made decks without scanning.
 
 - 📝 Load and save card files for ManaBox and Moxfield, and then Archidekt, Deckbox and Dragon Shield
+- 📝 Change many cards at once, such as 50 cards that are all foil
 - 📝 Add a whole ready-made Commander deck by picking its name, without scanning
 - 📝 Mark a deck as still in its packaging, with its own place on the shelf
 - 📝 Keep a sealed box of several decks as one item, and split it into decks when you open it
@@ -120,7 +132,10 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 ## Version 0.6.0
 **Your decks.** Made for Commander and Jumpstart first.
 
+- 📝 Search all Magic cards, also the ones you don't own, by color, type, set, mana cost and more. Scryfall's search codes work too
 - 📝 Load your deck lists
+- 📝 Put your decks in folders
+- 📝 Let it fill in the basic lands for you
 - 📝 Mark a deck as built, still an idea, or taken apart
 - 📝 While you build, every card shows how many you own, how many are in your other built decks (with their names), and how many are free. A tester asked for this
 - 📝 It counts all versions of a card together, and one click shows exactly which ones you have
@@ -134,10 +149,10 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 🧪 **You can test:** Load two of your decks. Does the app know which cards are free, and where they are?
 
 ## Version 0.7.0
-**Jumpstart.** Your themed packs.
+**Jumpstart, and collecting.** Your themed packs, and what you still miss.
 
 - 📝 Keep each themed pack together, pick two for a game, and get a list to split them again afterwards
-- 📝 A checklist: see which themes and versions of a set you have, and which are missing
+- 📝 Collector mode: pick a set, or something like "all dragons", and see what you own, what is missing, and how far you are in percent. For Jumpstart it works with themes and their versions
 - 📝 Make your own themed packs from loose cards
 
 🧪 **You can test:** Play a game with two packs, and split them again with the list.
@@ -145,6 +160,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 ## Version 0.8.0
 **Check and test a deck.** Find out if a deck follows the rules, and if it runs well.
 
+- 📝 The official rulings of each card, and which formats it may be played in
 - 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
 - 📝 Test a deck: mana curve, sample hands and draw odds
 - 📝 Live counts while you build: lands, ramp, card draw, removal and board wipes
@@ -179,7 +195,6 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.0 
 ## Version 0.11.0
 **Know what you have.** What it is worth, what you want, and what is on its way.
 
-- 📝 What you paid for a card, and if you've won or lost money on it, for one card and for everything
 - 📝 See what your collection is worth over time, and save a list with values, for example for your insurance
 - 📝 Prices for sealed boxes
 - 📝 A want list, with a message when a card gets cheaper

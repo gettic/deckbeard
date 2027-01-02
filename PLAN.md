@@ -803,7 +803,9 @@ On a phone, Cards, Decks, Add, Storage and More are at the bottom, where a thumb
 - "My account" and "People" are one group, Accounts (Gettic, 2 January).
 - My collection is sorted by color, then A to Z, because that is Gettic's own order. "Newest first" and others are a choice.
 
-**What you paid, and if you've won or lost money (Gettic, 2 January). Not built yet.** Suggested as a small 0.1.1, because what isn't saved when you add a card can't be filled in later.
+**From ManaBox (Gettic, 2 January: yes to these six):** scanning extras (0.2.0), changing many cards at once (0.4.0), search through all Magic cards with Scryfall's codes, deck folders and automatic basic lands (0.6.0), collector mode (0.7.0), and rulings and legal formats (0.8.0). Left out: news, a rule book and changing a card's mana value.
+
+**What you paid, and if you've won or lost money (Gettic, 2 January, yes to a small 0.1.1).** Early, because what isn't saved when you add a card can't be filled in later.
 - Now there is one line per version, foil, condition and language. Adding a second copy overwrites the date of the first, and no price is kept.
 - **New:** a table `bought` under each line, with one row for every time you add cards: how many, the date, what you paid for each with its currency (may be empty, and 0 means a gift), and that day's Cardmarket price in euros. The numbers in `bought` always add up to the number on the line, and both are saved together or not at all.
 - **Adding:** one extra field, "What you paid for each", in your own currency. You may skip it, so adding stays fast, also later with the webcam.
