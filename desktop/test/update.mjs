@@ -282,7 +282,7 @@ const again = async (gently) => {
 await again();
 /** How it looks, in a few sizes of the window. */
 const pictures = async (p) => {
-  if (everyone) return;
+  resize(1280, 820); await sleep(1500); if (everyone) return; // it was made small above
   for (const [w, h] of [[1280, 820], [1920, 1080], [2560, 1440]]) {
     try { execFileSync("powershell", ["-NoProfile", "-Command", `Set-DisplayResolution -Width ${Math.max(w, 1920)} -Height ${Math.max(h, 1080)} -Force`], { stdio: "pipe" }); } catch { console.log(`This screen can't be ${w}x${h}`); }
     await sleep(2000); resize(w, h); await sleep(1500);
