@@ -64,7 +64,7 @@ Everyone who knows the address can see the login page. Make the [first login](Lo
 
 1. **With an open port:** in your router, send port `21993` to your Unraid server, and **only let the address of that other server in**. Many routers call this the source address. In the proxy, use your home's address on the internet, port `21993` and **http**, and switch on a certificate for the visitors.
 
-   Visitors then use https up to the proxy. The last stretch, from the proxy to your home, is plain http: whoever runs the network in between could read along there, also passwords. That's rare, but good to know before you choose this. In version 0.1.2, Deckbeard can encrypt this stretch too.
+   Visitors then use https up to the proxy. The last stretch, from the proxy to your home, is plain http: whoever runs the network in between could read along there, also passwords. That's rare, but good to know before you choose this. In version 0.1.3, Deckbeard can encrypt this stretch too.
 2. **With Tailscale in between:** switch on Tailscale for Deckbeard like above, and install [Tailscale](https://tailscale.com/download) on the other server too. In the proxy, use Deckbeard's number that starts with 100, and port `21993`. Then the last stretch is encrypted as well, and you don't open anything in your router.
 
 ## Cloudflare Tunnel

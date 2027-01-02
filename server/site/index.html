@@ -12,6 +12,7 @@
     <link rel="preload" href="fonts/grenze.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/commissioner.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
+    <script src="opening.js"></script>
     <script src="phone.js"></script>
     <script type="module" src="app.js"></script>
   </head>
@@ -27,7 +28,7 @@
       <div class="wz" aria-hidden="true"><img src="wizard-small.webp" alt="" width="400" height="489"><i></i><i></i><i></i></div>
       <div class="account"><a href="#me/accounts" data-name title="Your account"></a><button type="button" data-out><i class="ic i-logout"></i>Log out</button></div>
     </nav>
-    <main id="main" tabindex="-1"><noscript>Deckbeard needs JavaScript. Turn it on in your browser for this page.</noscript></main>
+    <main id="main" tabindex="-1"><div class="opening" hidden><img src="face.jpg" alt="" width="96" height="96"><p class="name">Deckbeard</p><p role="status">Opening your cards…</p><button class="btn p" type="button" hidden>Try again</button><details hidden><summary>What went wrong</summary><code></code></details></div><noscript>Deckbeard needs JavaScript. Turn it on in your browser for this page.</noscript></main>
     <p class="hide" role="status" id="said"></p>
     <nav class="foot" aria-label="Main, at the bottom" data-in hidden><a href="#cards"><i class="ic i-cards"></i>Cards</a><a href="#add" class="do"><span><i class="ic i-plus"></i></span>Add cards</a><a href="#money"><i class="ic i-coins"></i>Won or lost</a><a href="#me"><i class="ic i-settings"></i>Settings</a></nav>
     <footer>

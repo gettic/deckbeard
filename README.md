@@ -23,6 +23,7 @@ An all-in-one app for your Magic: The Gathering cards, running on your own serve
 - **[The guide](https://github.com/gettic/deckbeard/wiki)**: how to install and use it, in plain words
 - **[Put it on your Unraid server](https://github.com/gettic/deckbeard/wiki/Install-on-Unraid)**
 - **[Get the program for your Windows PC](https://github.com/gettic/deckbeard/releases/latest)**
+- **[See what's new](https://github.com/gettic/deckbeard/wiki/Whats-new)**: what changed in each version
 - **[See the roadmap](ROADMAP.md)**: everything we want it to do
 - **[Help us test it](https://github.com/gettic/deckbeard/wiki/How-to-help)**: about 10 minutes, and you don't have to be good with computers
 - **[Share an idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml)**: tell us what you would want (needs a free GitHub account)

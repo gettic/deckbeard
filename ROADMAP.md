@@ -1,6 +1,6 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Version 0.1.1 is out, and 0.1.2 is next. Everything can still change, also the order.
+What Deckbeard should be able to do, one small version at a time. Version 0.1.2 is out, and 0.1.3 is next. Everything can still change, also the order.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
@@ -17,7 +17,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.1 
 | [0.0.1](#version-001) | Two empty shells: the Unraid version with a website, and the PC program |
 | [0.1.0](#version-010) | Your first cards |
 | [0.1.1](#version-011) | What you paid |
-| [0.1.2](#version-012) | Safe all the way |
+| [0.1.2](#version-012) | Two quick fixes |
+| [0.1.3](#version-013) | Finished and safe |
 | [0.2.0](#version-020) | Scan with your webcam |
 | [0.2.1](#version-021) | An app for your Android phone |
 | [0.3.0](#version-030) | Nothing gets lost |
@@ -92,7 +93,15 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.1 
 🧪 **You can test:** Add a few cards, some with what you paid and some without. Is it clear what the numbers mean?
 
 ## Version 0.1.2
-**Safe all the way.** For people who open Deckbeard through a proxy on another server.
+**Two quick fixes.**
+
+- ✅ The page opens again for people with certain browser add-ons, and it's never empty: it tells you what it's waiting for, or what went wrong
+- ✅ Links such as **Cardmarket** open in your browser again from the PC program
+
+🧪 **You can test:** Open Deckbeard in your browser with all your add-ons on. Does everything look right?
+
+## Version 0.1.3
+**Finished and safe.** Everything that didn't feel finished yet, and encrypted all the way for people who open Deckbeard through a proxy on another server.
 
 - 📝 Deckbeard also answers https, on the same port, with a certificate it makes itself. In your proxy you only change http to https, and the last stretch to your home is encrypted too
 - 📝 At home nothing changes. WebUI keeps using http, because a browser warns about a certificate that someone made themselves

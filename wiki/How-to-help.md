@@ -5,7 +5,7 @@ Thank you for helping! You don't have to know anything about computers. It's mos
 
 **What is Deckbeard?** A free app for Magic: The Gathering cards. You can look up your cards, add them, and see your collection. Later it will help you build and test decks, and tell you which card goes in which box.
 
-**What to test now: version 0.1.1.** It can tell you what you've won or lost on your cards. Get about 20 cards from your own collection, and add them.
+**What to test now: version 0.1.2.** It can tell you what you've won or lost on your cards. Get about 20 cards from your own collection, and add them.
 
 It takes about 15 minutes. Stop whenever you like. Half a test helps too.
 

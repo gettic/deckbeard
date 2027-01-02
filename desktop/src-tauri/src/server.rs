@@ -133,12 +133,15 @@ pub async fn server_answers(app: AppHandle) -> Result<bool, String> {
     Ok(client()?.get(place).send().await.is_ok_and(|answer| !answer.status().is_server_error()))
 }
 
+/// Something of the real page, and not only the line that says it's opening.
+const PAGE: &str = "\"main > :not(noscript, .opening)\"";
+
 /// Your server is back. If its page never came, or is an error, it's opened again. Otherwise nothing you typed is lost.
 #[tauri::command]
 pub fn mend_cards(app: AppHandle) {
     if let (Some(cards), Some(saved)) = (app.get_webview(CARDS), read(&app)) {
         let url = serde_json::to_string(&saved.url).unwrap_or_default();
-        let _ = cards.eval(format!("if (!document.querySelector(\"main *\") || !location.protocol.startsWith(\"http\")) location.href = {url}"));
+        let _ = cards.eval(format!("if (!document.querySelector({PAGE}) || !location.protocol.startsWith(\"http\")) location.href = {url}"));
     }
 }
 
@@ -173,10 +176,12 @@ pub async fn find_server(app: AppHandle, address: String) -> Result<Found, Strin
     })
 }
 
-/// Other websites open in your own browser.
+/// Other websites open in your own browser. When Windows can't do that, the page shows the address, so you can copy it.
 fn outside(app: &AppHandle, to: &Url) {
-    if matches!(to.scheme(), "http" | "https") {
-        let _ = app.opener().open_url(to.as_str(), None::<&str>);
+    if matches!(to.scheme(), "http" | "https") && app.opener().open_url(to.as_str(), None::<&str>).is_err() {
+        if let (Some(cards), Ok(address)) = (app.get_webview(CARDS), serde_json::to_string(to.as_str())) {
+            let _ = cards.eval(format!("dispatchEvent(new CustomEvent(\"deckbeard-link\", {{ detail: {address} }}))"));
+        }
     }
 }
 
@@ -195,10 +200,13 @@ pub async fn open_server(app: AppHandle, url: String, id: String) -> Result<(), 
         old.close().map_err(|e| e.to_string())?;
     }
     // A page that stays empty says so itself, in case your server answers but its page is broken.
-    let empty = format!("{} if (window === top) setTimeout(() => {{ if (!document.querySelector(\"main *\")) location.assign(\"/program/stuck\"); }}, 15000);", facts(&app));
+    let empty = format!("{} if (window === top) setTimeout(() => {{ if (!document.querySelector({PAGE})) location.assign(\"/program/stuck\"); }}, 45000);", facts(&app));
     let (origin, opener, second) = (server.origin(), app.clone(), app.clone());
     let cards = WebviewBuilder::new(CARDS, WebviewUrl::External(server))
         .background_color(Color(10, 8, 7, 255))
+        // Ctrl with + and -, for who wants everything bigger. And no lists of old addresses and names under the boxes.
+        .zoom_hotkeys_enabled(true)
+        .general_autofill_enabled(false)
         // So the page doesn't offer you the program you're already in, and can say which version it is.
         .initialization_script(empty)
         // Only your server is shown in here. Other links open in your browser.

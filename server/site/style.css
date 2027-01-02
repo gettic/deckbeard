@@ -346,3 +346,10 @@ details summary{display:flex;align-items:center;gap:12px;min-height:50px;font-si
 @media(min-width:1101px) and (max-height:740px){.door{padding-block:12px 46px}.door>footer{bottom:8px}.door .box{gap:9px;padding-block:18px}.door h1{font-size:40px}.tag{padding-bottom:10px}}
 @media(min-width:1101px){.door>img{--w:min(100%,calc((100dvh/var(--zoom,1) - 84px)*.8179));justify-self:end;width:var(--w);margin-bottom:calc(var(--w)*-.6545)}}
 .musts{flex-basis:100%;flex-wrap:wrap;gap:4px 10px;padding-left:54px}.musts span{color:var(--dim);font-size:14px;font-weight:400}@media(max-width:1100px){.musts{padding-left:0}}
+/* Until the page is there. Most of the time that's so quick that you never see it. */
+body>footer{display:none}.opening{display:grid;justify-items:center;align-content:center;gap:10px;max-width:460px;min-height:100dvh;margin:0 auto;padding:24px;text-align:center;animation:opening .3s .25s both}.opening[hidden]{display:none}.opening img{border:1px solid var(--edge);border-radius:50%}.opening .name{font:700 40px/1.15 var(--title)}.opening.stuck .name{font-size:32px}.opening [role=status]{color:var(--dim);font-size:17px}.opening .btn{margin-top:14px}.opening details{margin-top:8px;color:var(--dim);font-size:15px}.opening code{display:block;margin-top:8px;overflow-wrap:anywhere;user-select:text}@keyframes opening{from{opacity:0}}
+.no-link{display:grid;gap:14px;padding:20px}.no-link code{overflow-wrap:anywhere}.no-link>.btn{justify-self:start}
+/* you can mark and copy text, but not the cards, signs, buttons and menus */
+body{cursor:default}img,.ic,.ms,.cd,tr[data-i],button,.btn,.rail,.foot,.tog,.jump,select,summary,label,legend{-webkit-user-select:none;user-select:none}img,a{-webkit-user-drag:none}input,textarea{cursor:text;-webkit-user-select:text;user-select:text}input:is([type=checkbox],[type=radio],[type=range]){cursor:pointer}
+/* two labels on a small card don't fit next to each other, and the round button leaves room under the last card */
+.on .l:has(i){bottom:13px}@media(max-width:1100px){body main:has(.top:not(.aslist) .orders){padding-bottom:150px}}

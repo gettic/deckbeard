@@ -189,6 +189,13 @@ await page.getByRole("link", { name: "Cards", exact: true }).click();
 await page.getByText(/worth about (US)?\$\d/).waitFor();
 await card("Sol Ring").click(); await panel.getByText("Commander 2021").waitFor();
 assert.equal(await panel.getByRole("link", { name: /on Cardmarket, opens another website$/ }).getAttribute("href"), "https://www.cardmarket.com/x");
+// Before the first visit to Cardmarket you hear that it may ask you to log in, and only then. The visit itself is caught here.
+await page.context().route("https://www.cardmarket.com/**", (route) => route.fulfill({ body: "Please login and retry." })); const market = panel.getByRole("link", { name: /on Cardmarket/ });
+await market.click(); await page.getByRole("heading", { name: "Cardmarket may ask you to log in" }).waitFor(); await look(page, "cardmarket"); await page.getByRole("button", { name: "Not now" }).click(); await page.waitForTimeout(300); assert.equal(page.context().pages().length, 1);
+await market.click(); let [visited] = await Promise.all([page.context().waitForEvent("page"), page.getByRole("button", { name: "Open Cardmarket" }).click()]); await visited.close(); [visited] = await Promise.all([page.context().waitForEvent("page"), market.click()]); await visited.close();
+// Text can be marked, and the cards, signs and buttons can't.
+assert.deepEqual(await page.evaluate(() => ["h1", "main img", ".cd, tr[data-i]", ".btn", ".rail a"].map((s) => getComputedStyle(document.querySelector(s)).userSelect)), ["auto", "none", "none", "none", "none"]);
+assert.deepEqual(await page.evaluate(() => { const img = document.querySelector("main img"); return ["dragstart", "dragover", "drop"].map((k) => !img.dispatchEvent(new DragEvent(k, { bubbles: true, cancelable: true }))); }), [true, true, true], "You can drag a card out of the page");
 await look(page, "strip");
 await page.keyboard.press("Escape"); await panel.waitFor({ state: "detached" });
 await page.keyboard.press("Enter"); await panel.waitFor();

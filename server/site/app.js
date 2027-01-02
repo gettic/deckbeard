@@ -60,7 +60,15 @@ function priceParts(eur, rough) {
 const price = (eur, rough) => eur == null ? "No price" : priceParts(eur, rough).map((p) => p.value).join("");
 const bigPrice = (eur) => el("div", { class: "big" }, eur == null ? el("small", {}, "No price") : priceParts(eur).map((p) => p.type === "currency" ? el("small", {}, p.value) : p.value));
 /** Only ever a link to Cardmarket itself. */
-const shop = (url, name, text = "Cardmarket") => /^https:\/\/www\.cardmarket\.com\//.test(url ?? "") && el("a", { class: "btn", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${name} on Cardmarket, opens another website` }, text, ico("out"));
+const shop = (url, name, text = "Cardmarket") => /^https:\/\/www\.cardmarket\.com\//.test(url ?? "") && el("a", { class: "btn", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${name} on Cardmarket, opens another website`, onclick: askFirst }, text, ico("out"));
+/** Cardmarket doesn't show its pages to everyone who isn't logged in there. Say so once on each device, before you stand there with an empty page. */
+let warned = false;
+async function askFirst(e) {
+  if (warned ||= kept("cardmarket", "") === "told") return;
+  e.preventDefault(); const link = e.currentTarget;
+  const go = await ontop("Cardmarket may ask you to log in", (done) => el("div", { class: "no-link" }, el("p", {}, "Cardmarket is another website. If you aren't logged in there, it can show an almost empty page that says “Please login and retry”. Log in on cardmarket.com in the same browser, and then open the card from here again."), el("p", { class: "ty" }, "You don't need it to see what a card is worth. That price is already here."), el("div", { class: "acts" }, el("button", { class: "btn p", type: "button", onclick: () => done(true) }, "Open Cardmarket", ico("out")), el("button", { class: "btn", type: "button", onclick: () => done(false) }, "Not now"))));
+  if (!go) return; warned = true; keep("cardmarket", "told"); link.isConnected ? link.click() : window.open(link.href, "_blank", "noopener");
+}
 const many = (n, one, more) => `${round.format(n)} ${n === 1 ? one : more}`;
 const COLORS = { 0: "White", 1: "Blue", 2: "Black", 3: "Red", 4: "Green", 5: "Multicolor", 6: "Colorless", 7: "Land" };
 const FOIL = { nonfoil: "Not foil", foil: "Foil", etched: "Etched foil" };
@@ -1487,6 +1495,21 @@ function show() {
 }
 let cameFrom = ""; // the page before this one
 addEventListener("hashchange", (e) => { if (location.hash === "#main") return; cameFrom = new URL(e.oldURL).hash || "#cards"; scrollTo(0, 0); show(); if (!main.contains(document.activeElement)) main.focus({ preventScroll: true }); });
+// Cards, pictures and links stay in the page: you can't drag them out like a file, and a file you drop here doesn't open instead of Deckbeard.
+addEventListener("dragstart", (e) => { if (e.target.closest?.("img, a")) e.preventDefault(); });
+for (const kind of ["dragover", "drop"]) addEventListener(kind, (e) => { if (e.target.matches?.("input, textarea")) return; e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "none"; });
+if (program) {
+  // A program has no menu with "Save page as", and no page to print. Copy and paste stay, and so do making everything bigger and going back.
+  addEventListener("contextmenu", (e) => { if (!e.target.closest?.("input, textarea, code") && !String(getSelection())) e.preventDefault(); });
+  addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase(), ctrl = e.ctrlKey && !e.altKey;
+    if (ctrl && key === "f" || key === "f3") { e.preventDefault(); const find = [...document.querySelectorAll("dialog[open] input[type=search], main input[type=search]")].find((i) => i.checkVisibility()); find?.focus(); find?.select(); }
+    else if (key === "f5" || ctrl && key === "r") { e.preventDefault(); if (!e.repeat && !layers.length && !document.activeElement?.matches("input, textarea")) show(); } // the newest cards, without an empty page in between
+    else if (key === "f7" || ctrl && ["p", "s", "u", "j", "g", "h", "o"].includes(key)) e.preventDefault();
+  }, true);
+}
+/** The PC program couldn't open a link in your browser. Then you can do it yourself. */
+addEventListener("deckbeard-link", (e) => { const to = String(e.detail); if (/^https?:/.test(to)) ontop("Your browser didn't open", (done) => el("div", { class: "no-link" }, el("p", {}, "Copy this address, and paste it in your browser:"), el("div", { class: "key" }, el("code", {}, to), copyButton(to)), el("button", { class: "btn p", type: "button", onclick: () => done() }, "Close"))); });
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); main.focus(); });
 async function start() {
   try { state = await ask("state"); seen = state.changes ?? 0; note = state.out ?? ""; show(); } catch (error) { door("Can't reach the server", el("p", {}, error.message), el("button", { class: "btn p", onclick: start }, "Try again")); }
