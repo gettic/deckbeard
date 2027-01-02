@@ -27,7 +27,7 @@ async function ask(path, body) {
   const result = await answer.json().catch(() => ({})), changes = Number(answer.headers.get("X-Changes"));
   if (changes) { if (changes > seen + 1) behind = true; seen = Math.max(seen, changes); }
   if (answer.ok) return result;
-  if (answer.status === 401 && state.person) { state.person = null; note = OUT; show(); }
+  if (answer.status === 401 && state.person) { state.person = null; note = result.out ?? OUT; show(); }
   if (result.must && state.person && !state.person.must) { state.person.must = true; show(); } // the owner just asked everyone for two-step login
   throw new Error(result.error ?? "Something went wrong. Try again.");
 }
@@ -1198,7 +1198,7 @@ async function twoStep(box) {
     acts.append(el("button", { class: "btn", type: "button", onclick: () => open(() => { const f = form("Make new codes", [field("Code from the app", code)], async () => { const { codes } = await ask("2fa/codes", { code: code.value }); backupCodes(place, codes, () => twoStep(box)); }); place.replaceChildren(f); code.focus(); }) }, "New backup codes"));
     if (!now.everyone) acts.append(el("button", { class: "btn", type: "button", onclick: () => open(() => { const f = form("Turn it off", [field("Your password", pass), field("Code from the app, or a backup code", Object.assign(code, { inputMode: "text", maxLength: 20, title: "" }))], async () => { await ask("2fa/off", { password: pass.value, code: code.value }); tell("Two-step login is off"); await again(); }); code.removeAttribute("pattern"); place.replaceChildren(f); pass.focus(); }) }, "Turn it off"));
   }
-  const row = settings("", "Two-step login (2FA)", now.on ? `${many(now.left, "backup code", "backup codes")} left.${now.everyone ? " Everyone has to use it here." : ""}` : "After your password you also type 6 digits from an app on your phone. Then a stolen password isn't enough to get in.", acts);
+  const row = settings("", "Two-step login (2FA)", now.on ? `${many(now.left, "backup code", "backup codes")} left.${now.everyone ? " Everyone has to use it here." : ""}` : "After your password you also type 6 digits from an app on your phone. Then a stolen password isn't enough to get in. Your other devices have to log in again after you turn it on.", acts);
   if (now.on) row.querySelector("b").append(el("em", { class: "on" }, "On"));
   box.replaceChildren(row, place); box.dispatchEvent(new CustomEvent("two", { detail: now }));
   return now;
@@ -1206,7 +1206,7 @@ async function twoStep(box) {
 /** Your own login, and for the owner also everyone else's. */
 async function accountsGroup(box) {
   const me = state.person, old = password("current-password"), fresh = password("new-password"), done = el("p", { class: "said", role: "status" }); old.placeholder = fresh.placeholder = " ";
-  const change = form("Use this password", [field("Old password", old), field("New password", fresh)], async () => { done.textContent = ""; await ask("password", { id: me.id, old: old.value, password: fresh.value }); change.reset(); done.textContent = "Your password is changed."; });
+  const change = form("Use this password", [field("Old password", old), field("New password", fresh)], async () => { done.textContent = ""; await ask("password", { id: me.id, old: old.value, password: fresh.value }); change.reset(); done.textContent = "Your password is changed. Your other devices have to log in again."; });
   change.append(done); change.querySelector(".btn").classList.remove("p");
   const out = el("button", { class: "btn", type: "button", onclick: logOut }, ico("logout"), "Log out");
   const two = el("section", { class: "box" }), shown = twoStep(two);
@@ -1264,18 +1264,18 @@ function show() {
 addEventListener("hashchange", () => { if (location.hash === "#main") return; scrollTo(0, 0); show(); if (!main.contains(document.activeElement)) main.focus({ preventScroll: true }); });
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); main.focus(); });
 async function start() {
-  try { state = await ask("state"); seen = state.changes ?? 0; show(); } catch (error) { door("Can't reach the server", el("p", {}, error.message), el("button", { class: "btn p", onclick: start }, "Try again")); }
+  try { state = await ask("state"); seen = state.changes ?? 0; note = state.out ?? ""; show(); } catch (error) { door("Can't reach the server", el("p", {}, error.message), el("button", { class: "btn p", onclick: start }, "Try again")); }
 }
 /** Something can change on another device while this page is open: the first login is made, you're logged out, you add a card there, or the server gets a new version. */
 async function lookAgain() {
   const was = state, door = (s) => s.trouble ? "trouble" : s.first ? `first ${s.code}` : s.person ? `in ${s.person.id} ${s.person.must}` : "login";
-  let now; try { now = await ask("state?look"); } catch { return; }
+  let now; try { now = await ask("state?look"); } catch { return; } finally { checked = Date.now(); document.body.classList.remove("unsure"); }
   if (state !== was || !was.version && !was.trouble) return; // you did something in the meantime
   // Never while you're typing or have something open. Then it waits until you're done.
   const busy = look.open || document.querySelector("dialog[open], .pan.full, main [aria-expanded=true]") || document.activeElement?.matches("input, textarea, select") && document.activeElement.value;
   if (now.version && was.version && now.version !== was.version) { if (!busy) location.reload(); return; }
   if (door(now) !== door(was)) {
-    note = was.first && !now.first && !now.person ? "The first login has just been made, so this is now the normal login page. Log in with that name and password." : was.person && !now.person && !now.first ? OUT : "";
+    note = was.first && !now.first && !now.person ? "The first login has just been made, so this is now the normal login page. Log in with that name and password." : was.person && !now.person && !now.first ? now.out ?? OUT : "";
     state = now; seen = now.changes ?? 0; behind = false; return show();
   }
   if (now.changes > seen) behind = true;
@@ -1283,8 +1283,14 @@ async function lookAgain() {
   const showing = location.hash.slice(1).split("/")[0] || "cards"; state = now; seen = now.changes; behind = false;
   if (["cards", "card", "money"].includes(showing)) show();
 }
-setInterval(() => { if (!document.hidden) lookAgain(); }, 15000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) lookAgain(); });
-addEventListener("focus", () => lookAgain());
+// It also looks while the page is behind something else, so you don't come back to cards of someone who was logged out.
+let checked = Date.now(); setInterval(lookAgain, 15000);
+/** Was the page asleep for longer, such as on a phone? Then the cards wait for the answer, but never long. */
+function comeBack() {
+  if (document.hidden) return;
+  if (state.person && Date.now() - checked > 60000) { document.body.classList.add("unsure"); setTimeout(() => document.body.classList.remove("unsure"), 1500); }
+  lookAgain();
+}
+document.addEventListener("visibilitychange", comeBack); addEventListener("focus", comeBack);
 
 start();

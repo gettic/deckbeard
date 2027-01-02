@@ -1,12 +1,12 @@
 At home, you open Deckbeard with your server's address. Away from home, that doesn't work, and that's good: strangers can't open it either. Here are the safe ways in.
 
-Everyone needs [their own login](Log-in). But this is still an early version, so only let in people you trust, and only in one of these ways. Without them, others could read your password on the way.
+Everyone needs [their own login](Log-in). But this is still an early version, so only let in people you trust, and only in one of these ways.
 
 | I want to... | Use |
 |---|---|
 | Open it on my own phone or PC, or let in a few friends | [Tailscale](#tailscale-the-easy-way). You don't open anything in your router |
 | Use the VPN that is built into Unraid | [WireGuard](#wireguard-built-into-unraid). You open one port in your router |
-| Give it a normal web address, like `cards.example.com` | [A reverse proxy](#a-normal-web-address), for people who have done it before |
+| Give it a normal web address, like `cards.example.com` | [A reverse proxy](#a-normal-web-address) or a [Cloudflare Tunnel](#cloudflare-tunnel), for people who have their own web address |
 
 ## Tailscale: the easy way
 
@@ -58,12 +58,29 @@ This is for people who already use a reverse proxy, such as Nginx Proxy Manager.
 
 Everyone who knows the address can see the login page. Make the [first login](Log-in) at home, before you open the address, and turn on [two-step login](Log-in#two-step-login-2fa) for everyone.
 
-**The proxy runs at home.** Send the address to your Unraid server, port `21993`, with **http**. Switch on a certificate in the proxy, so visitors use **https**. Never send port 21993 itself from your router to Deckbeard.
+**The proxy runs at home.** Send the address to your Unraid server, port `21993`, with **http**. Switch on a certificate in the proxy, so visitors use **https**. Only the proxy's own port has to be open in your router, not 21993.
 
-**The proxy runs on a server somewhere else.** Then the way from that server to your home has to be safe too:
+**The proxy runs on a server somewhere else.** Then there is also a way from that server to your home. Two ways to do that:
 
-1. **Best:** switch on Tailscale for Deckbeard like above, and install [Tailscale](https://tailscale.com/download) on the other server too. In the proxy, use Deckbeard's number that starts with 100, and port `21993`. You don't open anything in your router, and everything is encrypted.
-2. **Without a VPN:** open port `21993` in your router, but **only for the address of that server**, never for everyone. The way between the server and your home isn't encrypted, so others could read along, also your password. We don't recommend this. Use Tailscale instead.
+1. **With an open port:** in your router, send port `21993` to your Unraid server, and **only let the address of that other server in**. Many routers call this the source address. In the proxy, use your home's address on the internet, port `21993` and **http**, and switch on a certificate for the visitors.
+
+   Visitors then use https up to the proxy. The last stretch, from the proxy to your home, is plain http: whoever runs the network in between could read along there, also passwords. That's rare, but good to know before you choose this. In version 0.1.2, Deckbeard can encrypt this stretch too.
+2. **With Tailscale in between:** switch on Tailscale for Deckbeard like above, and install [Tailscale](https://tailscale.com/download) on the other server too. In the proxy, use Deckbeard's number that starts with 100, and port `21993`. Then the last stretch is encrypted as well, and you don't open anything in your router.
+
+## Cloudflare Tunnel
+
+With a tunnel, your server calls Cloudflare, and visitors come in that way. You don't open anything in your router, and visitors get https by themselves. You need a free Cloudflare account, and a web address of your own that is [added to Cloudflare](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/).
+
+Good to know first: everything goes through Cloudflare, and they can technically see it. And everyone who knows the address can see the login page, so make the [first login](Log-in) at home first, and use [two-step login](Log-in#two-step-login-2fa).
+
+1. Log in to [Cloudflare](https://dash.cloudflare.com), go to **Networking** and then **Tunnels**, and choose **Create a tunnel**. Give it a name, such as `home`, and choose **Create Tunnel**.
+2. Choose **Docker**, and copy the line you get. The long code in it is the key to your tunnel, so don't show it to anyone.
+3. On Unraid, open the terminal at the top right, and paste the line. Before you press Enter, change `docker run` at the start to `docker run -d --restart unless-stopped --name cloudflared`. Then it keeps running, also after a restart.
+4. Back at Cloudflare, wait until the tunnel is connected, and choose **Continue**.
+5. Open your tunnel, go to **Routes**, and choose **Add route** and **Published application**.
+6. Fill in a name such as `cards`, and choose your web address. At **Service URL**, write `http://` with your server's address and port, such as `http://192.168.1.5:21993`. Choose **Add route**.
+
+Now Deckbeard opens at an address like `https://cards.example.com`. Cloudflare has [a longer guide](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/). The steps are from January 2027, and we haven't tried this way ourselves yet.
 
 ## What we tested
 

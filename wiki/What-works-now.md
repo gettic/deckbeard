@@ -3,7 +3,12 @@
 - Say where a card is from and what you paid, and see [what you've won or lost](What-you-paid).
 - Give a box, a booster, a deck or a pile of old cards one price for all of it.
 - On your phone, a ring shows what your collection is worth, color by color.
-- The first login only needs a name and a password.
+- On your phone, your cards use the whole screen, with the price on the picture. Tap to open a card, and tap twice to see it big.
+- **Cards** opens with all your cards, and you can make them bigger or smaller.
+- Type `ring` and see a picture of every card with that word in its name. Typing mistakes get a **Did you mean**.
+- Change a card to the right version, and type how many you have.
+- The first login only needs a name and a password, and a password needs 6 characters.
+- Save your backup codes as a text file. Password managers can fill in the 6 digits.
 - The PC program is one window.
 
 ## Version 0.1.0
@@ -27,7 +32,9 @@ It can't do decks, boxes or scanning yet.
 
 ## What comes next
 
+- **0.1.2:** encrypted all the way, also from your proxy to your home
 - **0.2.0:** add cards by showing them to your webcam
+- **0.2.1:** an app for your Android phone
 - **0.3.0:** a copy of your collection on Google Drive or MEGA
 - **0.4.0:** move your cards in and out, and add ready-made decks
 - **0.5.0:** know which box or binder every card is in

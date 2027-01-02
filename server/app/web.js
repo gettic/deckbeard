@@ -61,8 +61,8 @@ export function makeWeb(app, { site, version }) {
   const counts = new Map(), began = Date.now(), countOf = (person) => person && (counts.get(person.id) ?? began);
   const firstLogin = async (home) => { const first = !(await app.logins.hasOwner()); return { first, code: first && !home }; };
   const open = {
-    "GET state": async ({ person, home, changes }) => app.trouble ? { trouble: app.trouble }
-      : { version, id: app.store.id, person, ...await firstLogin(home), changes, cards: app.cards, rate: app.rate() },
+    "GET state": async ({ person, token, home, changes }) => app.trouble ? { trouble: app.trouble }
+      : { version, id: app.store.id, person, out: person ? undefined : await app.logins.whyOut(token), ...await firstLogin(home), changes, cards: app.cards, rate: app.rate() },
     "POST first": async ({ body, enter, home }) => enter(await app.logins.first(body, home)),
     "POST login": async ({ body, known, asks, enter }) => enter(await app.logins.login(body, known, asks)),
     "POST code": async ({ body, known, enter }) => enter(await app.logins.code(body, known)),
@@ -296,7 +296,7 @@ export function makeWeb(app, { site, version }) {
       const cookie = (k, v, age) => set.push(`${k}=${v}; Path=/; HttpOnly; SameSite=Lax${age == null ? "" : `; Max-Age=${age}`}${secure ? "; Secure" : ""}`);
       if (person?.stay && person.again) { cookie("deckbeard", token, YEAR); res.setHeader("Set-Cookie", set.splice(0)); }
       const picture = url.pathname.match(/^\/api\/picture\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/);
-      if (!Object.hasOwn(open, name) && !person) throw new Refused(401, "Log in first.");
+      if (!Object.hasOwn(open, name) && !person) return say(401, { error: "Log in first.", out: await app.logins.whyOut(token) });
       if (!Object.hasOwn(open, name) && person.must && !SETUP.includes(name)) return say(403, { error: "Set up two-step login first.", must: true });
       if (picture && req.method === "GET") {
         const row = await app.store.get("SELECT picture FROM printings WHERE id = ?", picture[1]);

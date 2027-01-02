@@ -11,6 +11,14 @@ const DAY = 24 * 60 * 60 * 1000;
 const OLD = `used < ? - CASE stay WHEN 1 THEN ${90 * DAY} ELSE ${DAY} END`;
 const hashOf = (text) => createHash("sha256").update(text).digest("hex");
 
+/** What the login page says on a device that was logged out from somewhere else, so it doesn't look like a mistake. */
+const WHY = {
+  twostep: "Two-step login was just turned on for your account. So every other device has to log in again, now with a code.",
+  reset: "Two-step login was turned off for you. So every device has to log in again.",
+  password: "Your password was changed. Log in with the new one.",
+  old: "You haven't used Deckbeard on this device for a while, so you were logged out. Log in to go on.",
+};
+
 export class Refused extends Error {
   constructor(status, message, wait) { super(message); this.status = status; this.wait = wait; }
 }
@@ -103,9 +111,14 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       return { id: Number(lastInsertRowid), name, owner: !!owner };
     });
   }
+  /** Logs devices out, and remembers why. */
+  async function end(db, why, which, ...values) {
+    await db.run(`INSERT OR REPLACE INTO devices.ended SELECT token, ?, ? FROM devices.logins WHERE ${which}`, why, now(), ...values);
+    await db.run(`DELETE FROM devices.logins WHERE ${which}`, ...values);
+  }
   async function begin(person, stay) {
     const token = randomBytes(32).toString("base64url");
-    await store.run(`DELETE FROM devices.logins WHERE ${OLD}`, now());
+    await store.together(async (db) => { await db.run("DELETE FROM devices.ended WHERE at < ?", now() - 90 * DAY); await end(db, "old", OLD, now()); });
     await store.run("INSERT INTO devices.logins (token, person, used, stay) VALUES (?, ?, ?, ?)", hashOf(token), person.id, now(), stay ? 1 : 0);
     return { token, stay: !!stay, person: { id: person.id, name: person.name, owner: !!person.owner } };
   }
@@ -114,7 +127,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     await store.together(async (db) => {
       await db.run("UPDATE people SET password = ? WHERE id = ?", packed, id);
       await db.run("DELETE FROM resets WHERE person = ?", id); // a code that is still out there is no good any more
-      await db.run("DELETE FROM devices.logins WHERE person = ?", id); // everyone logged in as this person is out
+      await end(db, "password", "person = ?", id); // everyone logged in as this person is out
     });
   }
 
@@ -223,7 +236,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       setups.delete(me.id);
       return store.together(async (db) => {
         if (!(await db.run("UPDATE people SET totp = ?, totp_last = ? WHERE id = ? AND totp IS NULL", setup.secret, moment, me.id)).changes) throw new Refused(409, "Two-step login is already on.");
-        await db.run("DELETE FROM devices.logins WHERE person = ? AND token <> ?", me.id, hashOf(token));
+        await end(db, "twostep", "person = ? AND token <> ?", me.id, hashOf(token));
         return { codes: await freshCodes(db, me.id) };
       });
     },
@@ -243,7 +256,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     async twoStepReset(me, { id }) {
       const person = await byId(Number(id));
       if (!me.owner || !person || person.owner) throw new Refused(403, "Only the owner can do that, for a friend.");
-      await store.together(async (db) => { await noTwoStep(db, person.id); await db.run("DELETE FROM devices.logins WHERE person = ?", person.id); });
+      await store.together(async (db) => { await noTwoStep(db, person.id); await end(db, "reset", "person = ?", person.id); });
       return {};
     },
     async twoStepEveryone(me, { on }) {
@@ -256,7 +269,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     async twoStepLost(name) {
       const person = name ? await store.get("SELECT * FROM people WHERE name = ?", name) : await store.get("SELECT * FROM people WHERE owner = 1");
       if (!person) return null;
-      await store.together(async (db) => { await noTwoStep(db, person.id); await db.run("DELETE FROM devices.logins WHERE person = ?", person.id); }); // the lost phone may still be logged in
+      await store.together(async (db) => { await noTwoStep(db, person.id); await end(db, "reset", "person = ?", person.id); }); // the lost phone may still be logged in
       return person.name;
     },
     /** Changes when the password does. Useless for logging in by itself. */
@@ -270,6 +283,12 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       const again = !looking && now() - row.used > DAY / 24;
       if (again) await store.run("UPDATE devices.logins SET used = ? WHERE token = ?", now(), hashOf(token));
       return { id: row.id, name: row.name, owner: !!row.owner, currency: row.currency, order: row.sort, panel: row.panel, sets: row.sets, show: row.show, stay: !!row.stay, again, twostep: !!row.twostep, must: !!row.everyone && !row.twostep };
+    },
+    /** Why this device isn't logged in any more. Nothing for who was never in, or logged out here. */
+    async whyOut(token) {
+      if (!token) return undefined;
+      const mark = hashOf(token), row = await store.get("SELECT why FROM devices.ended WHERE token = ?", mark);
+      return WHY[row?.why ?? (await store.get("SELECT 1 FROM devices.logins WHERE token = ?", mark) ? "old" : "")];
     },
     logout: (token) => store.run("DELETE FROM devices.logins WHERE token = ?", hashOf(token ?? "")),
     people: async () => (await store.all("SELECT id, name, owner, totp IS NOT NULL twostep FROM people ORDER BY name")).map((p) => ({ ...p, owner: !!p.owner, twostep: !!p.twostep })),

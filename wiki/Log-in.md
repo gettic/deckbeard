@@ -5,7 +5,7 @@ Everyone who uses your Deckbeard has their own login and their own cards.
 The first person who makes a login becomes the owner. So do this right after installing, and before you open Deckbeard to the internet.
 
 1. Open Deckbeard at home. On Unraid, click its icon on the **Docker** page and choose **WebUI**. It says **Make the first login**.
-2. Choose a name and a password of at least 10 characters. A short sentence works well.
+2. Choose a name and a password of at least 6 characters. Longer is safer, such as a short sentence. Passwords that everybody tries first, such as `123456`, don't work.
 
 That's all. After that, nobody else can make themselves the owner. You make the logins for your friends in **Settings**, under **Accounts**.
 
@@ -18,7 +18,7 @@ The first time, Deckbeard also gets the list of all Magic cards. That takes a mi
 - **Remember my username** fills in your name the next time. It never saves your password.
 - **Stay logged in** keeps you logged in on that device until you log out. If you don't open Deckbeard on it for 90 days, you have to log in again.
 
-Without **Stay logged in**, you're logged out when you close your browser or the PC program. That's best on a computer others use too. Is your browser set to open the pages from last time? Then it can keep you logged in anyway, so click **Log out** there: in **Settings**, under **Accounts**.
+Without **Stay logged in**, you're logged out when you close your browser or the PC program. That's best on a computer others use too. Is your browser set to open the pages from last time? Then it can keep you logged in anyway, so click **Log out** there. It's at the bottom of the menu on the left, and on a phone under **Settings**.
 
 ## Two-step login (2FA)
 
@@ -26,13 +26,13 @@ With two-step login, you also type 6 digits from an app on your phone after your
 
 1. Get an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or Aegis. They are free.
 2. In Deckbeard, click **Settings**, and then **Accounts** under it. At **Two-step login (2FA)**, click **Turn it on**, and type your password.
-3. Scan the square picture with the app.
+3. Scan the square picture with the app. Do you keep your codes in a password manager? Copy the key under it instead.
 4. Type the 6 digits the app shows, and click **Turn it on**.
-5. You get 10 backup codes. Save them somewhere other than on your phone, for example on paper. You only see them now.
+5. You get 10 backup codes. Click **Save as text file**, or write them down. Keep them somewhere other than on your phone. You only see them now.
 
 <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/two-step.jpg" width="640" alt="Two-step login, with a square picture to scan, and three steps next to it">
 
-Your other devices have to log in again after this. With **Stay logged in**, you aren't asked for the digits again on that device.
+Your other devices have to log in again after this, and they tell you why. With **Stay logged in**, you aren't asked for the digits again on that device.
 
 **Everyone must use it.** Are you the owner? Turn it on for yourself first. Then you can switch on **Everyone must use two-step login**, on the same page. Who doesn't have it yet has to set it up before they can see or do anything else. While that switch is on, nobody can turn off their own.
 
@@ -52,7 +52,7 @@ Only the owner can do this.
 
 1. Click **Settings**, and then **Accounts** under it.
 2. Under **People**, type your friend's name and a first password, and click **Add a friend**.
-3. Give them the address, the name and the password. They can change the password after they log in.
+3. Give them the address, the name and the password. They can change the password after they log in. Send them [this page](Only-use-the-website) too. It shows them how everything works.
 
 Nobody can see or change your cards, and you can't see or change theirs.
 
@@ -74,4 +74,4 @@ Nobody can see or change your cards, and you can't see or change theirs.
 
 ## It says "Too many wrong tries"
 
-After five wrong passwords you have to wait a little, at most one minute. That stops others from guessing your password. With the digits for two-step login, the wait can grow to 15 minutes.
+After five wrong passwords you have to wait a little, and longer after every new mistake, up to 5 minutes. That stops others from guessing your password. Someone else who guesses from another place can't keep you out on your own devices or at home. With the digits for two-step login, the wait can grow to 15 minutes.

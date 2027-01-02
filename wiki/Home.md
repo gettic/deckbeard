@@ -10,6 +10,7 @@ You don't have to be good with computers to use this guide. If something is hard
 
 ## What do you want to do?
 
+- [A friend gave me a login, and I only want to use the website](Only-use-the-website)
 - [Put Deckbeard on my Unraid server](Install-on-Unraid)
 - [Open it when I'm not at home](Open-it-from-outside)
 - [Get the program for my Windows PC](The-PC-program)

@@ -284,7 +284,7 @@ assert.equal(await phone.getByRole("link", { name: "Cards", exact: true }).count
 await look(phone, "phone-two-step");
 await phone.reload(); await phone.getByLabel("Your password").fill(password); await phone.getByRole("button", { name: "Go on" }).tap();
 await phone.getByLabel("Code from the app").fill(digits((await phone.locator(".key code").innerText()).replaceAll(" ", ""))); await phone.getByRole("button", { name: "Turn it on" }).tap();
-await look(phone, "phone-two-step-codes");
+await phone.getByRole("heading", { name: "Save your backup codes" }).waitFor(); await look(phone, "phone-two-step-codes");
 await phone.getByRole("button", { name: "I have saved them" }).tap(); await phone.getByText(/^1 card, worth about/).waitFor();
 // She lost her phone: the owner turns it off for her, and her phone is logged out at once.
 await page.getByRole("link", { name: "Settings" }).first().click(); await group("Accounts");
@@ -320,10 +320,13 @@ await box.getByRole("button", { name: "Delete Test box" }).click(); await page.g
 await page.getByRole("link", { name: "Settings" }).first().click(); await page.getByLabel("Where new cards are from").selectOption("no");
 await page.getByRole("link", { name: "Add cards", exact: true }).first().click(); await putOne("263"); assert.ok(await page.locator(".from").isHidden(), "The line is still there");
 // Cards changed on one device show up on the other, and a password changed there logs this one out.
+await Promise.all([late.waitForResponse(/api\/state/), comeBack(late)]); await late.waitForTimeout(500); // it may still show cards from before it was logged out
 await late.getByLabel("Name", { exact: true }).or(late.getByText(/worth about/)).first().waitFor();
 if (await late.getByLabel("Name", { exact: true }).isVisible()) { await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password").fill(password); await late.getByRole("button", { name: "Log in" }).click(); }
 await comeBack(late); const sumOf = (p) => p.getByText(/worth about/).first().innerText().then((t) => t.match(/^[\d.]+/)[0]); await late.getByText(/worth about/).first().waitFor(); await late.waitForTimeout(1500); const had = Number(await sumOf(late));
 await putOne("263"); await comeBack(late); await late.getByText(new RegExp(`^${had + 1} cards, worth about`)).waitFor();
+await page.evaluate(async (now) => { const { person } = await (await fetch("api/state")).json(); for (const [old, password] of [[now, now + "!"], [now + "!", now]]) await fetch("api/password", { method: "POST", headers: { "Content-Type": "application/json", "X-Deckbeard": "1" }, body: JSON.stringify({ id: person.id, old, password }) }); }, password);
+await comeBack(late); await late.getByText("Your password was changed. Log in with the new one.").waitFor(); await look(late, "logged-out-why"); await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password").fill(password); await late.getByRole("button", { name: "Log in" }).click(); await late.getByText(/worth about/).first().waitFor();
 await late.context().clearCookies(); await comeBack(late); await late.getByText("You're logged out on this device").waitFor(); await look(late, "logged-out-elsewhere"); await late.close();
 // On the phone the ring is above the cards.
 await phone.locator(".ring-home .ring").waitFor(); await look(phone, "phone-ring"); await phone.getByRole("link", { name: /^See / }).tap(); await phone.getByRole("heading", { name: "Won or lost" }).waitFor(); await look(phone, "phone-won-or-lost");

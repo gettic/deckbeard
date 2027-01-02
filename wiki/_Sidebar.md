@@ -7,6 +7,7 @@
 - [Updating](Updating)
 
 **Use it**
+- [Only use the website](Only-use-the-website)
 - [Log in](Log-in)
 - [Your cards](Your-cards)
 - [What you paid](What-you-paid)

@@ -1,6 +1,6 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Version 0.1.1 is out, and 0.2.0 is next. Everything can still change, also the order.
+What Deckbeard should be able to do, one small version at a time. Version 0.1.1 is out, and 0.1.2 is next. Everything can still change, also the order.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
@@ -17,7 +17,9 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.1 
 | [0.0.1](#version-001) | Two empty shells: the Unraid version with a website, and the PC program |
 | [0.1.0](#version-010) | Your first cards |
 | [0.1.1](#version-011) | What you paid |
+| [0.1.2](#version-012) | Safe all the way |
 | [0.2.0](#version-020) | Scan with your webcam |
+| [0.2.1](#version-021) | An app for your Android phone |
 | [0.3.0](#version-030) | Nothing gets lost |
 | [0.4.0](#version-040) | Cards in and out |
 | [0.5.0](#version-050) | A place for every card |
@@ -81,9 +83,18 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.1 
 - ✅ Say where a card is from, such as a booster, a box, a trade or a gift, with or without a price
 - ✅ Make a purchase with one price for all its cards, such as a box of boosters or a pile of old cards, and see how many boosters you've opened
 - ✅ See if you've won or lost money, for one card, for a purchase and for your whole collection
+- ✅ See all your cards first, in the size you like, and on your phone with the price right on the picture
+- ✅ Type a word and see every card with it in its name, also with a typing mistake, and find tokens by color and size
+- ✅ Change a card to another version, and keep what you paid for it
 - ✅ An overview on your phone: what it's all worth, and how much you're up or down. You can hide the amounts when you show it to someone
 
 🧪 **You can test:** Add a few cards, some with what you paid and some without. Is it clear what the numbers mean?
+
+## Version 0.1.2
+**Safe all the way.** For people who open Deckbeard through a proxy on another server.
+
+- 📝 Deckbeard also answers https, on the same port, with a certificate it makes itself. In your proxy you only change http to https, and the last stretch to your home is encrypted too
+- 📝 At home nothing changes. WebUI keeps using http, because a browser warns about a certificate that someone made themselves
 
 ## Version 0.2.0
 **Scan with your webcam.** Add cards by showing them to the camera instead of typing.
@@ -94,8 +105,18 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.1 
 - 📝 Undo a whole scan
 - 📝 Only look in the sets you pick, so it's right more often
 - 📝 See right away if you already own the card, and what the pile is worth so far
+- 💡 Turn a card with two sides over, to see the other one
+- 💡 Keep foil switched on while you add a pile of foils
+- 💡 Lower prices for worn cards
 
 🧪 **You can test:** Scan a pile of 50 cards. How many did it get wrong, and was it fast enough?
+
+## Version 0.2.1
+**An app for your Android phone.** It works like the PC program: you type the address of your server once, and your cards open.
+
+- 📝 Download it from our releases page, or with a button on the login page, next to the PC program. On a phone, that button comes first
+- 📝 Android warns you, because the app doesn't come from the Play Store. We explain with pictures why that is, how to check that it's really ours, and how to install it
+- 💡 During 2027, Google adds extra steps for apps from outside the Play Store. We look at what that means when we get here
 
 ## Version 0.3.0
 **Nothing gets lost.** Safe copies outside your house, and a way back.

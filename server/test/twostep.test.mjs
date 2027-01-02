@@ -26,6 +26,17 @@ test("our own digits are the ones from the standard", () => {
   for (const [seconds, right] of [[59, "94287082"], [1111111109, "07081804"], [1234567890, "89005924"], [20000000000, "65353130"]]) assert.equal(digits(key, seconds * 1000, 8), right);
 });
 
+test("a device that was logged out from somewhere else says why", async (t) => {
+  const { logins, clock, token, inAs, turnOn, who } = await begin(t), why = (x) => logins.whyOut(x), other = (await inAs("Merlin")).token;
+  await turnOn(token); assert.equal(await who(other), null); assert.match(await why(other), /Two-step login was just turned on/); assert.ok(await who(), "the device that turned it on was logged out too");
+  const friend = (await inAs("Morgana")).token, second = (await inAs("Morgana")).token, me = await logins.who(friend);
+  await logins.newPassword(me, { id: me.id, old: PASS, password: PASS + "2" }); assert.match(await why(second), /password was changed/);
+  const mine = (await logins.login({ name: "Morgana", password: PASS + "2" })).token; await logins.logout(mine); assert.equal(await why(mine), undefined, "you logged out yourself, so there is nothing to explain");
+  assert.equal(await why("made up"), undefined); assert.equal(await why(undefined), undefined);
+  clock.at += 2 * 24 * 60 * MIN; assert.equal(await who(), null); assert.match(await why(token), /for a while/);
+  await logins.login({ name: "Morgana", password: PASS + "2" }); assert.match(await why(token), /for a while/, "forgotten once the old logins are cleaned up");
+});
+
 test("two-step login: only on after a right code, and then needed every time", async (t) => {
   const { logins, clock, token, inAs, turnOn, who } = await begin(t);
   await assert.rejects(logins.twoStepStart(await who(), { password: "wrong wrong" }), { status: 403 });

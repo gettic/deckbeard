@@ -1,12 +1,14 @@
 ## Add a card
 
 1. Click **Add cards**.
-2. Type a part of the name, and choose the card from the list.
-3. You see a picture of every version, newest first. Click the one you have. Are there many? Type the set or the number from your card at **Set or number on the card**. On newer cards, both are at the bottom left, such as `CMM` and `410`.
+2. Type a part of the name, and choose the card from the list. You don't need accents or signs: `jotun` finds Jötun Grunt. Press Enter to see a picture of every card with that word in its name.
+3. You see a picture of every version, newest first. You can also show the oldest first, or only one year or one look, such as full art. Click the one you have. Are there many? Type the set or the number from your card at **Set or number on the card**. On newer cards, both are at the bottom left, such as `CMM` and `410`.
 4. Say how many you have, if it's foil, which condition it's in and which language.
 5. Click **Add to my cards**.
 
 The line **From** is for where your cards come from and what you paid. You can leave it alone. See [What you paid](What-you-paid).
+
+You can also leave the name empty and only choose a set, to see all its cards. Tokens are in the list too, with their color and size.
 
 Made a mistake? Click **Undo** next to the card under **Just added**.
 
@@ -14,11 +16,13 @@ Made a mistake? Click **Undo** next to the card under **Just added**.
 
 ## Look at your cards
 
-Click **Cards**. You can search, change the order, and choose between pictures and a list. With **Color, then A to Z**, click a color to see only those cards. The letters on the side bring you straight to a name.
+Click **Cards**. You see all your cards, and the ones you just added say **New**. You can search, make the cards bigger or smaller, change the order, and choose between pictures and a list. With **Color, then A to Z**, click a color to see only those cards, and **All** to see everything again. The letters on the side bring you straight to a name.
 
-Click a card to see it big, with its price and how many you have. Use the minus and plus to change how many. Took out the last one by mistake? Press plus to put it back.
+Click a card to see it big, with its price and how many you have. Use the minus and plus to change how many, or type the number. Took out the last one by mistake? Press plus to put it back.
 
 Click **Open card** for everything about that card. There you can also click **Change**, for example when one of your copies is foil or in another language.
+
+**Did you pick the wrong version?** Click **Wrong version?** and choose the right one. What you paid stays the same.
 
 ## Make it look the way you like
 
@@ -42,8 +46,12 @@ Deckbeard remembers your order, on every device you log in on. Your friends have
 
 The prices come from Cardmarket, by way of Scryfall, and are updated once a day. They are in Danish kroner to start with. To change that, click **Settings** and choose another currency at **Show prices in**.
 
-A price is only a guess of what the card is worth. Condition and language aren't counted yet. Some cards have no price, and Deckbeard tells you how many.
+A price is only a guess of what the card is worth. Condition and language aren't counted yet, so a worn card counts at full price. Deckbeard tells you how many of those you have. Some cards have no price, and Deckbeard tells you how many.
 
 ## On your phone
 
-Open the same address on your phone. You can put Deckbeard on your home screen: open the menu of your browser, and choose **Add to Home screen**.
+Open the same address on your phone. You see three cards next to each other. The number of copies and the price are on the picture, and what you've won or lost is under it.
+
+- **Tap** a card to open its menu. Tap it again, swipe the menu down or press back to close it.
+- **Tap twice quickly** to see the card big, and swipe to the side for the next one. On a PC, double-click does this on **Add cards**.
+- The round button at the bottom right changes the order. The button in the search line has the size of the cards and the list.

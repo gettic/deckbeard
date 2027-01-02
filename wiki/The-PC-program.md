@@ -1,6 +1,6 @@
 The PC program is for people who prefer a program over the browser. It works on Windows 10 and 11.
 
-**You don't need it.** The web version does the same.
+**You don't need it.** The web version does the same. [How to only use the website](Only-use-the-website)
 
 ## Get it
 
