@@ -134,6 +134,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 The log of your server says more clearly what's wrong, such as a full disk or a port that's already in use
 - 📝 A switch under Settings, Server, that writes more in the log when something is wrong. It turns itself off after 24 hours. If nobody can log in, you can do it from the console on Unraid
 - 📝 Deckbeard saves one price a day for the cards you own. The start page needs them, to show which cards went up
+- 📝 A "Copy for a bug report" button under Settings, Server. It copies the version and the last problems, without names, addresses, codes or which cards you own, so you can paste it when you tell us about it
 
 🧪 **You can test:** Leave it alone for an hour, and then open it. Are your cards there right away?
 
