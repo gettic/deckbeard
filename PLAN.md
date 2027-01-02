@@ -936,7 +936,7 @@ How windows on top of the page work: each one is a `layer()` in app.js, and ever
 1. The number and the notes are ready, "What's coming" in the README names the next versions (the roadmap page on the wiki is made from ROADMAP.md by itself), and everything is green on the working branch.
 2. That commit goes to the branch `final`. It's built from nothing, goes through every test, and the files are kept.
 3. Gettic says yes. The same commit gets its tag, and exactly those tested files are published. Nothing is built again.
-4. The commit goes to `main`, which also updates the guide.
+4. The commit goes to `main`, which also updates the guide. Right after it, ROADMAP.md: the version gets ✅, the next one 🔨, and the lines at the top change along.
 5. The branch `check-published` downloads what people really get, and tests that too.
 
 **The log of the server (Gettic asked, 2 January 2027).** 17 faults were tried on a copy of 0.1.3, see log-check/README.md in the shared folder. Its first part, the mistakes and small fixes, goes into 0.1.5. The switch for more in the log got Gettic's yes, and comes in 0.1.5 too, since it helps to find what's wrong with the new way of saving: under Settings, Server, off by itself after 24 hours, and `deckbeard more-log` in the console. Never names, addresses, card names or codes in the log. A button "Copy for a bug report" got Gettic's yes too, for 0.1.5: under Settings, Server, and `deckbeard report` in the console. It leaves out the code for the first login, and the form for problems on GitHub gets a box to paste it in. Keeping the last problems after an update still waits for an answer.
@@ -961,3 +961,5 @@ On the roadmap for later: a case with boxes in it, money from selling or trading
 **Swapping one card (Gettic chose B, 2 January 2027, for 0.13.0).** Only the card you clicked shows a swap, never every card in the list. Under the big card stands the best cheaper card, with "More ideas" for the rest, and "Put back" after a swap. The drawings are in swaps/pictures in the shared folder: 6 and 7 (B), 11 and 12 (put back).
 
 **Standard and Pauper (Gettic, 2 January 2027, for 0.31.0).** After Commander and Jumpstart work well. Scryfall's data says for every card if it's allowed in Standard, Pauper and Pauper Commander. So the deck check of 0.8.0 reads its rules (size, copies, sideboard, one commander or none) from one table per format, and a new format is only a new line in it.
+
+**Marks on the roadmap (Gettic, 2 January 2027).** Every line and every version in the list keeps its mark, so you see at once what's done, being built, planned or an idea. 🆕 shows what was added last: after adding ideas, run `node .github/roadmap.mjs new <last commit before them>`. Without a mark, the page isn't put on the wiki.

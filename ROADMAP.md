@@ -1,64 +1,75 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. Version 0.1.3 is out, and 0.1.4 is next. Everything can still change, also the order.
+What Deckbeard can do now, and what comes next. Plans can change, also the order, and there are no dates.
 
-**Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
+- **You can use this now:** version 0.1.3
+- **We're finishing this:** [0.1.4](#version-014), Finished and safe
+- **After that:** [0.1.5](#version-015), Your cards on the fast drive
 
-**How we test:** after every version we go through a list together, one thing at a time. What doesn't work is fixed before the next version.
+**What the marks mean**
 
-**How the numbers work:** every version is small, so you can try it properly before the next one. After 0.9.0 comes 0.10.0, then 0.11.0, and so on. Small fixes change the last number, such as 0.1.1. Version 1.0.0 comes when everything up to there is in and tested. If a version turns out too big, we split it, and the numbers after it move.
+- ✅ ready to use
+- 🔨 being built now
+- 📝 planned
+- 💡 only an idea so far
+- 🧪 what you can test when it's out
+- 🆕 added the last time we put new ideas on this page
 
-**Want to help test?** Every version says what you can try. See [How to help](https://github.com/gettic/deckbeard/wiki/How-to-help).
+Are you missing something, or do you want one of these first? [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
-💡 idea   📝 planned   🔨 being built   ✅ ready to use   🧪 what you can test
+## All versions at a glance
 
-| Version | What you get |
-|---|---|
-| [0.0.1](#version-001) | Two empty shells: the Unraid version with a website, and the PC program |
-| [0.1.0](#version-010) | Your first cards |
-| [0.1.1](#version-011) | What you paid |
-| [0.1.2](#version-012) | Two quick fixes |
-| [0.1.3](#version-013) | One quick fix |
-| [0.1.4](#version-014) | Finished and safe |
-| [0.1.5](#version-015) | Your cards on the fast drive |
-| [0.1.6](#version-016) | Read your cards |
-| [0.1.7](#version-017) | A start page |
-| [0.2.0](#version-020) | Scan with your webcam |
-| [0.2.1](#version-021) | An app for your Android phone |
-| [0.3.0](#version-030) | Nothing gets lost |
-| [0.4.0](#version-040) | Cards in and out |
-| [0.5.0](#version-050) | A place for every card |
-| [0.6.0](#version-060) | Your decks |
-| [0.7.0](#version-070) | Jumpstart, and collecting sets |
-| [0.8.0](#version-080) | Check and test a deck |
-| [0.9.0](#version-090) | Sorting made easy |
-| [0.10.0](#version-0100) | Labels and box check-up |
-| [0.11.0](#version-0110) | Know what you have |
-| [0.12.0](#version-0120) | More with the camera |
-| [0.13.0](#version-0130) | Easier deck building |
-| [0.14.0](#version-0140) | Find the right card |
-| [0.15.0](#version-0150) | Print proxies |
-| [0.16.0](#version-0160) | Sleeves and deck boxes |
-| [0.17.0](#version-0170) | Make your own boxes |
-| [0.18.0](#version-0180) | Your own database |
-| [0.19.0](#version-0190) | Share with your friends |
-| [0.20.0](#version-0200) | Borrow and trade |
-| [0.21.0](#version-0210) | Around the table |
-| [0.22.0](#version-0220) | Connect your own AI |
-| [0.23.0](#version-0230) | Your AI can help with changes |
-| [0.24.0](#version-0240) | An AI inside Deckbeard |
-| [0.25.0](#version-0250) | Practice alone |
-| [0.26.0](#version-0260) | Test matches |
-| [0.27.0](#version-0270) | Play against the computer |
-| [0.28.0](#version-0280) | Play with a webcam |
-| [0.29.0](#version-0290) | Play with digital cards |
-| [0.30.0](#version-0300) | More ways to play |
-| [0.31.0](#version-0310) | Standard and Pauper |
-| [0.32.0](#version-0320) | The PC program without a server |
-| [0.33.0](#version-0330) | The webcam follows your cards |
-| [1.0.0](#version-100) | Everything above is in, and tested |
-| [Later](#ideas-for-later) | Ideas that have to wait, and why |
-| [Maybe](#maybe) | Ideas we're not sure about |
+| | Version | What you get |
+|---|---|---|
+| ✅ | [0.0.1](#version-001) | Two empty shells: the Unraid version with a website, and the PC program |
+| ✅ | [0.1.0](#version-010) | Your first cards |
+| ✅ | [0.1.1](#version-011) | What you paid |
+| ✅ | [0.1.2](#version-012) | Two quick fixes |
+| ✅ | [0.1.3](#version-013) | One quick fix |
+| 🔨 | [0.1.4](#version-014) | Finished and safe |
+| 📝 🆕 | [0.1.5](#version-015) | Your cards on the fast drive |
+| 📝 🆕 | [0.1.6](#version-016) | Read your cards |
+| 📝 🆕 | [0.1.7](#version-017) | A start page |
+| 📝 | [0.2.0](#version-020) | Scan with your webcam |
+| 📝 | [0.2.1](#version-021) | An app for your Android phone |
+| 📝 | [0.3.0](#version-030) | Nothing gets lost |
+| 📝 | [0.4.0](#version-040) | Cards in and out |
+| 📝 | [0.5.0](#version-050) | A place for every card |
+| 📝 | [0.6.0](#version-060) | Your decks |
+| 📝 | [0.7.0](#version-070) | Jumpstart, and collecting sets |
+| 📝 | [0.8.0](#version-080) | Check and test a deck |
+| 📝 | [0.9.0](#version-090) | Sorting made easy |
+| 📝 | [0.10.0](#version-0100) | Labels and box check-up |
+| 📝 | [0.11.0](#version-0110) | Know what you have |
+| 📝 | [0.12.0](#version-0120) | More with the camera |
+| 📝 | [0.13.0](#version-0130) | Easier deck building |
+| 📝 | [0.14.0](#version-0140) | Find the right card |
+| 📝 | [0.15.0](#version-0150) | Print proxies |
+| 📝 | [0.16.0](#version-0160) | Sleeves and deck boxes |
+| 📝 | [0.17.0](#version-0170) | Make your own boxes |
+| 📝 | [0.18.0](#version-0180) | Your own database |
+| 📝 | [0.19.0](#version-0190) | Share with your friends |
+| 📝 | [0.20.0](#version-0200) | Borrow and trade |
+| 📝 | [0.21.0](#version-0210) | Around the table |
+| 📝 | [0.22.0](#version-0220) | Connect your own AI |
+| 📝 | [0.23.0](#version-0230) | Your AI can help with changes |
+| 📝 | [0.24.0](#version-0240) | An AI inside Deckbeard |
+| 📝 | [0.25.0](#version-0250) | Practice alone |
+| 📝 | [0.26.0](#version-0260) | Test matches |
+| 📝 | [0.27.0](#version-0270) | Play against the computer |
+| 📝 | [0.28.0](#version-0280) | Play with a webcam |
+| 📝 | [0.29.0](#version-0290) | Play with digital cards |
+| 📝 | [0.30.0](#version-0300) | More ways to play |
+| 📝 🆕 | [0.31.0](#version-0310) | Standard and Pauper |
+| 📝 🆕 | [0.32.0](#version-0320) | The PC program without a server |
+| 📝 🆕 | [0.33.0](#version-0330) | The webcam follows your cards |
+| 📝 | [1.0.0](#version-100) | Everything above is in, and tested |
+| 💡 | [Later](#ideas-for-later) | Ideas that have to wait, and why |
+| 💡 🆕 | [Maybe](#maybe) | Ideas we're not sure about |
+
+**How the numbers work:** every version is small, so you can try it properly before the next one. After 0.9.0 comes 0.10.0, then 0.11.0, and so on. Small fixes change the last number, such as 0.1.1. If a version turns out too big, we split it, and the numbers after it move. Version 1.0.0 comes when everything before it is in and tested.
+
+**How we test:** after every version we go through a list together, one thing at a time. What doesn't work is fixed before the next version. Want to help? See [How to help](https://github.com/gettic/deckbeard/wiki/How-to-help).
 
 ## Version 0.0.1
 **Two empty shells.** First the Unraid version: a small website where you download the installer for the PC program. Then the PC program, which opens a black window that says more is coming. From here on, every new version adds something to both.
@@ -118,46 +129,46 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 ## Version 0.1.4
 **Finished and safe.** Everything that didn't feel finished yet, and encrypted all the way for people who open Deckbeard through a proxy on another server.
 
-- 📝 The PC program has its own top bar, in the look of Deckbeard, and everything about it is under Settings
-- 📝 Help in plain words, and after an update you see what's new
-- 📝 The big card glows in its own color, and the cards glide to their place
-- 📝 Everything fits in smaller windows too, and the wizard only gets the room that's left
-- 📝 You choose for each person who must use two-step login, and get a message to send to a new friend
-- 📝 Betas, for who wants to help test. On Unraid that's a second Deckbeard with its own cards
-- 📝 Deckbeard also answers https, on the same port, with a certificate it makes itself. In your proxy you only change http to https, and the last stretch to your home is encrypted too
-- 📝 At home nothing changes. WebUI keeps using http, because a browser warns about a certificate that someone made themselves
+- 🔨 The PC program has its own top bar, in the look of Deckbeard, and everything about it is under Settings
+- 🔨 Help in plain words, and after an update you see what's new
+- 🔨 The big card glows in its own color, and the cards glide to their place
+- 🔨 Everything fits in smaller windows too, and the wizard only gets the room that's left
+- 🔨 You choose for each person who must use two-step login, and get a message to send to a new friend
+- 🔨 Betas, for who wants to help test. On Unraid that's a second Deckbeard with its own cards
+- 🔨 Deckbeard also answers https, on the same port, with a certificate it makes itself. In your proxy you only change http to https, and the last stretch to your home is encrypted too
+- 🔨 At home nothing changes. WebUI keeps using http, because a browser warns about a certificate that someone made themselves
 
 ## Version 0.1.5
 **Your cards on the fast drive.** Your collection opens right away, also when the big disk is asleep.
 
-- 📝 Your collection lives on the fast drive of your server, with a safe copy on the big disk, made by itself right after every change
-- 📝 The big disk can sleep when you only look at your cards
-- 📝 If the two are ever different, Deckbeard changes nothing and asks you which one to use, in plain words
-- 📝 When the server is updated, everyone who has Deckbeard open sees "Deckbeard is being updated, one moment". It goes on by itself when the server is back, and nothing you typed is lost
-- 📝 The log of your server says more clearly what's wrong, such as a full disk or a port that's already in use
-- 📝 A switch under Settings, Server, that writes more in the log when something is wrong. It turns itself off after 24 hours. If nobody can log in, you can do it from the console on Unraid
-- 📝 Deckbeard saves one price a day for the cards you own. The start page needs them, to show which cards went up
-- 📝 A "Copy for a bug report" button under Settings, Server. It copies the version and the last problems, without names, addresses, codes or which cards you own, so you can paste it when you tell us about it
+- 📝 🆕 Your collection lives on the fast drive of your server, with a safe copy on the big disk, made by itself right after every change
+- 📝 🆕 The big disk can sleep when you only look at your cards
+- 📝 🆕 If the two are ever different, Deckbeard changes nothing and asks you which one to use, in plain words
+- 📝 🆕 When the server is updated, everyone who has Deckbeard open sees "Deckbeard is being updated, one moment". It goes on by itself when the server is back, and nothing you typed is lost
+- 📝 🆕 The log of your server says more clearly what's wrong, such as a full disk or a port that's already in use
+- 📝 🆕 A switch under Settings, Server, that writes more in the log when something is wrong. It turns itself off after 24 hours. If nobody can log in, you can do it from the console on Unraid
+- 📝 🆕 Deckbeard saves one price a day for the cards you own. The start page needs them, to show which cards went up
+- 📝 🆕 A "Copy for a bug report" button under Settings, Server. It copies the version and the last problems, without names, addresses, codes or which cards you own, so you can paste it when you tell us about it
 
 🧪 **You can test:** Leave it alone for an hour, and then open it. Are your cards there right away?
 
 ## Version 0.1.6
 **Read your cards.** Everything about the card you picked, without leaving the page.
 
-- 📝 Drag the line between your cards and the big card, and the picture grows along. It stops before the text gets squeezed, and a double click sets it back
-- 📝 The card's official text, its Oracle text, under the card. Click its name to open or close it. On Add cards too
-- 📝 The official rulings of a card in the same way, with how many there are
-- 📝 Two small buttons beside the big card: copy all its text, or only what the card does
+- 📝 🆕 Drag the line between your cards and the big card, and the picture grows along. It stops before the text gets squeezed, and a double click sets it back
+- 📝 🆕 The card's official text, its Oracle text, under the card. Click its name to open or close it. On Add cards too
+- 📝 🆕 The official rulings of a card in the same way, with how many there are
+- 📝 🆕 Two small buttons beside the big card: copy all its text, or only what the card does
 
 🧪 **You can test:** Look up a card you always have questions about. Does it tell you enough?
 
 ## Version 0.1.7
 **A start page.** What you see first when you open Deckbeard.
 
-- 📝 The ring with your colors, and what you've won or lost
-- 📝 Two or three of your cards that went up a lot this week
-- 📝 The cards you added last, so you can go on where you stopped. Your decks come here too, in 0.6.0
-- 📝 A deck of the day: how many of its cards you own, and a link to the website it's from. First from TopDeck.gg, with a free key of your own. Without a key, you get a ready-made Commander deck
+- 📝 🆕 The ring with your colors, and what you've won or lost
+- 📝 🆕 Two or three of your cards that went up a lot this week
+- 📝 🆕 The cards you added last, so you can go on where you stopped. Your decks come here too, in 0.6.0
+- 📝 🆕 A deck of the day: how many of its cards you own, and a link to the website it's from. First from TopDeck.gg, with a free key of your own. Without a key, you get a ready-made Commander deck
 
 🧪 **You can test:** Use it for a few days. Does it show what you want to see first?
 
@@ -183,7 +194,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Download it from our releases page, or with a button on the login page, next to the PC program. On a phone, that button comes first
 - 📝 Android warns you, because the app doesn't come from the Play Store. We explain with pictures why that is, how to check that it's really ours, and how to install it
 - 💡 During 2027, Google adds extra steps for apps from outside the Play Store. We look at what that means when we get here
-- 📝 Invite someone with a QR code that you send or show. It opens the right address, works once and only for a short time, and the new person chooses their own password
+- 📝 🆕 Invite someone with a QR code that you send or show. It opens the right address, works once and only for a short time, and the new person chooses their own password
 
 ## Version 0.3.0
 **Nothing gets lost.** Safe copies outside your house, and a way back.
@@ -193,7 +204,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Sign in with Google in the PC program, without making your own key. Deckbeard can only see the files it made itself
 - 📝 Download your own collection whenever you want
 - 📝 Undo your last changes
-- 📝 When your server is suddenly gone, what you change is kept on your own device, and goes in when the server is back. Each change goes in once. If the same card was changed somewhere else too, you choose
+- 📝 🆕 When your server is suddenly gone, what you change is kept on your own device, and goes in when the server is back. Each change goes in once. If the same card was changed somewhere else too, you choose
 - 📝 A second login step, such as a code from your phone
 - 📝 A setup guide for beginners
 
@@ -240,11 +251,11 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Mark a stand-in card (proxy) in a deck, and see where the real one is
 - 📝 See what the missing cards cost on Cardmarket, and get a list to buy them there
 - 📝 A pick list per box when you put a deck together
-- 📝 The decks you worked on last are on your start page
-- 📝 The text and the rulings of every card are right there while you build
+- 📝 🆕 The decks you worked on last are on your start page
+- 📝 🆕 The text and the rulings of every card are right there while you build
 - 📝 Put a ready-made deck back to how you bought it
-- 📝 "Play this deck now": a button that opens your deck on Moxgate, a free website where you can play it against the computer. Only if their rules allow it, and if it works with a full Commander deck. We check that first
-- 📝 One card in several decks: before you play another deck, a short list of which cards to move over, and from which deck
+- 📝 🆕 "Play this deck now": a button that opens your deck on Moxgate, a free website where you can play it against the computer. Only if their rules allow it, and if it works with a full Commander deck. We check that first
+- 📝 🆕 One card in several decks: before you play another deck, a short list of which cards to move over, and from which deck
 
 🧪 **You can test:** Load two of your decks. Does the app know which cards are free, and where they are?
 
@@ -254,28 +265,28 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Keep each themed pack together, pick two for a game, and get a list to split them again afterwards
 - 📝 Collector mode: pick a set, or something like "all dragons", and see what you own, what is missing, and how far you are in percent. For Jumpstart it works with themes and their versions
 - 📝 Make your own themed packs from loose cards
-- 📝 A tiny draft with your own packs: pick one of three, pick one of three again, and play those two together
-- 📝 Which packs go well together? Pick one, and see good partners among your own packs, with the reason
-- 📝 A small help card to print and keep in the box, for a pack or a deck: how it wins, the first turns, and what to remember
+- 📝 🆕 A tiny draft with your own packs: pick one of three, pick one of three again, and play those two together
+- 📝 🆕 Which packs go well together? Pick one, and see good partners among your own packs, with the reason
+- 📝 🆕 A small help card to print and keep in the box, for a pack or a deck: how it wins, the first turns, and what to remember
 
 🧪 **You can test:** Play a game with two packs, and split them again with the list.
 
 ## Version 0.8.0
 **Check and test a deck.** Find out if a deck follows the rules, and if it runs well.
 
-- 📝 Which formats each card may be played in
+- 📝 🆕 Which formats each card may be played in
 - 📝 Check a deck: size, doubles, colors, banned cards and Commander bracket
-- 📝 It names the exact cards that put your deck in that bracket, and says what the bracket would be without them
+- 📝 🆕 It names the exact cards that put your deck in that bracket, and says what the bracket would be without them
 - 📝 Test a deck: mana curve, sample hands and draw odds
 - 📝 Live counts while you build: lands, ramp, card draw, removal and board wipes
 - 📝 Practice your opening hand: keep it or draw again
 - 📝 See the known card combos in your deck
 - 📝 See which tokens a deck needs, and if you own them
 - 📝 A message when the banned list or the brackets change, with the decks it touches
-- 📝 Combos where your deck misses one card, and if that card is already in one of your boxes. Also a warning when you take a card of a combo out
-- 📝 "What's normal?" Such as: you have 7 cards that give extra mana, most decks have 10. With the first three things to fix
-- 📝 Magic words explained: click a word like trample, and read in one plain sentence what it does
-- 📝 Do my lands work? See if you have enough lands of each color to play your cards on time, and which lands slow the deck down
+- 📝 🆕 Combos where your deck misses one card, and if that card is already in one of your boxes. Also a warning when you take a card of a combo out
+- 📝 🆕 "What's normal?" Such as: you have 7 cards that give extra mana, most decks have 10. With the first three things to fix
+- 📝 🆕 Magic words explained: click a word like trample, and read in one plain sentence what it does
+- 📝 🆕 Do my lands work? See if you have enough lands of each color to play your cards on time, and which lands slow the deck down
 
 🧪 **You can test:** Check a deck you know well. Do you agree with the app?
 
@@ -305,15 +316,15 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 See what your collection is worth over time, and save a list with values, for example for your insurance
 - 📝 Prices for sealed boxes
-- 📝 More about your purchases: a case with boxes in it, and what pays off best for you: boxes, singles or ready-made decks
-- 📝 A wall with the best cards you ever pulled. Add a note, such as which tournament it was at, and your own pictures from that day
+- 📝 🆕 More about your purchases: a case with boxes in it, and what pays off best for you: boxes, singles or ready-made decks
+- 📝 🆕 A wall with the best cards you ever pulled. Add a note, such as which tournament it was at, and your own pictures from that day
 - 📝 Write down what you got for a card you sold or traded, so it counts for the box it came from
 - 📝 A want list, with a message when a card gets cheaper
 - 📝 Mark cards as "bought, on its way" so you don't buy twice
 - 📝 See only your spares, for trading
 - 📝 More places for the copy outside your house: OneDrive, Dropbox, Proton Drive, your own second server and many more
-- 📝 "Tell me when it's cheap enough": set a price for a deck you want to finish, and get a message when the cards you still miss cost less than that
-- 📝 A warning when a card you own or want is printed again, because then its price often drops
+- 📝 🆕 "Tell me when it's cheap enough": set a price for a deck you want to finish, and get a message when the cards you still miss cost less than that
+- 📝 🆕 A warning when a card you own or want is printed again, because then its price often drops
 
 🧪 **You can test:** Put a few cards on your want list. Do the values look right?
 
@@ -333,13 +344,13 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Your own tags on cards, for one deck or for all decks
 - 📝 Save a group of cards you often use together, and add them in one go
 - 📝 Keep older versions of a deck, so you can compare them or go back
-- 📝 "Make this deck cheaper": say what you want to spend, and get swaps for the expensive cards you don't have. Cards you own come first, and you say yes or no to each swap. You can also swap just one: click an expensive card, and the best cheaper one is already there under the big card, with "More ideas" for others. After a swap you can put the old card back
-- 📝 Your own guide for a deck: how it wins, what the cards are for, and a line about why you swapped a card
-- 📝 Put two decks next to each other: their cards, prices and strength
-- 📝 What should come out? Add a card to a full deck, and see the weakest cards that do the same job. You choose
-- 📝 Lock your favorites, so nothing ever tells you to take them out
-- 📝 Before and after: see what a change does to the price, lands, card draw, removal and bracket, before you save it
-- 📝 Too strong for this table? See which cards to swap to bring a deck down a bracket. That becomes a second version, so the real deck stays the same
+- 📝 🆕 "Make this deck cheaper": say what you want to spend, and get swaps for the expensive cards you don't have. Cards you own come first, and you say yes or no to each swap. You can also swap just one: click an expensive card, and the best cheaper one is already there under the big card, with "More ideas" for others. After a swap you can put the old card back
+- 📝 🆕 Your own guide for a deck: how it wins, what the cards are for, and a line about why you swapped a card
+- 📝 🆕 Put two decks next to each other: their cards, prices and strength
+- 📝 🆕 What should come out? Add a card to a full deck, and see the weakest cards that do the same job. You choose
+- 📝 🆕 Lock your favorites, so nothing ever tells you to take them out
+- 📝 🆕 Before and after: see what a change does to the price, lands, card draw, removal and bracket, before you save it
+- 📝 🆕 Too strong for this table? See which cards to swap to bring a deck down a bracket. That becomes a second version, so the real deck stays the same
 
 🧪 **You can test:** Change a deck, and go back to the older version.
 
@@ -349,16 +360,16 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Suggestions for cards you already own, with the box they are in
 - 📝 Search by meaning: type "cards that reward me for sacrificing creatures" and see cards that fit, also among your own
 - 📝 "This new card fits in one of your decks"
-- 📝 "Which decks can I nearly build?" See how many of the cards you own, such as "You own 71 of 100", what is missing and what that costs. Also decks from other players, but only from websites that let us
+- 📝 🆕 "Which decks can I nearly build?" See how many of the cards you own, such as "You own 71 of 100", what is missing and what that costs. Also decks from other players, but only from websites that let us
 - 📝 New set out? See only the cards that fit your decks
 - 📝 One buying list for all your decks: which card helps the most
-- 📝 Your commanders: every card you own that can lead a deck, and how many of your cards fit with it
-- 📝 "Not this one again": hide a commander or a kind of deck from all suggestions. A list under Settings shows what you've hidden, and there you bring it back
-- 📝 Improve a ready-made deck, only when you ask for it: choose an amount, get a few changes, and always see what differs from the deck you bought
-- 📝 Decks at the same time, on a page of its own: which of your decks can all be built side by side with the cards you have, and not just two or three of them
-- 📝 Surprise me: several decks you could build, instead of just one
-- 📝 The first five cards to buy for a deck, the ones that help it most
-- 📝 Swipe through decks to find one you like. Made for the phone first, and it works on the PC too
+- 📝 🆕 Your commanders: every card you own that can lead a deck, and how many of your cards fit with it
+- 📝 🆕 "Not this one again": hide a commander or a kind of deck from all suggestions. A list under Settings shows what you've hidden, and there you bring it back
+- 📝 🆕 Improve a ready-made deck, only when you ask for it: choose an amount, get a few changes, and always see what differs from the deck you bought
+- 📝 🆕 Decks at the same time, on a page of its own: which of your decks can all be built side by side with the cards you have, and not just two or three of them
+- 📝 🆕 Surprise me: several decks you could build, instead of just one
+- 📝 🆕 The first five cards to buy for a deck, the ones that help it most
+- 📝 🆕 Swipe through decks to find one you like. Made for the phone first, and it works on the PC too
 
 🧪 **You can test:** Ask for cards for one of your decks. Are they any good?
 
@@ -367,8 +378,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 Print proxies for playing at home: the normal card look, real size, nine on a page, also for tokens
 - 📝 Choose how the page is laid out, for scissors or a paper cutter
-- 📝 A small tool that rounds the corners of your proxies: a free file to print on a 3D printer
-- 📝 A separate place for "Test decks", made of cards you don't own, to try out with friends before you buy anything. They never count in your collection or what it's worth. Where and how, we work out when we get here
+- 📝 🆕 A small tool that rounds the corners of your proxies: a free file to print on a 3D printer
+- 📝 🆕 A separate place for "Test decks", made of cards you don't own, to try out with friends before you buy anything. They never count in your collection or what it's worth. Where and how, we work out when we get here
 
 🧪 **You can test:** Print one page and cut it. Do the cards fit in a sleeve?
 
@@ -405,13 +416,13 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 Choose what your friends can see: nothing, your decks, or your collection too
 - 📝 See what your friends own, if they allow it
-- 📝 Your friends' best pulls on the wall, next to yours. You choose who sees your pictures
+- 📝 🆕 Your friends' best pulls on the wall, next to yours. You choose who sees your pictures
 - 📝 Make a deck private, public, or only for people with the link
 - 📝 Copy a friend's deck and make your own version
 - 📝 Other themes to choose from, for each person
 - 📝 Choose where your collection lives: this app, ManaBox or Moxfield
 - 📝 Pick your own shop, also for people in the US
-- 📝 Let a friend suggest a swap in your deck. You say yes or no. Whoever gets a suggestion sees a small message on the start page the next time. How that looks, we work out when we get here
+- 📝 🆕 Let a friend suggest a swap in your deck. You say yes or no. Whoever gets a suggestion sees a small message on the start page the next time. How that looks, we work out when we get here
 
 🧪 **You can test:** Look at a friend's page. Can you see only what they wanted to show?
 
@@ -421,8 +432,8 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Ask a friend for a card you want to borrow
 - 📝 A list of lent cards: who has what
 - 📝 Trade lists: what you look for, and what your friends can spare
-- 📝 "Is this trade fair?" Both piles next to each other, what each side is worth, and how much money makes it even. We think this one out further before we build it
-- 📝 A deck to lend out: mark the decks that are easy to play, and see which cards are hard for a new player
+- 📝 🆕 "Is this trade fair?" Both piles next to each other, what each side is worth, and how much money makes it even. We think this one out further before we build it
+- 📝 🆕 A deck to lend out: mark the decks that are easy to play, and see which cards are hard for a new player
 
 🧪 **You can test:** Lend a card to a friend, and get it back.
 
@@ -436,11 +447,11 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Plan a game night, send an invite link, and let guests join without an account
 - 📝 Planechase and other extra ways to play on a shared screen
 - 📝 Printable help pages for friends who are new to Magic
-- 📝 How fun was it? Give a game 1 to 5 stars with one tap, and see which decks you enjoy most, also when they lose
-- 📝 Scan to join: a friend scans a code and joins the game with their own deck
-- 📝 Small tournaments and leagues with your friends. Deckbeard says who plays who, and keeps the score
-- 📝 Why does this deck lose? Tap what went wrong after a game, such as too few lands. After a few games you see what keeps coming back. You can skip it
-- 📝 Two-Headed Giant: two teams of two, and each team shares its life
+- 📝 🆕 How fun was it? Give a game 1 to 5 stars with one tap, and see which decks you enjoy most, also when they lose
+- 📝 🆕 Scan to join: a friend scans a code and joins the game with their own deck
+- 📝 🆕 Small tournaments and leagues with your friends. Deckbeard says who plays who, and keeps the score
+- 📝 🆕 Why does this deck lose? Tap what went wrong after a game, such as too few lands. After a few games you see what keeps coming back. You can skip it
+- 📝 🆕 Two-Headed Giant: two teams of two, and each team shares its life
 
 🧪 **You can test:** Use it for one real game night.
 
@@ -481,7 +492,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 A practice table to play your deck alone, with undo
 - 📝 Save a practice game, watch it again and share it with a link
-- 📝 A practice opponent that removes some of your cards now and then
+- 📝 🆕 A practice opponent that removes some of your cards now and then
 
 🧪 **You can test:** Play a few turns alone, and take one back.
 
@@ -527,37 +538,37 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 
 - 📝 Team up with your friends against a zombie deck that plays itself (Horde)
 - 📝 Play your deck against Claude or another AI, who plays the other three players at a Commander table, with a clear warning first about how many tokens it uses
-- 📝 Build your own cube: a box of cards your group drafts from, with a check that the colors and the kinds of cards are in balance
-- 📝 Draft online with your friends: open boosters or your cube together, pick a card and pass the rest on. It uses the table for digital cards from 0.29.0
+- 📝 🆕 Build your own cube: a box of cards your group drafts from, with a check that the colors and the kinds of cards are in balance
+- 📝 🆕 Draft online with your friends: open boosters or your cube together, pick a card and pass the rest on. It uses the table for digital cards from 0.29.0
 
 🧪 **You can test:** Play against the zombies together. Was it too easy or too hard?
 
 ## Version 0.31.0
 **Standard and Pauper.** Two more formats, once Commander and Jumpstart work well.
 
-- 📝 Build and check a deck for Standard or Pauper: how many cards it needs, how many copies of a card you may play, and which cards are allowed
-- 📝 A sideboard: the extra cards you swap in between two games
-- 📝 Pauper only allows cards that were once printed as a common. Deckbeard shows which of yours count
-- 📝 Pauper Commander
-- 📝 Copy a deck to MTG Arena
-- 📝 A message when a card in your Standard deck is about to leave the format
+- 📝 🆕 Build and check a deck for Standard or Pauper: how many cards it needs, how many copies of a card you may play, and which cards are allowed
+- 📝 🆕 A sideboard: the extra cards you swap in between two games
+- 📝 🆕 Pauper only allows cards that were once printed as a common. Deckbeard shows which of yours count
+- 📝 🆕 Pauper Commander
+- 📝 🆕 Copy a deck to MTG Arena
+- 📝 🆕 A message when a card in your Standard deck is about to leave the format
 
 🧪 **You can test:** Build a Pauper deck with cards you own. Does the app allow the right ones?
 
 ## Version 0.32.0
 **The PC program without a server.** For people who don't have an Unraid or another server.
 
-- 📝 Install the program, and start. Your collection is kept on that one PC
-- 📝 A copy of your cards made by itself, in a folder you choose
-- 📝 Get a server later? Then you move your cards to it, and nothing gets lost
+- 📝 🆕 Install the program, and start. Your collection is kept on that one PC
+- 📝 🆕 A copy of your cards made by itself, in a folder you choose
+- 📝 🆕 Get a server later? Then you move your cards to it, and nothing gets lost
 
 🧪 **You can test:** Use it on a PC without a server, and then move your cards to one. Is everything there?
 
 ## Version 0.33.0
 **The webcam follows your cards.** The hardest one on this list, because cards overlap and get turned over. So clicking on a card comes first, in 0.28.0.
 
-- 📝 While you play with a webcam, Deckbeard knows by itself which cards are on the table, without a click
-- 📝 When it isn't sure, it asks or leaves the card alone. It never just guesses
+- 📝 🆕 While you play with a webcam, Deckbeard knows by itself which cards are on the table, without a click
+- 📝 🆕 When it isn't sure, it asks or leaves the card alone. It never just guesses
 
 🧪 **You can test:** Play a game with the webcam. Did it lose track of any cards?
 
@@ -571,7 +582,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 ## Ideas for later
 Not in a version yet, and why.
 
-- 💡 **Two more page layouts for printing proxies.** They have to be tried with real paper first
+- 💡 🆕 **Two more page layouts for printing proxies.** They have to be tried with real paper first
 - 💡 **Which cards people play most with your commander, from EDHREC.** Needs their permission
 - 💡 **Load a deck from a Moxfield link.** Needs their permission. Pasting the list works without it
 - 💡 **More languages.** The app is made ready for it from the start, but someone has to check every text
@@ -579,5 +590,5 @@ Not in a version yet, and why.
 ## Maybe
 We're not sure about these. They only get built if that changes.
 
-- 💡 **One collection for a household.** Two people share the same cards, and you choose who can change them and who can only look
-- 💡 **A tournament diary.** Each day keeps your notes, your pictures, what you pulled and the deck you played
+- 💡 🆕 **One collection for a household.** Two people share the same cards, and you choose who can change them and who can only look
+- 💡 🆕 **A tournament diary.** Each day keeps your notes, your pictures, what you pulled and the deck you played
