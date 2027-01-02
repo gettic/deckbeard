@@ -1,6 +1,6 @@
 // Starts Deckbeard, and does the daily work: the backup and the card list.
 import { spawn } from "node:child_process";
-import { chownSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { chownSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,7 +59,7 @@ async function begin() {
 }
 async function useCards(fresh) {
   const ready = await app.store.useCards(fresh);
-  app.names = new Names(ready ? await app.store.all("SELECT card, name, find, extra, versions FROM names") : []);
+  app.names = new Names(ready ? await app.store.all("SELECT card, name, find, also, extra, versions FROM names") : []);
   const facts = Object.fromEntries((await app.store.all("SELECT key, value FROM facts")).map((f) => [f.key, f.value]));
   app.cards = { state: ready ? "ready" : "none", count: Number(facts.count ?? 0), updated: facts.updated ?? null };
 }
@@ -113,6 +113,9 @@ async function daily() {
 }
 
 const web = makeWeb(app, { site: env.SITE || fileURLToPath(new URL("../site/", import.meta.url)), version });
+const inks = ["250;242;228", "248;232;206", "246;214;172", "244;188;132", "238;154;92", "228;116;62", "212;78;44"]; // bone to ember
+const name = readFileSync(new URL("name.txt", import.meta.url), "utf8").trimEnd().split(/\r?\n/);
+console.log(`\n${name.map((l, i) => env.NO_COLOR ? l : `\x1b[1m\x1b[38;2;${inks[i]}m${l}\x1b[0m`).join("\n")}\n\n  Version ${version}\n`);
 await begin();
 // A list from less than a day ago is fresh enough, so a restart doesn't ask Scryfall again.
 if (app.cards.updated && Date.now() - Date.parse(app.cards.updated) < 864e5) lastList = Date.parse(app.cards.updated);

@@ -143,6 +143,17 @@ test("wrong passwords are slowed down, and a stranger can't keep you out", async
   await logins.login({ name: "Merlin", password: PASS });
   await assert.rejects(logins.login({ name: "Nobody", password: PASS }), { status: 401 });
 
+  // At home with a new device you don't wait for a stranger, and someone who tries many names from one place does wait.
+  await Promise.allSettled(Array.from({ length: 9 }, () => logins.login({ name: "merlin", password: "wrong wrong" }, null, { address: "8.8.8.8" })));
+  await assert.rejects(logins.login({ name: "Merlin", password: PASS }, null, { address: "9.9.9.9" }), { status: 429 }); await logins.login({ name: "Merlin", password: PASS }, null, { address: "192.168.1.9", shared: true, home: true });
+  clock += 301000; const many = async (from) => { let n = 0; for (let i = 0; i < 60; i++) try { await logins.login({ name: `someone${from.address}${i}`, password: "wrong wrong" }, null, from); } catch (e) { if (e.status === 401) n++; else break; } return n; };
+  assert.equal(await many({ address: "7.7.7.7" }), 21); assert.equal(await many({ address: "172.17.0.1", shared: true }), 41); await logins.login({ name: "Merlin", password: PASS }, null, { address: "9.9.9.9" });
+  await assert.rejects(logins.login({ name: "Merlin", password: PASS }, null, { address: "7.7.7.7" }), { status: 429 }); await logins.login({ name: "Merlin", password: PASS }, mark, { address: "7.7.7.7" });
+  clock += 2 * 3600000; await logins.login({ name: "Merlin", password: PASS }, null, { address: "7.7.7.7" });
+  // Six characters are enough, but not the ones everybody tries first.
+  for (const password of ["five5", "123456", "aaaaaa", "Qwerty", "654321", "Arthur", "arthur12", " password "]) await assert.rejects(logins.addFriend({ name: "Arthur", password }), { status: 400 }, password);
+  await logins.addFriend({ name: "Arthur", password: "grail7" });
+
   const friend = await logins.addFriend({ name: "Morgan", password: PASS });
   const theirs = await logins.login({ name: "Morgan", password: PASS });
   await assert.rejects(logins.newPassword(friend, { id: person.id, password: PASS + "2" }), { status: 403 });

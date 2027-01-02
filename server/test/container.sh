@@ -24,7 +24,7 @@ printf 'events {} http { server { listen 80; location / { proxy_pass http://172.
 printf 'events {} http { server { listen 80; location / { proxy_pass http://172.17.0.1:21993; %s } } }' 'proxy_set_header Host $http_host;' > "$work/silent.conf"
 for p in told silent; do docker run -d --name "$p" -p 8$([ $p = told ] && echo 1 || echo 2)80:80 -v "$work/$p.conf:/etc/nginx/nginx.conf:ro" nginx:alpine > /dev/null; done; sleep 3
 for port in 8180 8280; do curl -fsS -H "Host: cards.example.com" "http://127.0.0.1:$port/api/state" | grep '"code":true' > /dev/null
-  [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Host: cards.example.com" -H 'X-Deckbeard: 1' -d '{"name":"Thief","password":"a long enough password"}' "http://127.0.0.1:$port/api/first")" = 403 ]; done
+  [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Host: cards.example.com" -H 'X-Deckbeard: 1' -H 'Content-Type: application/json' -d '{"name":"Thief","password":"a long enough password"}' "http://127.0.0.1:$port/api/first")" = 403 ]; done
 docker rm -f told silent > /dev/null
 
 say "In a real browser"

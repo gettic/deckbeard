@@ -18,8 +18,9 @@ const open = async (options) => {
 };
 const look = async (page, name) => {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} is too wide`);
-  const nameless = await page.evaluate(() => [...document.querySelectorAll("input,select,button,a")].filter((e) => e.offsetParent && !(e.getAttribute("aria-label") || e.labels?.length || e.textContent.trim())).map((e) => e.outerHTML));
+  const nameless = await page.evaluate(() => [...document.querySelectorAll("input,select,button,a")].filter((e) => e.offsetParent && !(e.getAttribute("aria-hidden") || e.getAttribute("aria-label") || e.labels?.length || e.textContent.trim())).map((e) => e.outerHTML));
   assert.deepEqual(nameless, [], `Without a name on ${name}`);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("input[type=password]")].filter((i) => !i.id || !i.name || !i.form || !i.labels.length).length), 0, `A password manager can't fill in ${name}`);
   await page.screenshot({ path: `pictures/${name}.png` });
 };
 const password = "a long enough password";
@@ -62,6 +63,16 @@ await look(page, "add-cards");
 await page.getByRole("button", { name: "Undo 1 Jötun Grunt" }).click();
 await page.locator(".just").getByText("Jötun Grunt").waitFor({ state: "detached" });
 await addOne("counter", "", "Counterspell");
+// Enter never leaves you without an answer.
+await name.fill(""); await name.press("Enter"); await page.getByText("Type the name of a card first").waitFor(); await page.getByLabel(/^Set or number/).press("Enter"); await page.getByText("Type the name of a card first").waitFor();
+await name.fill("sol ring"); await name.press("Enter"); await page.getByRole("heading", { name: "Versions of Sol Ring" }).waitFor(); await page.waitForFunction(() => document.activeElement.matches(".vs [aria-selected=true]")); await page.keyboard.press("ArrowRight"); await page.keyboard.press("Enter"); await page.waitForFunction(() => document.activeElement.matches(".hold .btn.p"));
+// A word in many names shows a picture of each card. One click shows its versions, and Back goes to where you were.
+await name.fill("s"); await name.fill("soldier"); await page.getByText("1/1 white token").waitFor(); await page.keyboard.press("Enter"); await page.getByRole("heading", { name: "Cards with “soldier”" }).waitFor(); assert.equal(await page.locator(".found .cd").count(), 2);
+await page.getByRole("option", { name: /2\/2 red token · Haste/ }).click(); await page.getByRole("heading", { name: "Versions of Soldier" }).waitFor(); await page.goBack(); await page.getByRole("heading", { name: "Cards with “soldier”" }).waitFor();
+await name.fill("conterspell"); await page.getByText("Did you mean").waitFor(); await page.keyboard.press("Enter"); await page.getByRole("heading", { name: "Versions of Counterspell" }).waitFor();
+// Only a set: suggestions while you type, and all its cards.
+await name.fill(""); const inSet = page.getByLabel(/^Set or number/); await inSet.fill("commander mas"); await page.getByRole("option", { name: /Commander Masters.*CMM/ }).first().waitFor(); await page.keyboard.press("Enter"); await page.getByRole("heading", { name: "Cards from Commander Masters" }).waitFor();
+await inSet.fill("");
 
 const card = (x) => page.getByRole("option", { name: new RegExp(`^${x}`) });
 const order = async (x) => { await page.getByRole("button", { name: /^Order/ }).click(); await page.getByRole("button", { name: x, exact: true }).click(); };
@@ -69,17 +80,27 @@ const headings = async () => (await page.locator("h2.part, th.part").allInnerTex
 await page.getByRole("link", { name: "Cards", exact: true }).click();
 await page.getByText(/^3 cards, worth about/).waitFor();
 await card("Counterspell").waitFor();
+// The very first time: all your cards, the new ones marked. With only one color it says so, and All is one click away.
+assert.deepEqual(await headings(), ["Blue 1 card", "Multicolor 1 card", "Colorless 1 card"]); assert.equal(await page.locator(".cd .new").count(), 3); assert.ok(await page.locator(".only").isHidden());
+await page.getByRole("button", { name: /^Blue/ }).click(); await page.getByText("Showing only blue: 1 of 3 cards").waitFor(); assert.equal(await page.locator(".grid .cd").count(), 1);
+await page.getByRole("button", { name: "Show all" }).click(); await card("Sol Ring").waitFor(); assert.ok(await page.getByRole("button", { name: /^All 3/ }).evaluate((b) => b.ariaPressed === "true"));
+await page.getByRole("button", { name: /^Blue/ }).click(); await card("Sol Ring").waitFor({ state: "detached" }); await page.getByRole("link", { name: "Cards", exact: true }).click(); await card("Sol Ring").waitFor();
 await page.getByRole("button", { name: /^Colorless/ }).click();
 await card("Sol Ring").waitFor();
 assert.ok(await page.locator(".grid img.card").first().evaluate(async (i) => { await i.decode(); return i.naturalWidth > 0; }), "No picture");
 await page.locator("aside").getByRole("heading", { name: "Sol Ring" }).waitFor();
 await look(page, "my-cards");
 // One more, one less, and the last one can come back.
-const panel = page.getByRole("complementary", { name: "The card you picked" }), copies = panel.locator(".step b");
+const panel = page.getByRole("complementary", { name: "The card you picked" }), copies = panel.getByLabel(/^How many .* you have$/);
 await panel.getByRole("button", { name: "One Sol Ring more" }).click(); await page.getByText(/^4 cards, worth about/).waitFor();
 for (let i = 0; i < 2; i++) await panel.getByRole("button", { name: "One Sol Ring less" }).click();
-await panel.getByText("out of your collection").waitFor(); assert.equal(await copies.innerText(), "0");
+await panel.getByText("out of your collection").waitFor(); assert.equal(await copies.inputValue(), "0");
 await panel.getByRole("button", { name: "One Sol Ring more" }).click(); await page.getByText(/^3 cards, worth about/).waitFor();
+await copies.fill("12"); await copies.press("Enter"); await page.getByText(/^14 cards, worth about/).waitFor(); await copies.fill("0"); await copies.press("Enter"); await panel.getByText("Type a number from 1").waitFor(); assert.equal(await copies.inputValue(), "12");
+await copies.fill("1"); await copies.press("Enter"); await page.getByText(/^3 cards, worth about/).waitFor();
+// The wrong version: another one, and back.
+await panel.getByRole("button", { name: "Wrong version?" }).click(); await page.getByRole("button", { name: /^Tales of Middle-earth Commander, LTC 284/ }).click(); await panel.getByText(/LTC 284/).waitFor(); await page.getByText(/^3 cards, worth about/).waitFor();
+await panel.getByRole("button", { name: "Wrong version?" }).click(); await page.getByRole("button", { name: /^Commander 2021, C21 263/ }).click(); await panel.getByText(/C21 263/).waitFor();
 // The color behind the big card
 await panel.getByRole("button", { name: "Change the color" }).click(); await panel.getByLabel("Forest").check(); await page.locator(".pan.t-forest").waitFor(); await page.keyboard.press("Escape");
 await page.getByRole("button", { name: "List" }).click();
@@ -110,6 +131,7 @@ await page.getByRole("heading", { name: "Artifact 1 card" }).waitFor();
 assert.deepEqual(await headings(), ["Artifact 1 card", "Sorcery 1 card", "Instant 1 card"]);
 await page.getByRole("searchbox", { name: "Search my cards" }).fill("trick");
 await page.getByText(/^1 card found, worth about/).waitFor();
+await page.getByRole("searchbox", { name: "Search my cards" }).fill("conterspell"); await page.getByText("No cards found").waitFor(); await page.getByRole("button", { name: "Counterspell?" }).click(); await page.getByText(/^1 card found, worth about/).waitFor();
 await page.getByRole("searchbox", { name: "Search my cards" }).fill(""); await card("Counterspell").waitFor();
 
 // The page of one card, where you can say that it's another kind. Only the keyboard.
@@ -164,7 +186,7 @@ assert.ok((await page.getByRole("link", { name: "Tell us" }).getAttribute("href"
 await page.getByText(`Version ${version}`).waitFor();
 
 // Logging in again on the PC: only the name is remembered, and only when you want that.
-const logOut = async () => { await page.getByRole("link", { name: "Settings" }).first().click(); await group("Accounts"); await page.getByRole("button", { name: "Log out" }).click(); await page.getByRole("button", { name: "Log in" }).waitFor(); };
+const logOut = async () => { await page.locator(".rail").getByRole("button", { name: "Log out" }).click(); await page.getByRole("button", { name: "Log in" }).waitFor(); };
 const loginCookie = async () => (await page.context().cookies()).find((c) => c.name === "deckbeard");
 const logIn = async () => { await page.getByLabel("Password").fill(password); await page.keyboard.press("Enter"); await page.getByText(/worth about/).waitFor(); };
 assert.equal((await loginCookie()).expires, -1, "Without Stay logged in, the browser has to forget it");
@@ -188,8 +210,21 @@ await phone.getByRole("button", { name: "Log in" }).tap();
 await phone.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await phone.getByRole("link", { name: "Add cards", exact: true }).last().tap();
 await phone.getByLabel("Card name").fill("sol ring");
-await phone.getByRole("option", { name: /^Sol Ring/ }).first().tap();
-await phone.getByRole("button", { name: "Add to my cards" }).tap();
+await phone.getByLabel("Card name").press("Enter");
+// Enter puts the keyboard away and shows the versions. Nothing is picked until you tap one.
+const add = phone.getByRole("button", { name: "Add to my cards" }), c21 = phone.getByRole("option", { name: /C21 263/ }), ltc = phone.getByRole("option", { name: /LTC 284/ }), big = phone.getByRole("dialog", { name: "The card, big" });
+await c21.waitFor(); await phone.waitForTimeout(400); assert.ok(!(await phone.evaluate(() => document.activeElement.matches("input")))); assert.ok(await add.isHidden(), "Something is picked already");
+await look(phone, "phone-versions");
+// Tap opens the menu. The same card again, the cross and Back close it, and another card switches.
+const calm = () => phone.waitForTimeout(500);
+await c21.tap(); await add.waitFor(); await look(phone, "phone-picked"); await calm(); await c21.tap(); await add.waitFor({ state: "hidden" }); await calm();
+await c21.tap(); await add.waitFor(); await phone.getByRole("button", { name: "Close" }).tap(); await add.waitFor({ state: "hidden" }); await calm();
+await c21.tap(); await add.waitFor(); await phone.goBack(); await add.waitFor({ state: "hidden" }); await c21.waitFor(); await calm();
+// Two quick taps show the card big, and Back only closes that.
+const at = await c21.boundingBox(); for (let i = 0; i < 2; i++) await phone.touchscreen.tap(at.x + 40, at.y + 60);
+await big.waitFor(); await look(phone, "phone-very-big"); await phone.goBack(); await big.waitFor({ state: "detached" }); await add.waitFor(); await calm();
+await phone.getByRole("button", { name: "Show Sol Ring big" }).tap(); await big.waitFor(); await calm(); await big.tap(); await big.waitFor({ state: "detached" }); await calm();
+await add.tap(); await add.waitFor({ state: "hidden" }); await c21.waitFor();
 await phone.getByRole("button", { name: /^Undo 1 Sol Ring/ }).waitFor();
 await look(phone, "phone-add");
 await phone.getByRole("link", { name: "Cards", exact: true }).last().tap();
@@ -209,7 +244,7 @@ await groups.filter({ hasText: "Accounts" }).tap(); await phone.getByRole("butto
 await look(phone, "phone-settings");
 assert.equal(await phone.getByLabel("Their name").count(), 0);
 await phone.getByRole("link", { name: "Settings" }).first().tap(); await groups.first().waitFor();
-await phone.goto(new URL("#me/server", phone.url()).href); await groups.first().waitFor(); assert.equal(await phone.getByText(/GB used/).count(), 0);
+await phone.goto(new URL("#me/server", phone.url()).href); await groups.first().waitFor(); await phone.getByRole("button", { name: "Log out Morgana" }).waitFor(); assert.equal(await phone.getByText(/GB used/).count(), 0);
 await phone.goto(new URL("#me/accounts", phone.url()).href); await phone.getByRole("button", { name: "Log out" }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
 
 // Two-step login: on with the app, backup codes, in with a code, and then for everyone.
@@ -217,15 +252,22 @@ await page.getByLabel("Name", { exact: true }).fill("Merlin"); await logIn(); aw
 const everyone = page.getByLabel("Everyone must use two-step login"); await everyone.waitFor(); assert.ok(await everyone.isDisabled());
 assert.doesNotMatch(await page.locator(".person").last().innerText(), /0|false/);
 await page.getByRole("button", { name: "Turn it on" }).press("Enter");
+// A password manager has to recognise the field: an id, a name, and whose password it is, in one form.
+assert.equal(await page.locator("input[type=password]:visible").count(), 1, "More than one password box while turning it on");
+assert.deepEqual(await page.getByLabel("Your password").evaluate((i) => [i.name, /^password-\d+$/.test(i.id), i.autocomplete, i.form.elements.username.value, i.form.elements.username.autocomplete]), ["password", true, "current-password", "Merlin", "username"]);
 await page.getByLabel("Your password").fill(password); await page.keyboard.press("Enter");
 await page.getByRole("img", { name: "QR code" }).waitFor();
 const key = (await page.locator(".key code").innerText()).replaceAll(" ", "");
 await look(page, "two-step-scan");
+assert.deepEqual(await page.getByLabel("Code from the app").evaluate((i) => [i.name, /^totp-\d+$/.test(i.id), i.autocomplete]), ["totp", true, "one-time-code"]); assert.equal(await page.locator("input[type=password]:visible").count(), 0);
 await page.getByLabel("Code from the app").fill("000000"); await page.keyboard.press("Enter"); await page.getByText("That code is wrong").waitFor();
 let used = Date.now(); await page.getByLabel("Code from the app").fill(digits(key, used)); await page.keyboard.press("Enter");
 await page.getByRole("heading", { name: "Save your backup codes" }).waitFor();
 const backups = await page.locator(".backups li").allInnerTexts(); assert.equal(backups.length, 10);
 await look(page, "two-step-codes");
+const [textFile] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save as text file" }).click()]);
+assert.match(textFile.suggestedFilename(), /^Deckbeard backup codes \d{4}-\d\d-\d\d\.txt$/); const written = readFileSync(await textFile.path(), "utf8");
+for (const part of ["Username: Merlin", `Address:  ${new URL(home).origin}`, "Each code works once", ...backups]) assert.ok(written.includes(part), `The file with backup codes doesn't say ${part}`);
 await page.getByRole("button", { name: "Copy" }).click(); await page.getByText("Copied").first().waitFor();
 await page.getByRole("button", { name: "I have saved them" }).click(); await page.getByText("10 backup codes left.").waitFor();
 await everyone.and(page.locator(":enabled")).check(); await page.getByText("Everyone has to use it here.").waitFor();

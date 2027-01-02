@@ -26,7 +26,8 @@ export async function wonOrLost(db, person, rate, PRICE) {
       coalesce(sum(CASE WHEN price IS NOT NULL THEN began END), 0) began, coalesce(sum(CASE WHEN price IS NOT NULL THEN beganfor END), 0) beganfor, coalesce(sum(beganfor * price), 0) begannow, coalesce(sum(packed), 0) packed FROM mine`, person);
   // For the ring: what each color is worth. Cards we know nothing about have no color.
   const colors = await db.all(`SELECT p.color, sum(o.quantity) cards, coalesce(sum(o.quantity * ${PRICE}), 0) worth FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.person = ? GROUP BY p.color ORDER BY p.color IS NULL, p.color`, person);
-  return { ...all, colors, rest: all.cards - all.spentfor - all.beganfor - all.packed, purchases: await purchasesOf(db, person, rate, PRICE) };
+  const { worn } = await db.get(`SELECT coalesce(sum(o.quantity), 0) worn FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.person = ? AND o.condition IN (${WORN}) AND ${PRICE} IS NOT NULL`, person);
+  return { ...all, worn, colors, rest: all.cards - all.spentfor - all.beganfor - all.packed, purchases: await purchasesOf(db, person, rate, PRICE) };
 }
 export const purchasesOf = (db, person, rate, PRICE) => db.all(`SELECT u.id, u.kind, u.name, u.day, u.paid, u.currency, u.done, u.shop, u.setcode, u.setname, u.boosters, u.opened, u.others, u.guess, ${inEuro(rate, "u")} cost, coalesce(sum(b.quantity), 0) cards, coalesce(sum(b.quantity * ${PRICE}), 0) now,
   coalesce(sum(CASE WHEN ${PRICE} IS NULL THEN b.quantity END), 0) noprice FROM purchases u LEFT JOIN bought b ON b.purchase = u.id LEFT JOIN owned o ON o.id = b.owned LEFT JOIN printings p ON p.id = o.printing
@@ -41,6 +42,9 @@ export function readPaid(paid, currency, rate) {
   if (currency !== "DKK" && !(MONEY.test(currency) && Object.hasOwn(rate, currency))) throw new Refused(400, "Choose the currency again.");
   return { paid: Number(parts[1]) * 100 + Number((parts[2] ?? "").padEnd(2, "0")), currency, guess: text.startsWith("~") ? 1 : 0 };
 }
+
+/** Cardmarket has one price for each card, in good shape. So these count for too much. */
+export const WORN = "'EX', 'GD', 'LP', 'PL', 'PO'";
 
 /** Where cards come from, and what they cost. From a box or something like it, they don't have a price of their own. */
 export async function readFrom(db, person, { paid, currency = person.currency, source, purchase, skip }, rate) {

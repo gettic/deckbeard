@@ -59,7 +59,7 @@ test("the first login: at home only a name and a password, from outside also the
   const outside = { "X-Forwarded-For": "203.0.113.9", "X-Forwarded-Proto": "https" };
   assert.deepEqual([(await stranger.go("state")).body.first, (await stranger.go("state")).body.code], [true, false]);
   assert.equal((await stranger.go("state", undefined, outside)).body.code, true);
-  for (const path of ["names?q=sol", "cards", "people", "space", `picture/${id}`]) assert.equal((await stranger.go(path)).status, 401, path);
+  for (const path of ["names?q=sol", "found?q=sol", "cards", "people", "space", `picture/${id}`]) assert.equal((await stranger.go(path)).status, 401, path);
   assert.equal((await add(stranger)).status, 401);
   assert.equal((await stranger.go("first", { code: "AAAA-AAAA-AAAA", name: "Thief", password: secret }, outside)).status, 403);
   assert.equal((await stranger.go("first", { name: "Thief", password: secret }, outside)).status, 403);
@@ -84,7 +84,15 @@ test("another website can't act in your name", async () => {
 
 test("search, pick a version, add it, and take it back", async () => {
   await until(async () => (await owner.go("state")).body.cards.state === "ready");
-  const [hit] = (await owner.go("names?q=sol ri")).body;
+  const typed = (await owner.go("names?q=sol ri")).body, [hit] = typed.hits;
+  assert.deepEqual([typed.total, typed.real], [2, 1]);
+  // All cards with a word: one picture each, and only from a set when one is filled in.
+  const all = (await owner.go("found?q=ring")).body; assert.deepEqual([all.total, all.more, all.cards[0].name, all.cards[0].fits, all.cards[0].least], [2, false, "Sol Ring", 3, 1.2]);
+  const inC21 = (await owner.go("found?q=ring&set=c21")).body; assert.deepEqual([inC21.total, inC21.cards[0].number, inC21.cards[0].fits], [1, "263", 1]);
+  assert.equal((await owner.go("found?q=ring&set=Commander 2021")).body.total, 1); assert.equal((await owner.go("found?q=ring&set=%25")).body.total, 0);
+  assert.equal((await owner.go("found?q=jeweled")).body.cards[0].number, "263", "The picture isn't the one with that name"); assert.deepEqual((await owner.go("setsof?q=jeweled")).body.sort(), ["c21", "cmm", "ltc"]);
+  // Only a set, or only a number.
+  assert.deepEqual((await owner.go("found?set=c21")).body.cards.map((c) => c.number), ["263"]); assert.deepEqual((await owner.go("found?set=cmm 005")).body.cards.map((c) => c.name), ["Jötun Grunt"]); assert.equal((await owner.go("found?q=")).body.total, 0); assert.equal((await owner.go("names?q=counter&set=c21")).body.total, 0);
   assert.equal(hit.name, "Sol Ring"); assert.equal(hit.versions, 3);
   const versions = (await owner.go(`versions?card=${hit.card}`)).body;
   assert.deepEqual(versions.map((v) => v.number).sort(), ["1", "263", "284"]);
@@ -122,9 +130,14 @@ test("search, pick a version, add it, and take it back", async () => {
   const one = async () => (await owner.go(`card?id=${grunt.printing}`)).body, { card } = await one();
   assert.deepEqual([card.rules, card.flavor, card.stats, card.setname], ["Cumulative upkeep—Put two cards.", "Big.", "4/4", "Commander Masters"]);
   await owner.go("more", { id: grunt.id, quantity: 2 });
+  // The names with an accent or an apostrophe, typed without. And what you could have meant.
+  for (const [q, n] of [["jotun", 1], ["jotungrunt", 1], ["jeweled", 1], ["sol ring", 2], ["%25", 0], ["!!", 0]]) assert.equal((await owner.go(`cards?q=${q}`)).body.rows.length > 0 ? 1 : 0, n ? 1 : 0, q);
+  assert.deepEqual((await owner.go("cards?q=jotn")).body.guess, ["Jötun Grunt"]); assert.deepEqual((await owner.go("names?q=conterspel")).body.guess, ["Counterspell"]); assert.deepEqual((await owner.go("names?q=counterspell&set=c21")).body.guess, []);
+  const tokens = (await owner.go("names?q=soldier")).body.hits; assert.deepEqual(tokens.map((h) => [h.stats, h.color, h.exact]).sort(), [["1/1", 0, true], ["2/2", 3, true]]);
   const kind = { finish: "foil", condition: "PL", lang: "de" };
   const split = (await owner.go("change", { id: grunt.id, quantity: 1, ...kind })).body;
   assert.deepEqual((await one()).copies.map((c) => [c.finish, c.condition, c.lang, c.quantity]), [["nonfoil", "NM", "en", 2], ["foil", "PL", "de", 1]]);
+  assert.equal((await owner.go("cards")).body.all.worn, 1); assert.equal((await owner.go("money")).body.worn, 1);
   assert.equal((await owner.go("change", { id: grunt.id, quantity: 9, ...kind })).body.quantity, 3);
   assert.equal((await one()).copies.length, 1);
   assert.equal((await owner.go("change", { id: split.id, quantity: 1, ...kind, finish: "etched" })).status, 400);

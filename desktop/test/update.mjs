@@ -167,13 +167,17 @@ const windows = (then = "") => execFileSync("powershell", ["-NoProfile", "-Comma
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f); [DllImport("user32.dll")] public static extern IntPtr GetMenu(IntPtr h);
     [DllImport("user32.dll")] public static extern uint GetMenuItemID(IntPtr m, int i); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, F f, IntPtr l); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+    public static int Shown(IntPtr w) { int n = 0; EnumChildWindows(w, (h, l) => { var s = new StringBuilder(99); GetClassName(h, s, 99); if (s.ToString() == "WRY_WEBVIEW" && IsWindowVisible(h)) n++; return true; }, IntPtr.Zero); return n; }
     public static List<IntPtr> Of(uint id) { var all = new List<IntPtr>(); EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); var s = new StringBuilder(99); GetWindowText(h, s, 99); if (p == id && IsWindowVisible(h) && s.ToString() == "Deckbeard") all.Add(h); return true; }, IntPtr.Zero); return all; } }'
   $all = [W]::Of((Get-Process deckbeard).Id); $h = $all[0]; ${then}; "$($all.Count) $h"`]).toString().trim();
 let theWindow;
+// How many pages the window shows. The browser itself always says "visible" while a test is connected, so ask Windows.
+const shown = () => Number(windows('[Console]::Out.Write("shown " + [W]::Shown($h) + " ")').match(/shown (\d+)/)[1]);
 const oneWindow = (when) => { const now = windows(); assert.match(now, /^1 /, `${now.split(" ")[0]} windows ${when}`); theWindow ??= now; assert.equal(now, theWindow, `Another window ${when}`); };
 const resize = (w, h) => windows(`[void][W]::SetWindowPos($h, 0, 0, 0, ${w}, ${h}, 0x16)`);
 const menu = () => windows("$m = [W]::GetMenu($h); [void][W]::PostMessage($h, 0x111, [IntPtr][int64][W]::GetMenuItemID($m, 0), 0)");
-const shot = (name) => execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\\pictures\\window-${name}.png")`]);
+const shot = (name) => void windows("[void][W]::SetWindowPos($h, [IntPtr]-1, 0, 0, 0, 0, 0x13); Start-Sleep -Milliseconds 400") ?? execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\\pictures\\window-${name}.png")`]);
 const cardsPage = async () => {
   for (let i = 0; i < 40; i++) { const p = browser.contexts()[0].pages().find((q) => q.url().startsWith("http://127.0.0.1:21993")); if (p) return p; await sleep(500); }
   throw new Error(`Your cards didn't open. ${await text(page, "problem")}`);
@@ -211,9 +215,9 @@ await page.evaluate(() => { document.getElementById("update").hidden = true; });
 // Another size: your cards keep filling it.
 resize(900, 640); await sleep(1500); assert.deepEqual(await covered(), await whole(), "Your cards don't follow the window"); await shot("smaller"); oneWindow("after another size");
 // The menu shows the address again, and back.
-menu(); await page.waitForFunction(() => !document.getElementById("back").hidden, null, { timeout: 10000 }); await sleep(500); await shot("address-again"); oneWindow("after Server and updates");
-assert.equal(await cards.evaluate(() => document.visibilityState), "hidden", "Your cards still cover the address");
-await page.click("#back"); await sleep(1000); assert.equal(await cards.evaluate(() => document.visibilityState), "visible"); oneWindow("after Back to my cards");
+const before = shown(); menu(); await page.waitForFunction(() => !document.getElementById("back").hidden, null, { timeout: 10000 }); await sleep(500); await shot("address-again"); oneWindow("after Server and updates");
+const both = shown(); assert.equal(both, before - 1, `Your cards still cover the address: ${before} and ${both}`);
+await page.click("#back"); await sleep(1000); assert.equal(shown(), before, "Your cards didn't come back"); oneWindow("after Back to my cards");
 console.log("It stays one window, also with another size, the address and a new version");
 for (const command of ["install_update", "check_for_update", "saved_server", "open_server", "tell_us"]) {
   const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);
@@ -245,10 +249,19 @@ console.log("Without Stay logged in, closing the program logs you out");
 await inside.getByLabel("Remember my username").check(); await inside.getByLabel("Stay logged in").check(); await logIn(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await sleep(35000); await again();
 inside = await cardsPage(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
-await inside.goto(new URL("#me/accounts", inside.url()).href); await inside.getByRole("button", { name: "Log out" }).click();
+await inside.goto(new URL("#me/accounts", inside.url()).href); await inside.locator("main").getByRole("button", { name: "Log out" }).click();
 await inside.getByRole("heading", { name: "Log in" }).waitFor(); assert.equal(await inside.getByLabel("Name", { exact: true }).inputValue(), "Merlin");
 theWindow = undefined; oneWindow("after logging out");
 console.log("With it you stay logged in, and your name is remembered");
+// Backup codes as a text file: a download inside the program, into the normal Downloads folder.
+if (!everyone) {
+  await logIn(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor(); await inside.goto(new URL("#me/accounts", inside.url()).href); await inside.getByRole("button", { name: "Turn it on" }).click();
+  await inside.getByLabel("Your password").fill(secret); await inside.keyboard.press("Enter"); const key = (await inside.locator(".key code").innerText()).replaceAll(" ", ""), { digits } = await import("../../server/test/digits.mjs");
+  await inside.getByLabel("Code from the app").fill(digits(key, Date.now())); await inside.keyboard.press("Enter"); await inside.getByRole("button", { name: "Save as text file" }).click();
+  const downloaded = () => readdirSync(join(process.env.USERPROFILE, "Downloads")).find((f) => /^Deckbeard backup codes .*\.txt$/.test(f));
+  for (let i = 0; i < 20 && !downloaded(); i++) await sleep(500);
+  await shot("backup-codes"); assert.ok(downloaded(), "The backup codes weren't saved"); console.log("Backup codes can be saved as a text file");
+}
 server.kill(); await sleep(1000);
 await again();
 await problem("Nothing answers");

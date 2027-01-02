@@ -34,7 +34,8 @@ async function matches(password, packed) {
 }
 
 // After five wrong tries you wait, longer each time, but never more than a minute. Or the number of seconds given here.
-function makeBrake(now, most = 60) {
+/** After a few wrong tries you have to wait, longer each time. With "forget" it starts over after that many seconds of quiet. */
+function makeBrake(now, most = 60, { free = 4, forget = Infinity } = {}) {
   const tries = new Map();
   return {
     check(key) {
@@ -45,13 +46,16 @@ function makeBrake(now, most = 60) {
       }
     },
     wrong(key) {
-      const t = tries.get(key) ?? { count: 0, until: 0 };
-      t.count++;
-      if (t.count >= 5) t.until = now() + Math.min(most, 2 ** (t.count - 4)) * 1000;
+      let t = tries.get(key);
+      if (!t || now() - Math.max(t.last, t.until) > forget * 1000) t = { count: 0, until: 0 };
+      t.count++; t.last = now();
+      if (t.count > free) t.until = now() + Math.min(most, 2 ** (t.count - free)) * 1000;
       tries.delete(key); tries.set(key, t);
       if (tries.size > 5000) tries.delete(tries.keys().next().value);
     },
     right: (key) => tries.delete(key),
+    /** One try that was right after all. The wrong ones still count, or a friend's own login would clear them. */
+    undo(key) { const t = tries.get(key); if (t) { t.count--; t.until = 0; } },
   };
 }
 
@@ -66,14 +70,22 @@ function goodName(name) {
   if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,29}$/u.test(name)) throw new Refused(400, "Use 1 to 30 letters or numbers for the name.");
   return name;
 }
-function goodPassword(password) {
-  if (typeof password !== "string" || [...password].length < 10) throw new Refused(400, "Use at least 10 characters for the password.");
+// What people try first when they guess. Short passwords are fine, but these ones aren't a lock.
+const OBVIOUS = new Set("password password1 passw0rd qwerty qwerty1 qwerty123 qwertyuiop azerty asdfgh asdfghjkl zxcvbn zxcvbnm 1q2w3e 1q2w3e4r 1qaz2wsx abc123 abcd1234 123abc 123123 123321 112233 121212 696969 iloveyou letmein welcome welcome1 admin1 admin123 dragon monkey master sunshine princess football superman batman shadow secret pokemon magic1 magic123 deckbeard mtgmtg test123 testtest hello123 changeme".split(" "));
+const ROWS = ["01234567890123456789", "98765432109876543210", "abcdefghijklmnopqrstuvwxyz"];
+function goodPassword(password, name) {
+  if (typeof password !== "string" || [...password].length < 6) throw new Refused(400, "Use at least 6 characters for the password.");
   if (password.length > 200) throw new Refused(400, "That password is too long.");
+  const easy = password.toLowerCase().trim(), own = name.toLowerCase();
+  if (OBVIOUS.has(easy) || new Set(easy).size < 2 || ROWS.some((r) => r.includes(easy))) throw new Refused(400, "That's one of the first passwords people guess. Choose another one.");
+  if (easy.startsWith(own) && /^\d{0,4}$/.test(easy.slice(own.length))) throw new Refused(400, "Your name is the first thing people guess. Choose another password.");
   return password;
 }
 
 export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
-  const brake = makeBrake(now);
+  const brake = makeBrake(now, 5 * 60, { forget: 3600 });
+  // Someone who tries many names from one place. Behind some proxies everybody has the same address, so that one never waits long.
+  const places = makeBrake(now, 5 * 60, { free: 20, forget: 3600 }), crowds = makeBrake(now, 60, { free: 40, forget: 3600 });
   const strangers = makeBrake(now); // made-up names have their own, so a flood of them can't push a real one out
   const digits = makeBrake(now, 15 * 60); // there are only a million of them, so guessing has to be slower than with a password
   const halfway = new Map(); // the password was right, and now the code: { id, password, stay, until }
@@ -83,7 +95,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
   const hasOwner = async () => !!(await store.get("SELECT 1 FROM people WHERE owner = 1"));
   async function add(name, password, owner) {
     name = goodName(name);
-    const packed = await pack(goodPassword(password));
+    const packed = await pack(goodPassword(password, name));
     return store.together(async (db) => {
       if (owner && await db.get("SELECT 1 FROM people WHERE owner = 1")) throw new Refused(409, "There is already an owner. Log in instead.");
       if (await db.get("SELECT 1 FROM people WHERE name = ?", name)) throw new Refused(409, "Somebody already has that name.");
@@ -97,8 +109,8 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     await store.run("INSERT INTO devices.logins (token, person, used, stay) VALUES (?, ?, ?, ?)", hashOf(token), person.id, now(), stay ? 1 : 0);
     return { token, stay: !!stay, person: { id: person.id, name: person.name, owner: !!person.owner } };
   }
-  async function change(id, password) {
-    const packed = await pack(goodPassword(password));
+  async function change({ id, name }, password) {
+    const packed = await pack(goodPassword(password, name));
     await store.together(async (db) => {
       await db.run("UPDATE people SET password = ? WHERE id = ?", packed, id);
       await db.run("DELETE FROM resets WHERE person = ?", id); // a code that is still out there is no good any more
@@ -171,17 +183,18 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       ownerCode = null;
       return begin(person, stay === true);
     },
-    async login({ name, password, stay }, known) {
+    async login({ name, password, stay }, known, from = {}) {
       name = String(name ?? "").trim().slice(0, 60);
       const person = await store.get("SELECT * FROM people WHERE name = ?", name);
-      // A device you logged in with before has its own count, so a stranger guessing can't keep you out.
+      // A device you logged in with before has its own count, so a stranger guessing can't keep you out. So do devices at home.
       const friend = person && known && known === this.knownMark(person);
-      const key = `${friend ? "known" : "login"}:${name.toLowerCase()}`;
-      const mine = person ? brake : strangers;
+      const key = `${friend ? "known" : from.home ? "home" : "login"}:${name.toLowerCase()}`;
+      const mine = person ? brake : strangers, place = !friend && from.address && (from.shared ? crowds : places);
+      if (place) { place.check(from.address); place.wrong(from.address); }
       mine.check(key);
       mine.wrong(key); // counted before the slow part, so many tries at once don't slip through
       if (!(await matches(String(password ?? "").slice(0, 200), person?.password ?? nobody)) || !person) throw new Refused(401, "Wrong name or password.");
-      mine.right(key);
+      mine.right(key); if (place) place.undo(from.address);
       return passwordWasRight(person, stay === true);
     },
     /** The second step. */
@@ -274,7 +287,7 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       brake.check(`change:${me.id}`); brake.wrong(`change:${me.id}`);
       if (!(await matches(String(old ?? "").slice(0, 200), person.password))) throw new Refused(403, "Your old password is wrong.");
       brake.right(`change:${me.id}`);
-      await change(person.id, password);
+      await change(person, password);
       return begin(person, me.stay);
     },
     /** From the server's own console, never from the web. */
@@ -286,10 +299,11 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
       brake.check("forgot"); brake.wrong("forgot");
       const row = await store.get("SELECT * FROM resets WHERE hash = ? AND until > ?", resetMark(code), now());
       if (!row) throw new Refused(403, "That code is wrong or too old. Ask for a new one.");
-      brake.right("forgot"); goodPassword(password);
-      const { person } = row;
+      brake.right("forgot");
+      const { person } = row, whose = await byId(person);
+      goodPassword(password, whose.name);
       if (!(await store.run("DELETE FROM resets WHERE person = ? AND hash = ?", person, row.hash)).changes) throw new Refused(403, "That code is already used.");
-      await change(person, password);
+      await change(whose, password);
       return passwordWasRight(await byId(person), stay === true);
     },
   };

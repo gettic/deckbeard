@@ -23,12 +23,18 @@ test("the card list: only paper cards, and names you can find", async (t) => {
   assert.equal(await s.useCards(join(config, "new.db")), true);
   const names = new Names(await s.all("SELECT * FROM names"));
   const find = (q) => names.search(q).map((n) => n.name);
-  assert.deepEqual(find("sol r"), ["Sol Ring", "Sol Ring // Sol Ring"]); // the art card comes last
+  assert.deepEqual(find("sol r").slice(0, 2), ["Sol Ring", "Sol Ring // Sol Ring"]); // the art card comes last
   assert.equal(names.search("sol ring")[0].versions, 3);
+  assert.deepEqual(names.search("jeweled").map((n) => [n.name, n.as]), [["Sol Ring", "The Jeweled Ring"]], "a name that is only printed on one version");
+  assert.deepEqual(find("ring"), ["Sol Ring", "Sol Ring // Sol Ring"]);
   assert.deepEqual(find("jotun"), ["Jötun Grunt"]);
   assert.deepEqual(find("avenger ajani"), ["Ajani, Nacatl Pariah // Ajani, Nacatl Avenger"]);
   assert.deepEqual(find("s"), []);
-  assert.equal(findable("Lim-Dûl's Vault"), "lim dul s vault");
+  assert.equal(findable("Lim-Dûl's Vault"), "lim duls vault");
+  for (const q of ["urzas saga", "urza's", "Urza’s Saga", "urzassaga"]) assert.deepEqual(find(q), ["Urza's Saga"], q);
+  // Tokens with the whole name come right after the real card, and "token" only finds those.
+  assert.deepEqual(names.search("soldier").map((n) => [n.extra, n.exact]), [[true, true], [true, true]]); assert.equal(find("soldier token").length, 2); assert.deepEqual(find("sol token"), ["Sol Ring // Sol Ring", "Soldier", "Soldier"]);
+  for (const [typed, ...meant] of [["jotn grunt", "Jötun Grunt"], ["conterspell", "Counterspell"], ["urzas sgaa", "Urza's Saga"], ["sol rnig", "Sol Ring"], ["qqqqqqq"], ["xy"]]) assert.deepEqual(names.guess(typed), meant, typed);
   const colors = Object.fromEntries((await s.all("SELECT name, color FROM printings")).map((r) => [r.name, r.color]));
   assert.equal(colors["Command Tower"], 7); assert.equal(colors["Jötun Grunt"], 0); assert.equal(colors["Sol Ring"], 6);
   await assert.rejects(buildList(packed(sample), join(config, "new.db"), { least: 1000 }), /isn't used/);

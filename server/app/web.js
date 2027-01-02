@@ -1,13 +1,14 @@
 // Answers the browser: the pages, and everything they ask for.
 import { readOrder } from "./order.js";
-import { SUMS, addPurchase, makeBin, purchasesOf, readFrom, savePurchase, settle, takePurchases, wonOrLost } from "./bought.js";
+import { guess, inSet, looksLike } from "./cards.js";
+import { SUMS, WORN, addPurchase, makeBin, purchasesOf, readFrom, savePurchase, settle, takePurchases, wonOrLost } from "./bought.js";
 import { createServer } from "node:http";
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { Refused } from "./logins.js";
-import { atHome } from "./home.js";
+import { atHome, whoAsks } from "./home.js";
 
 const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", svg: "image/svg+xml", exe: "application/octet-stream", webmanifest: "application/manifest+json" };
 const SAFE = {
@@ -63,10 +64,30 @@ export function makeWeb(app, { site, version }) {
     "GET state": async ({ person, home, changes }) => app.trouble ? { trouble: app.trouble }
       : { version, id: app.store.id, person, ...await firstLogin(home), changes, cards: app.cards, rate: app.rate() },
     "POST first": async ({ body, enter, home }) => enter(await app.logins.first(body, home)),
-    "POST login": async ({ body, known, enter }) => enter(await app.logins.login(body, known)),
+    "POST login": async ({ body, known, asks, enter }) => enter(await app.logins.login(body, known, asks)),
     "POST code": async ({ body, known, enter }) => enter(await app.logins.code(body, known)),
     "POST forgotten": async ({ body, enter }) => enter(await app.logins.useForgotten(body)),
   };
+  let lastSet = {}; // the cards of the set someone is looking in
+  const findNames = async (query) => {
+    const text = String(query.get("q") ?? "").slice(0, 100), set = inSet(query.get("set")), key = set.values.join("\n");
+    if (set.any && (lastSet.key !== key || lastSet.names !== app.names)) { const names = app.names; lastSet = { key, names, cards: new Set((await app.store.all(`SELECT card FROM printings WHERE ${set.sql} GROUP BY card ORDER BY max(released) DESC, min(CAST(number AS INTEGER)), min(number)`, ...set.values)).map((r) => r.card)) }; }
+    // Only a set: all its cards, in the order of their numbers.
+    if (set.any && !text.trim()) return [...lastSet.cards].map((c) => app.names.of(c)).filter(Boolean).map(({ card, name, versions, extra }) => ({ card, name, as: "", versions, extra: !!extra })).sort((a, b) => a.extra - b.extra);
+    return app.names.search(text, set.any ? lastSet.cards : null);
+  };
+  /** There are many tokens called Soldier, so those also say what they look like. */
+  const withLooks = async (names) => {
+    const tokens = names.filter((n) => n.extra).map((n) => n.card), by = new Map(!tokens.length ? [] : (await app.store.all("SELECT card, type, color, stats, rules FROM printings WHERE card IN (SELECT value FROM json_each(?)) GROUP BY card", JSON.stringify(tokens))).map(({ card, ...look }) => [card, look]));
+    return names.map((n) => ({ ...n, ...by.get(n.card) }));
+  };
+  /** Your own cards with this in the name, by their version. */
+  const mineWith = async (person, text) => {
+    const all = await app.store.all("SELECT DISTINCT o.printing, o.name, p.called FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.person = ?", person.id), fits = looksLike(text);
+    return { all, ids: JSON.stringify(all.filter((c) => fits(c.name) || c.called && fits(c.called)).map((c) => c.printing)) };
+  };
+  /** Only when it's the spelling, and not the set. */
+  const guesses = (found, query) => { const text = String(query.get("q") ?? "").slice(0, 100); return found.length || app.names.search(text).length ? [] : app.names.guess(text); };
   const inside = {
     "POST logout": async ({ token, leave }) => { await app.logins.logout(token); leave(); return {}; },
     "GET people": async ({ person }) => person.owner ? app.logins.people() : [person],
@@ -86,53 +107,67 @@ export function makeWeb(app, { site, version }) {
       return { currency: body.currency };
     },
     "GET space": async ({ person }) => { onlyOwner(person); return app.space.used(); },
-    "GET names": async ({ query }) => app.names.search(String(query.get("q") ?? "").slice(0, 100)),
+    // While you type: the best 12, and how many there are in all.
+    "GET names": async ({ query }) => { const all = await findNames(query); const hits = all.slice(0, 12); return { total: all.length, real: all.filter((n) => !n.extra).length, hits: await withLooks(hits), guess: guesses(all, query) }; },
+    // All of them, one picture for each card.
+    "GET found": async ({ query }) => {
+      const all = await findNames(query), from = whole(query.get("from") ?? 0, 0, 1e9, "The page"), some = all.slice(from, from + 60), set = inSet(query.get("set"));
+      const rows = await app.store.all(`SELECT * FROM (SELECT p.card, p.id, p.setcode, p.setname, p.number, p.rarity, p.picture IS NOT NULL picture, count(*) OVER (PARTITION BY p.card) fits, min(coalesce(p.eur, p.eur_foil)) OVER (PARTITION BY p.card) least,
+        row_number() OVER (PARTITION BY p.card ORDER BY p.called <> j.value ->> 'as', p.picture IS NULL, p.variant <> '', p.released DESC, p.id) n FROM json_each(?) j JOIN printings p ON p.card = j.value ->> 'card'${set.any ? ` WHERE ${set.sql}` : ""}) WHERE n = 1`, JSON.stringify(some), ...(set.any ? set.values : []));
+      const by = new Map(rows.map((r) => [r.card, r]));
+      return { total: all.length, more: from + some.length < all.length, guess: guesses(all, query), cards: (await withLooks(some)).map((n) => ({ ...n, ...by.get(n.card) })) };
+    },
     "GET versions": async ({ query }) => {
-      const rows = await app.store.all("SELECT id, name, setcode, setname, number, released, finishes, rarity, cost, variant, eur, eur_foil, market, picture IS NOT NULL picture FROM printings WHERE card = ? ORDER BY released DESC, setcode, CAST(number AS INTEGER), number", String(query.get("card") ?? ""));
+      const rows = await app.store.all("SELECT id, name, setcode, setname, number, released, finishes, rarity, cost, variant, called, eur, eur_foil, market, picture IS NOT NULL picture FROM printings WHERE card = ? ORDER BY released DESC, setcode, CAST(number AS INTEGER), number", String(query.get("card") ?? ""));
       return rows.map((r) => ({ ...r, finishes: r.finishes.split(",") }));
     },
     "GET cards": async ({ person, query }) => {
       const order = readOrder(query.get("order") ?? person.order);
-      const find = String(query.get("q") ?? "").trim().slice(0, 100).replace(/[\\%_]/g, "\\$&");
+      const text = String(query.get("q") ?? "").trim().slice(0, 100), found = text && await mineWith(person, text);
       const from = whole(query.get("from") ?? 0, 0, 1e9, "The page");
       const mine = `WITH mine AS (SELECT o.id, o.printing, o.name, o.setcode, o.number, o.finish, o.condition, o.lang, o.quantity, o.added, p.color, p.type, p.cost, p.kind, p.rarity, p.mana, p.setname, p.market,
         p.picture IS NOT NULL picture, ${PRICE} price, max(p.released) OVER (PARTITION BY o.setcode) setdate, coalesce(n.find, lower(o.name)) find, b.spent, b.spentfor, b.began, b.beganfor, b.packed, b.pack, b.guessed, b.source
-        FROM owned o LEFT JOIN (${SUMS(app.rate())} GROUP BY b.owned) b ON b.owned = o.id LEFT JOIN printings p ON p.id = o.printing LEFT JOIN names n ON n.card = p.card WHERE o.person = ? AND o.name LIKE ? ESCAPE '\\')`;
-      const values = [person.id, `%${find}%`], group = order.group ?? "''";
+        FROM owned o LEFT JOIN (${SUMS(app.rate())} GROUP BY b.owned) b ON b.owned = o.id LEFT JOIN printings p ON p.id = o.printing LEFT JOIN names n ON n.card = p.card WHERE o.person = ?${found ? " AND o.printing IN (SELECT value FROM json_each(?))" : ""})`;
+      const values = [person.id, ...(found ? [found.ids] : [])], group = order.group ?? "''";
       const one = order.group && query.has("group") ? [String(query.get("group")).slice(0, 40)] : [];
       const rows = await app.store.all(`${mine} SELECT id, printing, name, setcode, number, finish, condition, lang, quantity, setname, type, rarity, cost, market, picture, price, spent, spentfor, began, beganfor, packed, pack, guessed, source, ${group} part, ${order.letter ?? "NULL"} letter FROM mine
         ${one.length ? `WHERE ${group} = ?` : ""} ORDER BY ${order.sql} LIMIT ${PAGE} OFFSET ?`, ...values, ...one, from);
-      const all = await app.store.get(`${mine} SELECT coalesce(sum(quantity), 0) cards, coalesce(sum(quantity * price), 0) worth, coalesce(sum(CASE WHEN price IS NULL THEN quantity END), 0) noprice FROM mine`, ...values);
+      const all = await app.store.get(`${mine} SELECT coalesce(sum(quantity), 0) cards, coalesce(sum(quantity * price), 0) worth, coalesce(sum(CASE WHEN price IS NULL THEN quantity END), 0) noprice, coalesce(sum(CASE WHEN condition IN (${WORN}) AND price IS NOT NULL THEN quantity END), 0) worn FROM mine`, ...values);
       // The headings, in the same order as the cards.
       const parts = order.group ? await app.store.all(`${mine}, sorted AS (SELECT *, ${group} part, row_number() OVER (ORDER BY ${order.sql}) place FROM mine)
         SELECT part, ${order.title} title, sum(quantity) cards FROM sorted GROUP BY part ORDER BY min(place)`, ...values) : [];
       const letters = one.length && order.letter ? (await app.store.all(`${mine} SELECT DISTINCT ${order.letter} letter FROM mine WHERE ${group} = ? ORDER BY 1`, ...values, ...one)).map((r) => r.letter) : [];
-      return { rows, all, parts, letters, more: rows.length === PAGE };
+      const { total } = await app.store.get("SELECT coalesce(sum(quantity), 0) total FROM owned WHERE person = ?", person.id);
+      return { rows, all, parts, letters, total, guess: found && !rows.length && !one.length ? guess(text, found.all.map((c) => c.name)) : [], more: rows.length === PAGE };
     },
     /** One version of a card, with everything you have of it. */
     "GET card": async ({ person, query }) => {
       const id = String(query.get("id") ?? "");
       const copies = await app.store.all(`SELECT ${KIND}, o.name, o.setcode, o.number, ${PRICE} price FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.person = ? AND o.printing = ? ORDER BY o.id`, person.id, id);
       const bought = await app.store.all("SELECT b.*, u.name pack, u.kind packkind, u.paid IS NOT NULL packpaid FROM bought b JOIN owned o ON o.id = b.owned LEFT JOIN purchases u ON u.id = b.purchase WHERE o.person = ? AND o.printing = ? ORDER BY b.added DESC, b.id DESC", person.id, id);
-      const card = await app.store.get("SELECT id, name, setcode, setname, number, released, finishes, rarity, type, cost, rules, flavor, stats, variant, eur, eur_foil, market, picture IS NOT NULL picture FROM printings WHERE id = ?", id);
+      const card = await app.store.get("SELECT id, card, name, setcode, setname, number, released, finishes, rarity, type, cost, rules, flavor, stats, variant, called, eur, eur_foil, market, picture IS NOT NULL picture FROM printings WHERE id = ?", id);
       if (!card && !copies.length) throw new Refused(404, "That card isn't in the list any more. Search for it again.");
       const { name, setcode, number } = copies[0] ?? {};
       return { card: card ? { ...card, finishes: card.finishes.split(",") } : { id, name, setcode, number, finishes: [], missing: true }, copies: copies.map(({ name: _, setcode: __, number: ___, ...c }) => ({ ...c, bought: bought.filter((b) => b.owned === c.id).map(({ owned, ...b }) => b) })) };
     },
-    /** Says that some copies are another kind, such as foil or played. They join the copies that are already that kind. */
+    /** Says that some copies are another kind, such as foil or played, or another version of the card. They join the copies that are already that kind. */
     "POST change": async ({ person, body }) => {
       const quantity = whole(body.quantity, 1, 1e6, "How many"), id = Number(body.id);
       const got = await app.store.together(async (db) => {
         const row = await db.get("SELECT o.*, p.finishes FROM owned o LEFT JOIN printings p ON p.id = o.printing WHERE o.id = ? AND o.person = ?", id, person.id);
         if (!row) throw new Refused(404, THERE);
-        const finish = oneOf(body.finish, row.finishes?.split(",") ?? [row.finish], "foil"), condition = oneOf(body.condition, CONDITIONS, "condition"), lang = oneOf(body.lang, LANGS, "language");
-        if (row.finish === finish && row.condition === condition && row.lang === lang) return { id, quantity: row.quantity };
-        // They keep their date and what you paid. But the price of that day was for the other kind, such as not foil.
-        const moved = await takePurchases(db, id, Math.min(quantity, row.quantity)), price = await today(db, row.printing, finish), { day } = await db.get("SELECT CURRENT_DATE day");
+        const to = body.printing && body.printing !== row.printing ? await db.get("SELECT p.id, p.name, p.setcode, p.number, p.finishes FROM printings p JOIN printings was ON was.card = p.card WHERE p.id = ? AND was.id = ?", String(body.printing), row.printing) : null;
+        if (body.printing && body.printing !== row.printing && !to) throw new Refused(404, "That version isn't in the list any more. Look for it again.");
+        const finishes = (to ?? row).finishes?.split(",") ?? [row.finish];
+        // The other version may not come in foil, or only in foil.
+        const finish = to && !finishes.includes(row.finish) ? finishes[0] : oneOf(body.finish ?? row.finish, finishes, "foil"), condition = oneOf(body.condition ?? row.condition, CONDITIONS, "condition"), lang = oneOf(body.lang ?? row.lang, LANGS, "language");
+        if (!to && row.finish === finish && row.condition === condition && row.lang === lang) return { id, quantity: row.quantity };
+        // They keep their date and what you paid. But the price of that day was for the other kind, such as not foil, or for the wrong version.
+        const moved = await takePurchases(db, id, Math.min(quantity, row.quantity)), as = to ? { ...row, printing: to.id, name: to.name, setcode: to.setcode, number: to.number } : row, price = await today(db, as.printing, finish), { day } = await db.get("SELECT CURRENT_DATE day");
         await settle(db, id);
         let now;
-        for (const b of moved) now = await putIn(db, { ...row, finish, condition, lang }, { ...b, worth: finish === row.finish ? b.worth : b.added.startsWith(day) ? price : null });
-        return { id: now.id, quantity: now.quantity };
+        for (const b of moved) now = await putIn(db, { ...as, finish, condition, lang }, { ...b, worth: !to && finish === row.finish ? b.worth : b.added.startsWith(day) ? price : null });
+        return { id: now.id, quantity: now.quantity, finish };
       });
       app.changed();
       return got;
@@ -195,7 +230,9 @@ export function makeWeb(app, { site, version }) {
     },
     "GET money": ({ person }) => app.store.together((db) => wonOrLost(db, person.id, app.rate(), PRICE)),
     /** A box of boosters and things like that: one price for all the cards in it. */
-    "GET sets": () => app.store.all("SELECT setcode, max(setname) setname FROM printings GROUP BY setcode ORDER BY max(released) DESC"),
+    "GET sets": () => app.store.all("SELECT setcode, max(setname) setname, min(substr(released, 1, 4)) year FROM printings GROUP BY setcode ORDER BY max(released) DESC"),
+    // The sets that have a card with this name.
+    "GET setsof": async ({ query }) => (await app.store.all("SELECT DISTINCT setcode FROM printings WHERE card IN (SELECT value FROM json_each(?))", JSON.stringify(app.names.search(String(query.get("q") ?? "").slice(0, 100)).map((n) => n.card)))).map((r) => r.setcode),
     "GET purchases": ({ person }) => purchasesOf(app.store, person.id, app.rate(), PRICE),
     "POST purchases": async ({ person, body }) => { const got = await savePurchase(app.store, person, body, app.rate()); app.changed(); return got; },
     /** Its cards stay in your collection. */
@@ -277,7 +314,7 @@ export function makeWeb(app, { site, version }) {
       }
       if (!work) throw new Refused(404, "There is nothing here.");
       const result = await work({
-        person, token, changes: countOf(person), home: atHome(req), query: url.searchParams, known: cookies.deckbeard_known,
+        person, token, changes: countOf(person), home: atHome(req), asks: whoAsks(req), query: url.searchParams, known: cookies.deckbeard_known,
         body: req.method === "POST" ? await readBody(req) : {},
         enter: async ({ ticket, token: fresh, stay, person: who }) => {
           if (ticket) return { ticket }; // only half logged in

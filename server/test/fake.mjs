@@ -13,7 +13,7 @@ export async function startFake(port = 0, address) {
     if (req.url === "/bulk-data") return res.end(JSON.stringify({ data: [{ type: "default_cards", updated_at: "2027-01-01T10:00:00Z", jsonl_download_uri: `${base}/cards.jsonl.gz`, compressed_size: 1000 }] }));
     if (req.url === "/cards.jsonl.gz") return res.end(list);
     if (req.url === "/rates") return res.end("<Cube time='2027-01-01'><Cube currency='DKK' rate='7.5'/><Cube currency='USD' rate='1.1'/></Cube>");
-    if (req.url === "/sets") return res.end(JSON.stringify({ data: ["cmm", "c21", "ltc"].map((code) => ({ code, icon_svg_uri: `${base}/sets/${code}.svg` })) }));
+    if (req.url === "/sets") return res.end(JSON.stringify({ data: ["cmm", "c21", "ltc", "tcmm", "mh2"].map((code) => ({ code, icon_svg_uri: `${base}/sets/${code}.svg` })) }));
     if (/^\/(symbols|sets)\/\w+\.svg$/.test(req.url)) { res.writeHead(200, { "Content-Type": "image/svg+xml" }); return res.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#caa"/></svg>'); }
     res.writeHead(200, { "Content-Type": "image/jpeg" }); res.end(picture);
   }).listen(port);
