@@ -550,3 +550,4 @@ Not in a version yet, and why.
 We're not sure about these. They only get built if that changes.
 
 - 💡 **One collection for a household.** Two people share the same cards, and you choose who can change them and who can only look
+- 💡 **A tournament diary.** Each day keeps your notes, your pictures, what you pulled and the deck you played
