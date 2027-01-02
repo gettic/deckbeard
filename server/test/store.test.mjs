@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fork } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import { openStore, newestBackup, putBack, startFresh } from "../app/store.js";
 import { makeLogins } from "../app/logins.js";
 
@@ -27,6 +28,18 @@ test("a missing collection is never replaced by an empty one", async (t) => {
   assert.throws(() => openStore(data, config), { kind: "missing" });
   mkdirSync(data); startFresh(config);
   await openStore(data, config).close();
+});
+
+test("a collection from 0.1.0 keeps every card, and gets a copy first", async (t) => {
+  const [data, config] = folders(t); let s = openStore(data, config);
+  await s.run("INSERT INTO people (name, password, owner) VALUES ('a', 'x', 1)"); await card(s, 1, "one", 3); await card(s, 1, "two");
+  await s.run("UPDATE owned SET added = '2026-12-24 10:00:00'"); await s.close();
+  const old = new DatabaseSync(join(data, "deckbeard.db")); old.exec("DROP TABLE bought; DROP TABLE purchases; PRAGMA user_version = 2"); old.close(); // as 0.1.0 left it
+  s = openStore(data, config);
+  assert.deepEqual((await s.all("SELECT o.printing, b.quantity, b.added, b.paid, b.worth FROM bought b JOIN owned o ON o.id = b.owned ORDER BY o.id")).map((r) => ({ ...r })),
+    [{ printing: "one", quantity: 3, added: "2026-12-24 10:00:00", paid: null, worth: null }, { printing: "two", quantity: 1, added: "2026-12-24 10:00:00", paid: null, worth: null }]);
+  await s.close(); const copy = new DatabaseSync(join(data, "before-update-2.db"), { readOnly: true }); assert.equal(copy.prepare("SELECT sum(quantity) n FROM owned").get().n, 4); copy.close();
+  s = openStore(data, config); assert.equal((await s.get("SELECT count(*) n FROM bought")).n, 2); await s.close();
 });
 
 test("only one Deckbeard can use a collection", async (t) => {

@@ -226,3 +226,7 @@ em.on{padding:2px 9px;border:1px solid #4d6b43;border-radius:4px;color:#a9cf97;f
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.picks legend{margin-bottom:8px;color:var(--dim);font-size:14.5px}.picks label{position:relative;margin:0;font-weight:500;cursor:pointer}.picks input{position:absolute;opacity:0}.picks label>span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:4px}.picks :checked+span{border-color:var(--red);background:var(--raised);font-weight:600}.picks :focus-visible+span{outline:2px solid var(--text);outline-offset:3px}
 .picks.mine label{flex-basis:100%}.picks.mine label>span{justify-content:space-between;gap:12px;min-height:52px}.picks small{color:var(--dim);font-size:14px;font-weight:400}
 @media(max-width:1100px){.hold .from{grid-column:1/-1;min-height:40px;margin:0;padding:0 2px}}
+/* the whole wizard on the login page */
+.door{overflow:clip}.door>img{width:100%;height:auto;margin-bottom:calc((1472 - 2260)/1204*100%);mask:none}
+@media(max-width:1100px){.door>img{width:210px;margin:0 auto calc(210px*(1472 - 2260)/1204 - 34px)}}
+.out:has(.door){overflow-x:clip}

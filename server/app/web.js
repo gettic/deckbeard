@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { Refused } from "./logins.js";
+import { atHome } from "./home.js";
 
 const KINDS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", svg: "image/svg+xml", exe: "application/octet-stream", webmanifest: "application/manifest+json" };
 const SAFE = {
@@ -55,10 +56,11 @@ export function makeWeb(app, { site, version }) {
   };
   const today = async (db, printing, finish) => (await db.get(`SELECT ${PRICE.replaceAll("o.finish", "?")} price FROM printings p WHERE p.id = ?`, finish, printing))?.price ?? null;
 
+  const firstLogin = async (home) => { const first = !(await app.logins.hasOwner()); return { first, code: first && !home }; };
   const open = {
-    "GET state": async ({ person }) => app.trouble ? { trouble: app.trouble }
-      : { version, id: app.store.id, person, first: !(await app.logins.hasOwner()), cards: app.cards, rate: app.rate() },
-    "POST first": async ({ body, enter }) => enter(await app.logins.first(body)),
+    "GET state": async ({ person, home }) => app.trouble ? { trouble: app.trouble }
+      : { version, id: app.store.id, person, ...await firstLogin(home), cards: app.cards, rate: app.rate() },
+    "POST first": async ({ body, enter, home }) => enter(await app.logins.first(body, home)),
     "POST login": async ({ body, known, enter }) => enter(await app.logins.login(body, known)),
     "POST code": async ({ body, known, enter }) => enter(await app.logins.code(body, known)),
     "POST forgotten": async ({ body, enter }) => enter(await app.logins.useForgotten(body)),
@@ -273,7 +275,7 @@ export function makeWeb(app, { site, version }) {
       }
       if (!work) throw new Refused(404, "There is nothing here.");
       const result = await work({
-        person, token, query: url.searchParams, known: cookies.deckbeard_known,
+        person, token, home: atHome(req), query: url.searchParams, known: cookies.deckbeard_known,
         body: req.method === "POST" ? await readBody(req) : {},
         enter: async ({ ticket, token: fresh, stay, person: who }) => {
           if (ticket) return { ticket }; // only half logged in

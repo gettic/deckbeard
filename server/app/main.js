@@ -150,7 +150,7 @@ const WORDS = {
   async "start-fresh"() {
     if (app.trouble?.kind !== "missing") return "This only works when the collection folder is empty.";
     startFresh(config); await begin();
-    return app.trouble ? app.trouble.text : "Deckbeard has a new, empty collection. The log shows the code for the first login.";
+    return app.trouble ? app.trouble.text : "Deckbeard has a new, empty collection. Open it in your browser at home to make the first login.";
   },
 };
 const inner = createServer((c) => {

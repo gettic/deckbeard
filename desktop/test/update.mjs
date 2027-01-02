@@ -157,7 +157,7 @@ const place = mkdtempSync(join(tmpdir(), "deckbeard-"));
 mkdirSync(join(place, "data"));
 const server = spawn(process.execPath, ["--no-warnings", "../../server/app/main.js"], { stdio: ["ignore", "pipe", "inherit"],
   env: { ...process.env, DATA: join(place, "data"), CONFIG: join(place, "config"), PORT: "21993", SCRYFALL: fake.base, RATES: `${fake.base}/rates`, LEAST_CARDS: "5", DOOR: "\\\\.\\pipe\\deckbeard" } });
-let log = ""; server.stdout.on("data", (d) => { log += d; process.stdout.write(d); });
+server.stdout.on("data", (d) => process.stdout.write(d));
 await sleep(3000);
 const cardsPage = async () => {
   for (let i = 0; i < 40; i++) { const p = browser.contexts()[0].pages().find((q) => q.url().startsWith("http://127.0.0.1:21993")); if (p) return p; await sleep(500); }
@@ -201,7 +201,7 @@ await again();
 let inside = await cardsPage(); await inside.getByRole("heading", { name: "Make the first login" }).waitFor();
 console.log("Next time it opens your cards by itself");
 const secret = "a long enough password", logIn = async () => { await inside.getByLabel("Name", { exact: true }).fill("Merlin"); await inside.getByLabel("Password").fill(secret); await inside.getByRole("button", { name: "Log in" }).click(); };
-await inside.getByLabel("Code from the log").fill(log.match(/[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}/)[0]); await inside.getByLabel("Your name").fill("Merlin"); await inside.getByLabel("Password").fill(secret);
+assert.equal(await inside.getByLabel("Code from the log").count(), 0, "It asks for the code at home"); await inside.getByLabel("Your name").fill("Merlin"); await inside.getByLabel("Password").fill(secret);
 assert.equal(await inside.getByLabel("Stay logged in").isChecked(), everyone, "The box isn't how it was left"); await inside.getByLabel("Stay logged in").uncheck(); // the round before this one ticked it
 await inside.getByRole("button", { name: "Make my login" }).click(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await sleep(35000); await again(); // the browser inside saves what it keeps every half minute

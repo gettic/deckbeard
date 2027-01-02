@@ -55,15 +55,20 @@ test("the pages, and nothing outside of them", async () => {
   for (const p of ["/../app/main.js", "/%2e%2e/app/main.js", "/app/main.js", "/..%5capp%5cmain.js"]) assert.equal((await fetch(url + p)).status, 404);
 });
 
-test("the first login needs the code from the log", async () => {
-  assert.equal((await stranger.go("state")).body.first, true);
+test("the first login: at home only a name and a password, from outside also the code from the log", async () => {
+  const outside = { "X-Forwarded-For": "203.0.113.9", "X-Forwarded-Proto": "https" };
+  assert.deepEqual([(await stranger.go("state")).body.first, (await stranger.go("state")).body.code], [true, false]);
+  assert.equal((await stranger.go("state", undefined, outside)).body.code, true);
   for (const path of ["names?q=sol", "cards", "people", "space", `picture/${id}`]) assert.equal((await stranger.go(path)).status, 401, path);
   assert.equal((await add(stranger)).status, 401);
-  assert.equal((await stranger.go("first", { code: "AAAA-AAAA-AAAA", name: "Thief", password: secret })).status, 403);
-  const { status, headers } = await owner.go("first", { code: codeIn(log), name: "Merlin", password: secret }, { "X-Forwarded-Proto": "https" });
+  assert.equal((await stranger.go("first", { code: "AAAA-AAAA-AAAA", name: "Thief", password: secret }, outside)).status, 403);
+  assert.equal((await stranger.go("first", { name: "Thief", password: secret }, outside)).status, 403);
+  const { status, headers } = await owner.go("first", { code: codeIn(log), name: "Merlin", password: secret }, outside);
   assert.equal(status, 200);
   for (const c of headers.getSetCookie()) assert.match(c, /HttpOnly; SameSite=Lax.*; Secure/);
-  assert.equal((await stranger.go("first", { code: codeIn(log), name: "Thief", password: secret })).status, 409);
+  // From now on it's closed, also at home and with the right code.
+  for (const headers of [{}, outside]) assert.equal((await stranger.go("first", { code: codeIn(log), name: "Thief", password: secret }, headers)).status, 409);
+  assert.equal((await stranger.go("state")).body.first, false);
 });
 
 test("another website can't act in your name", async () => {
@@ -138,6 +143,74 @@ test("search, pick a version, add it, and take it back", async () => {
   for (const currency of ["XXX", "__proto__", null]) assert.equal((await owner.go("currency", { currency })).status, 400);
 });
 
+test("what you paid, and what you've won or lost", async () => {
+  await owner.go("currency", { currency: "DKK" });
+  const sol = sample[0].id, near = (a, b, why) => assert.ok(Math.abs(a - b) < 1e-6, `${why}: ${a}, not ${b}`);
+  const money = async () => (await owner.go("money")).body, copies = async (id = sol) => (await owner.go(`card?id=${id}`)).body.copies;
+  const empty = async () => { for (const row of (await owner.go("cards")).body.rows) await owner.go("take", { id: row.id, quantity: row.quantity }); };
+  await empty(); near((await money()).spent, 0, "empty");
+  // 1.20 euro today. Paid 7,50 kr is 1 euro, and the one without a price counts from today.
+  const a = (await add(owner, { quantity: 2, paid: "7,50" })).body, b = (await add(owner)).body;
+  assert.equal(a.id, b.id); assert.deepEqual([b.quantity, b.spentfor, b.beganfor], [3, 2, 1]); near(b.spent, 2, "paid"); near(b.began, 1.2, "the price of the day");
+  let m = await money(); near(m.spentnow - m.spent, 0.4, "won"); near(m.begannow - m.began, 0, "since you added it"); assert.equal(m.rest, 0);
+  const shown = (await owner.go("cards")).body.rows[0]; near(shown.spent, 2, "in the list");
+  // Another money, a guess, a gift, and what can't be a price.
+  const guess = (await add(owner, { paid: "~2.20", currency: "USD", source: "trade", condition: "EX" })).body; near(guess.spent, 2, "in dollars"); assert.equal(guess.guessed, 1); assert.equal(guess.source, "trade");
+  const gift = (await add(owner, { source: "gift", condition: "GD" })).body; assert.deepEqual([gift.spent, gift.spentfor], [0, 1]);
+  const only = (await add(owner, { source: "booster", condition: "PL" })).body; assert.deepEqual([only.source, only.spentfor, only.beganfor], ["booster", 0, 1]);
+  for (const bad of [{ paid: "-1" }, { paid: "abc" }, { paid: "1,234" }, { paid: "1e9" }, { source: "stolen" }, { paid: "1", currency: "__proto__" }, { purchase: 999 }]) assert.ok((await add(owner, bad)).status >= 400, JSON.stringify(bad));
+  // Minus takes the newest. Plus puts that one back, with its own price.
+  const last = (await add(owner, { paid: "75" })).body, off = (await owner.go("take", { id: last.id, quantity: 1 })).body; near(off.spent, 2, "the newest is gone");
+  near((await owner.go("more", { id: last.id, quantity: 1, back: off.back })).body.spent, 12, "it came back with its price");
+  near((await owner.go("more", { id: last.id, quantity: 1, back: off.back })).body.spent, 12, "it only comes back once");
+  assert.equal((await owner.go("take", { id: last.id, quantity: 2 })).status, 200);
+  // Undo takes out what you just added, also when there is something newer.
+  const wrong = (await add(owner, { paid: "150" })).body; await add(owner, { paid: "1" }); await owner.go("take", { id: wrong.id, quantity: 1, bought: wrong.bought });
+  assert.ok(!(await copies())[0].bought.some((x) => x.paid === 15000)); assert.ok((await copies())[0].bought.some((x) => x.paid === 100));
+  // Filling it in later, for some of them. The date stays.
+  const row = (await copies())[0].bought.find((x) => x.paid === null); await owner.go("paid", { bought: row.id, quantity: 1, paid: "15", source: "single" });
+  assert.ok((await copies())[0].bought.some((x) => x.paid === 1500 && x.source === "single" && x.added === row.added));
+  // Another kind: they take their price along. What a plain card cost that day says nothing about a foil from another day.
+  await empty(); const c = (await add(owner, { quantity: 3, paid: "7,50" })).body, foil = (await owner.go("change", { id: c.id, quantity: 2, finish: "foil", condition: "NM", lang: "en" })).body;
+  assert.deepEqual((await copies()).map((x) => [x.finish, x.quantity, x.bought[0].paid]), [["nonfoil", 1, 750], ["foil", 2, 750]]); near((await money()).spentnow, 1.2 + 6, "foil price"); assert.equal(foil.quantity, 2);
+  // Left out of won or lost, but still worth something.
+  const out = (await copies())[1].bought[0]; await owner.go("paid", { bought: out.id, quantity: 2, paid: "7,50", skip: true }); m = await money(); assert.deepEqual([m.spentfor, m.rest], [1, 2]);
+  // A card without a price today isn't counted as a loss.
+  await empty(); await add(owner, { printing: sample[2].id, paid: "100" }); m = await money(); assert.deepEqual([m.spent, m.spentnow, m.rest], [0, 0, 1]);
+});
+
+test("a box of boosters has one price for all its cards", async () => {
+  const money = async () => (await owner.go("money")).body, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a}, not ${b}`);
+  for (const r of (await owner.go("cards")).body.rows) await owner.go("take", { id: r.id, quantity: r.quantity });
+  const box = { kind: "box", name: "Masters box", day: "2027-01-02", paid: "75", currency: "DKK", boosters: 24, opened: 3, others: 300, setcode: "cmm", shop: "The shop" };
+  const { id } = (await owner.go("purchases", box)).body; await add(owner, { quantity: 5, purchase: id, paid: "999" }); await add(owner, { finish: "foil", purchase: id });
+  let m = await money(), [u] = m.purchases; near(u.cost, 10); near(u.now, 5 * 1.2 + 3); assert.deepEqual([u.cards, u.setname, u.opened, u.others, u.done], [6, "Commander Masters", 3, 300, 0]);
+  assert.deepEqual([m.spentfor, m.beganfor, m.packed, m.rest], [0, 0, 6, 0], "its cards are counted twice"); assert.equal((await owner.go("cards")).body.rows[0].pack, "Masters box");
+  for (const bad of [{ kind: "x" }, { name: " " }, { day: "2027-02-31" }, { day: "" }, { boosters: -1 }, { setcode: "nope" }, { paid: "much" }]) assert.equal((await owner.go("purchases", { ...box, ...bad })).status, 400, JSON.stringify(bad));
+  await owner.go("purchases", { ...box, id, paid: "~150", done: true }); [u] = (await money()).purchases; near(u.cost, 20); assert.deepEqual([u.guess, u.done], [1, 1]);
+  // Without a price, its cards count from the price of the day.
+  await owner.go("purchases", { ...box, id, paid: "" }); m = await money(); assert.deepEqual([m.beganfor, m.packed, m.purchases[0].cost], [6, 0, null]);
+  // Out with minus, the purchase deleted, and back with plus: no more box, and nothing breaks.
+  const row = (await owner.go("cards")).body.rows.find((r) => r.finish === "foil"), { back } = (await owner.go("take", { id: row.id, quantity: 1 })).body;
+  await owner.go("purchases/remove", { id }); assert.equal((await add(owner, { finish: "foil", back })).status, 200); m = await money(); assert.deepEqual([m.cards, m.purchases.length], [6, 0]);
+  const sets = (await owner.go("sets")).body; assert.ok(sets.some((s) => s.setcode === "cmm" && s.setname === "Commander Masters"));
+});
+
+test("whatever you do, the purchases add up to the number of cards", async () => {
+  let seed = 7; const pick = (n) => (seed = (seed * 48271) % 2147483647) % n, kinds = () => ({ finish: ["nonfoil", "foil"][pick(2)], condition: ["NM", "PL"][pick(2)], lang: ["en", "de"][pick(2)] });
+  const { id: box } = (await owner.go("purchases", { kind: "booster", name: "One", day: "2027-01-01", paid: "30" })).body; let count = (await owner.go("cards")).body.all.cards;
+  for (let i = 0; i < 250; i++) {
+    const rows = (await owner.go("cards")).body.rows, r = rows[pick(rows.length || 1)], n = 1 + pick(3), what = pick(5);
+    if (!r || what === 0) { await add(owner, { ...kinds(), quantity: n, ...[{}, { paid: String(pick(50)) }, { purchase: box }, { source: "gift" }][pick(4)] }); count += n; }
+    else if (what === 1) { await owner.go("more", { id: r.id, quantity: n }); count += n; }
+    else if (what === 2) { await owner.go("take", { id: r.id, quantity: n }); count -= Math.min(n, r.quantity); }
+    else if (what === 3) await owner.go("change", { id: r.id, quantity: n, ...kinds() });
+    else { const b = (await owner.go(`card?id=${r.printing}`)).body.copies.find((c) => c.id === r.id).bought, one = b[pick(b.length)]; await owner.go("paid", { bought: one.id, quantity: n, paid: String(pick(50)), skip: pick(2) === 1 }); }
+    const m = (await owner.go("money")).body; assert.equal(m.cards, count, `after step ${i}`); assert.ok(m.rest >= 0);
+  }
+  const { copies } = (await owner.go(`card?id=${sample[0].id}`)).body; for (const c of copies) assert.equal(c.bought.reduce((n, b) => n + b.quantity, 0), c.quantity);
+});
+
 test("a picture is fetched once", async () => {
   for (let i = 0; i < 3; i++) { const r = await owner.go(`picture/${id}`); assert.equal(r.status, 200); assert.equal(r.body.length, size); }
   assert.equal(asked.filter((u) => u === "/1.jpg").length, 1);
@@ -203,7 +276,8 @@ test("everything is still there after it was stopped hard", async () => {
   const before = (await owner.go("cards")).body.rows;
   await stop(); await start();
   assert.deepEqual((await owner.go("cards")).body.rows, before);
-  assert.ok(!/type this code/.test(log));
+  assert.ok(!/Nobody has a login yet/.test(log));
+  assert.equal((await stranger.go("first", { name: "Thief", password: secret })).status, 409, "the first login is open again after a restart");
 });
 
 test("a forgotten password, from the server's console", async () => {
@@ -258,7 +332,9 @@ test("the backup, and an emptied or damaged collection", async () => {
 test("starting over makes old logins worthless", async () => {
   assert.match(await consoleSays("start-fresh"), /new, empty collection/);
   const next = browser();
-  assert.equal((await next.go("first", { code: codeIn(log), name: "Nimue", password: secret })).status, 200);
+  const both = await Promise.all([next.go("first", { name: "Nimue", password: secret }), stranger.go("first", { name: "Thief", password: secret })]);
+  assert.deepEqual(both.map((r) => r.status).sort(), [200, 409], "two people became the owner at the same moment");
+  if (both[0].status === 409) { await stranger.go("people", { name: "Nimue", password: secret }); await next.go("login", { name: "Nimue", password: secret }); }
   assert.equal((await owner.go("cards")).status, 401, "an old login opens somebody else's cards");
 });
 

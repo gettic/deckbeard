@@ -1,11 +1,11 @@
 // Uses the running server in a real browser, as a person would: on a PC with only the keyboard, and on a phone.
-// node test.mjs <version> <code from the log> [installer]
+// node test.mjs <version> [installer]
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { digits } from "./test/digits.mjs";
 
-const [version, code, installer] = process.argv.slice(2);
+const [version, installer] = process.argv.slice(2);
 const home = process.env.SERVER || "http://127.0.0.1:21993/";
 mkdirSync("pictures", { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
@@ -28,12 +28,9 @@ const page = await open({ viewport: { width: 1280, height: 800 } });
 await page.getByRole("heading", { name: "Make the first login" }).waitFor();
 assert.equal(await page.getByRole("link", { name: "Download the PC program" }).count(), 1);
 await look(page, "first-login");
-await page.getByLabel("Code from the log").fill("AAAA-AAAA-AAAA");
+assert.equal(await page.getByLabel("Code from the log").count(), 0, "It asks for the code at home");
 await page.getByLabel("Your name").fill("Merlin");
 await page.getByLabel("Password").fill(password);
-await page.getByRole("button", { name: "Make my login" }).click();
-await page.getByRole("alert").filter({ hasText: "That isn't the code" }).waitFor();
-await page.getByLabel("Code from the log").fill(code.toLowerCase());
 await page.getByRole("button", { name: "Make my login" }).click();
 await page.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await look(page, "empty");

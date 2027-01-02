@@ -18,6 +18,7 @@ echo "<?php" > fn.php
 for f in docker_env_option xml_encode xml_decode extraParamsWithQuotedValuesMasked replaceUnquotedExtraParams extractMacAddressParam removeMacAddressParam hasNetworkParam normalizeMacAddress xmlToVar xmlSecurity xmlToCommand; do
   sed -n "/^function $f *(/,/^}/p" h.php >> fn.php
 done
+login() { curl -fsS --max-time 5 "$1/api/state" | grep -q "\"first\":true,\"code\":$2"; } # does the first login ask for the code?
 start() { remove; php run.php "$here/deckbeard.xml" "$image" "$1" "$2" | sed -E "s#docker (run|create) #&-e SCRYFALL=http://127.0.0.1:9 #" > cmd.sh; grep -q SCRYFALL cmd.sh; cat cmd.sh; echo; bash cmd.sh > /dev/null; }
 folder="/mnt/user/My Cards/Deckbeard Collection"
 sudo mkdir -p "$folder" /mnt/user/appdata/deckbeard/{data,config}
@@ -25,6 +26,7 @@ sudo mkdir -p "$folder" /mnt/user/appdata/deckbeard/{data,config}
 say "Without Tailscale, and with spaces and capital letters in the folder's name"
 start "" "$folder"
 wait_for 15 page http://127.0.0.1:21993/
+wait_for 15 login http://127.0.0.1:21993 false; login "http://$(hostname -I | awk '{print $1}'):21993" false; echo "WebUI doesn't ask for a code"
 docker exec Deckbeard touch /data/test && test -f "$folder/test"
 [ "$(docker inspect Deckbeard --format '{{json .NetworkSettings.Ports}}' | jq -r 'keys|join(" ")')" = "21993/tcp 80/tcp" ] || docker inspect Deckbeard --format '{{json .NetworkSettings.Ports}}'
 docker exec Deckbeard sh -c "awk '/^Uid/{print \$2}' /proc/1/status" | grep -qx 99
@@ -62,6 +64,7 @@ for userspace in false true; do
   wait_for 90 page http://127.0.0.1:21993/
   wait_for 40 address; ip=$(address)
   wait_for 20 page "http://$ip:21993/"
+  login "http://$ip:21993" false; login http://127.0.0.1:21993 false; echo "The first login needs no code, at home and over Tailscale"
   echo "Opens over Tailscale at its own address, and at home as before"
   docker exec Deckbeard cat /proc/1/cmdline | tr "\0" " " | grep -q "^node .*main.js"
   sudo test -s /mnt/user/appdata/deckbeard/config/.tailscale_state/tailscaled.state
@@ -71,6 +74,7 @@ say "A web server in another container (like Nginx Proxy Manager) sends visitors
 printf 'server { listen 80; location / { proxy_pass http://%s:21993; } }' "$ip" > proxy.conf
 docker run -d --name proxy -p 8088:80 -v "$PWD/proxy.conf:/etc/nginx/conf.d/default.conf:ro" nginx:stable-alpine > /dev/null
 wait_for 20 page http://127.0.0.1:8088/
+[ "$(curl -s -H 'Host: cards.example.com' -H 'X-Forwarded-For: 203.0.113.9' http://127.0.0.1:8088/api/state | grep -c '"code":true')" = 1 ]
 echo Works
 
 say "After an update it's still signed in, without a key"

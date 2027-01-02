@@ -118,7 +118,7 @@ async function enter(path, body, stay) {
 function door(title, ...inside) {
   document.body.className = "out";
   main.className = "";
-  main.replaceChildren(el("div", { class: "door" }, el("img", { src: "wizard.webp", alt: "", width: 1000, height: 1223 }),
+  main.replaceChildren(el("div", { class: "door" }, el("img", { src: "wizard-login.webp", alt: "", width: 1204, height: 2260 }),
     el("div", { class: "box" }, el("h1", {}, "Deckbeard"), el("p", { class: "tag" }, "All your Magic cards in one place."), el("h2", {}, title), inside), foot));
 }
 /** The PC program, for someone on a PC who doesn't use it yet. The program itself says that it's there. */
@@ -129,10 +129,11 @@ function getProgram() {
   return a;
 }
 function firstPage() {
-  const code = codeBox(), name = nameBox(), pass = password("new-password"), stay = stayBox();
-  door("Make the first login", el("p", {}, "You need a code, so nobody else can take over your Deckbeard. It's in the log of your server. On Unraid: click Deckbeard's icon on the Docker page, then Logs."),
-    form("Make my login", [field("Code from the log", code), field("Your name", name), field("Password", pass, "At least 10 characters. A short sentence works well."), stay.row],
-      () => enter("first", { code: code.value, name: name.value, password: pass.value }, stay)), getProgram());
+  const code = state.code && codeBox(), name = nameBox(), pass = password("new-password"), stay = stayBox();
+  door("Make the first login", code ? el("p", {}, "You're not opening this from home, so it needs a code from the log of your server. Or open it at home instead, such as with WebUI on Unraid. Then you don't need the code.")
+    : el("p", {}, "This one is yours: whoever makes it runs this Deckbeard. Do it before you open Deckbeard to the internet."),
+    form("Make my login", [code && field("Code from the log", code), field("Your name", name), field("Password", pass, "At least 10 characters. A short sentence works well."), stay.row],
+      () => enter("first", { code: code ? code.value : undefined, name: name.value, password: pass.value }, stay)), getProgram());
 }
 function loginPage() {
   const name = nameBox(), pass = password("current-password"), remember = tick("remember", "Remember my username"), stay = stayBox();

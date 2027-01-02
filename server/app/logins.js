@@ -155,16 +155,18 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
 
   return {
     hasOwner,
-    /** Until there is an owner, a code in the log proves that you are the one who runs the server. */
+    /** Until there is an owner, someone who isn't at home needs the code in the log, to prove that it's their server. */
     async start() {
       if (await hasOwner()) return;
       ownerCode = makeCode();
-      log(`\n  Nobody has a login yet. Open Deckbeard in your browser and type this code:\n\n      ${ownerCode}\n\n  Only someone who can read this log can make the first login.\n`);
+      log(`\n  Nobody has a login yet. Open Deckbeard in your browser at home, and choose a name and a password.\n  Do that before you open it to the internet. Only if it asks for a code, type this one:\n\n      ${ownerCode}\n`);
     },
-    async first({ code, name, password, stay }) {
+    async first({ code, name, password, stay }, home) {
       if (!ownerCode) throw new Refused(409, "There is already an owner. Log in instead.");
-      brake.check("first");
-      if (!same(code, ownerCode)) { brake.wrong("first"); throw new Refused(403, "That isn't the code. Look for the newest one in the log."); }
+      if (!home) {
+        brake.check("first");
+        if (!same(code, ownerCode)) { brake.wrong("first"); throw new Refused(403, "That isn't the code. Look for the newest one in the log."); }
+      }
       const person = await add(name, password, true);
       ownerCode = null;
       return begin(person, stay === true);
