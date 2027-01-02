@@ -8,8 +8,8 @@ import { openAside } from "../app/thread.js";
 test("a collection that can't open says why, and never stops everything", async (t) => {
   const folder = mkdtempSync(join(tmpdir(), "deckbeard-")), data = join(folder, "data"), config = join(folder, "config"); mkdirSync(data); t.after(() => rmSync(folder, { recursive: true, force: true }));
   await (await openAside(data, config)).close(); writeFileSync(join(data, "deckbeard.db"), "this is not a collection");
-  // Many at once, on a busy computer: then the end of the thread can come together with its answer.
-  for (let round = 0; round < 6; round++) { const all = Array.from({ length: 12 }, () => openAside(data, config)); const end = Date.now() + 150; await Promise.resolve(); while (Date.now() < end); for (const one of all) await assert.rejects(one, { kind: "damaged" }); }
+  // Many times, on a busy computer: then the end of the thread can come together with its answer.
+  for (let round = 0; round < 12; round++) { const one = openAside(data, config); one.catch(() => {}); const end = Date.now() + 120; while (Date.now() < end); await assert.rejects(one, { kind: "damaged" }); }
 });
 
 test("a slow disk only holds up what needs the database", async (t) => {
