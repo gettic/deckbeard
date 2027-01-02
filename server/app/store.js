@@ -22,10 +22,11 @@ const STEPS = [
      name TEXT NOT NULL, setcode TEXT NOT NULL, number TEXT NOT NULL,
      added TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
      UNIQUE (person, printing, finish, condition, lang));`,
-  // Two-step login: the secret of the app, the last moment a code was used for, and the backup codes that are left.
+  // Two-step login: the secret of the app, the last moment a code was used for, and the backup codes that are left. And a code for a forgotten password, one per person.
   `ALTER TABLE people ADD COLUMN totp TEXT;
    ALTER TABLE people ADD COLUMN totp_last INTEGER NOT NULL DEFAULT 0;
-   CREATE TABLE codes (person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, hash TEXT NOT NULL, PRIMARY KEY (person, hash)) WITHOUT ROWID;`,
+   CREATE TABLE codes (person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, hash TEXT NOT NULL, PRIMARY KEY (person, hash)) WITHOUT ROWID;
+   CREATE TABLE resets (person INTEGER PRIMARY KEY REFERENCES people(id) ON DELETE CASCADE, hash TEXT NOT NULL, until INTEGER NOT NULL);`,
 ];
 
 export class Trouble extends Error {

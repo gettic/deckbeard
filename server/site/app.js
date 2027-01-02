@@ -200,7 +200,7 @@ function mustPage() {
 async function logOut() { try { await ask("logout", {}); } catch {} state.person = null; added.length = 0; Object.assign(look, { q: "", part: null, card: null, open: false, count: 0, top: 0 }); toCards(); }
 function forgotPage() {
   const code = codeBox(), pass = password("new-password"), stay = stayBox();
-  door("New password", el("p", {}, "Ask whoever runs the server for a code. They can make one without your old password. On Unraid: click Deckbeard's icon on the Docker page, then Console, and type: deckbeard new-password"),
+  door("New password", el("p", {}, "Ask whoever runs the server for a code. They can make one in Settings, under Accounts. Do you run it yourself? On Unraid: click Deckbeard's icon on the Docker page, then Console, and type: deckbeard new-password"),
     form("Use this password", [field("Code", code), field("New password", pass, "At least 10 characters. A short sentence works well."), stay.row], () => enter("forgotten", { code: code.value, password: pass.value }, stay)), el("div", {}, el("a", { class: "link", href: "#cards" }, "Back")));
 }
 function troublePage({ text, backup, kind }) {
@@ -726,12 +726,21 @@ async function themeGroup(box, mine) {
   const had = look.card, { card } = await example(mine, "You see it here straight away"); if (card && !had && mine === page) draw(card);
 }
 /** For a friend who lost their phone. Asks once more, in the same place. */
-function resetButton(p, done) {
-  const b = el("button", { class: "btn", type: "button", async onclick() {
-    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = `Yes, turn it off for ${p.name}`; b.onblur = () => { delete b.dataset.sure; b.textContent = "Turn off 2FA"; }; return; }
-    try { await ask("2fa/reset", { id: p.id }); tell(`Two-step login is off for ${p.name}`); await done(); } catch (error) { b.textContent = error.message; }
-  } }, "Turn off 2FA");
-  b.setAttribute("aria-label", `Turn off 2FA for ${p.name}`); return b;
+function sureButton(text, label, sure, work) {
+  const calm = () => { delete b.dataset.sure; b.textContent = text; b.setAttribute("aria-label", label); };
+  const b = el("button", { class: "btn", type: "button", onblur: calm, async onclick() {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = sure; b.setAttribute("aria-label", sure); return; }
+    try { await work(b); } catch (error) { b.textContent = error.message; b.setAttribute("aria-label", error.message); }
+  } });
+  calm(); return b;
+}
+/** What the owner can do for a friend: a new password, and a lost phone. */
+function helpFriend(p, done) {
+  const given = el("div", { class: "given", role: "status" });
+  return [sureButton("Reset password", `Reset password for ${p.name}`, `Yes, reset it for ${p.name}`, async (b) => {
+    const { code } = await ask("people/reset", { id: p.id }); b.blur();
+    given.replaceChildren(el("p", {}, `Send this code to ${p.name}. On the login page, they click "I forgot my password", type it, and choose a new password.`), el("div", { class: "key" }, el("code", {}, code), copyButton(code)), el("p", {}, "It works once, for 24 hours. You only see it now. Until they use it, the old password still works."));
+  }), p.twostep && sureButton("Turn off 2FA", `Turn off 2FA for ${p.name}`, `Yes, turn it off for ${p.name}`, async () => { await ask("2fa/reset", { id: p.id }); tell(`Two-step login is off for ${p.name}`); await done(); }), given];
 }
 /** Your own two-step login: off, on, and everything you can do with it. Says how it is now. */
 async function twoStep(box) {
@@ -756,10 +765,10 @@ async function accountsGroup(box) {
   const out = el("button", { class: "btn", type: "button", onclick: logOut }, ico("logout"), "Log out");
   const two = el("section", { class: "box" }), shown = twoStep(two);
   box.append(section(null, settings("tops", "Change my password", "At least 10 characters. A short sentence works well.", change), settings("", "Log out", `You are logged in as ${me.name} on this device.`, el("div", {}, out))), two);
-  const notes = ["When you change your password or turn on two-step login, your other devices have to log in again.", "Forgot your password? Whoever runs the server can make a code for you.", "Everyone has their own cards. Nobody can see or change yours."];
+  const notes = ["When you change your password or turn on two-step login, your other devices have to log in again.", "Forgot your password? Whoever runs the server can make a code for you, and you choose a new one.", "Everyone has their own cards. Nobody can see or change yours."];
   if (!me.owner) { goodToKnow(box, ...notes); return shown; }
   const people = el("ul"), name = nameBox(), pass = password("new-password"); name.autocomplete = "off"; pass.placeholder = " ";
-  const fillPeople = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "person" }, el("i", { "aria-hidden": "true" }, [...p.name][0].toUpperCase()), el("div", {}, el("b", {}, p.name), p.id === state.person.id && el("span", {}, "That's you")), el("em", {}, p.owner ? "Owner" : "Friend"), p.twostep ? el("em", { class: "on" }, "2FA is on") : false, p.twostep && !p.owner && resetButton(p, fillPeople))));
+  const fillPeople = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "person" }, el("i", { "aria-hidden": "true" }, [...p.name][0].toUpperCase()), el("div", {}, el("b", {}, p.name), p.id === state.person.id && el("span", {}, "That's you")), el("em", {}, p.owner ? "Owner" : "Friend"), p.twostep ? el("em", { class: "on" }, "2FA is on") : false, !p.owner && helpFriend(p, fillPeople))));
   const friend = form("Add a friend", [el("div", { class: "pair" }, field("Their name", name), field("Their first password", pass)), el("p", { class: "hint" }, "At least 10 characters. They can change it after they log in.")], async () => { await ask("people", { name: name.value, password: pass.value }); tell(`${name.value} can log in now`); friend.reset(); await fillPeople(); }, "plus");
   const all = el("input", { type: "checkbox", class: "tick", async onchange() {
     try { await ask("2fa/everyone", { on: all.checked }); tell("Saved"); twoStep(two); } catch (error) { all.checked = !all.checked; wrong.textContent = error.message; } } }), wrong = el("p", { class: "wrong", role: "alert" });

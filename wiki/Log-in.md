@@ -56,10 +56,17 @@ Nobody can see or change your cards, and you can't see or change theirs.
 
 ## I forgot my password
 
-Whoever runs the server can make a code for you:
+**Did a friend forget it?** The owner can help, without ever knowing the new password:
+
+1. In Deckbeard, click **Settings**, and then **Accounts** under it.
+2. Under **People**, click **Reset password** next to your friend's name, and click once more to confirm.
+3. Send your friend the code you see. It works once, for 24 hours.
+4. Your friend clicks **I forgot my password** on the login page, and types the code and a new password. Their other devices have to log in again.
+
+**Are you the owner, and did you forget your own?** Your server can make a code for you:
 
 1. On Unraid, go to the **Docker** page, click Deckbeard's icon, and choose **Console**.
-2. Type `deckbeard new-password` and press Enter. For a friend, put their name behind it: `deckbeard new-password Morgana`
+2. Type `deckbeard new-password` and press Enter. It works for a friend too, with their name behind it: `deckbeard new-password Morgana`
 3. You get a code that works once, for 15 minutes.
 4. In Deckbeard, click **I forgot my password**, and type the code and a new password. Do you use two-step login? Then you still need the digits after that.
 

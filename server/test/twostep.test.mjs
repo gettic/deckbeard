@@ -100,6 +100,9 @@ test("turning it off takes the password and a code, and a lost phone has a way b
   await assert.rejects(logins.twoStepReset(owner, { id: owner.id }), { status: 403 }, "the owner went around their own code");
   await logins.twoStepReset(owner, { id: friend.id }); assert.equal(await logins.who(morgana), null); assert.ok((await inAs("Morgana")).token);
 
+  await turnOn((await inAs("Morgana")).token); const given = await logins.resetFriend(await who(), { id: friend.id });
+  assert.deepEqual(Object.keys(await logins.useForgotten({ code: given.code, password: PASS })), ["ticket"], "a new password went around 2FA");
+
   // A forgotten password doesn't go around the second step. The server's own console does.
   const half = await logins.useForgotten({ code: (await logins.forgot()).code, password: PASS }); assert.deepEqual(Object.keys(half), ["ticket"]);
   const waiting = await inAs("Merlin");

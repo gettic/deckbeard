@@ -169,7 +169,7 @@ test("when everyone has to use two-step login, nothing opens without it", async 
   assert.equal((await owner.go("2fa/everyone", { on: true })).status, 200);
   const closed = ["cards", "names?q=sol", "people", "space", "versions?card=x", `card?id=${id}`, `picture/${id}`, "symbol/R", "set/c21"];
   for (const path of closed) { const r = await friend.go(path); assert.equal(r.status, 403, path); assert.equal(r.body.must, true); }
-  for (const path of ["cards", "password", "currency", "people", "2fa/off", "2fa/everyone", "2fa/reset", "2fa/codes", "nothing"]) assert.equal((await friend.go(path, {})).status, 403, path);
+  for (const path of ["cards", "password", "currency", "people", "people/reset", "2fa/off", "2fa/everyone", "2fa/reset", "2fa/codes", "nothing"]) assert.equal((await friend.go(path, {})).status, 403, path);
   assert.equal((await friend.go("state")).body.person.must, true);
   await on(friend); for (const path of ["cards", `picture/${id}`]) assert.equal((await friend.go(path)).status, 200, path);
   // The next login asks for the code, and gives nothing before that.
@@ -180,6 +180,18 @@ test("when everyone has to use two-step login, nothing opens without it", async 
   // The way back in, from the server's console
   await owner.go("2fa/everyone", { on: false }); assert.match(await consoleSays("2fa-off Morgana"), /off for Morgana/); assert.match(await consoleSays("2fa-off"), /off for Merlin/); assert.match(await consoleSays("2fa-off Nobody"), /no login/);
   assert.equal((await owner.go("2fa")).status, 401, "a lost phone is still logged in"); assert.equal((await owner.go("login", { name: "Merlin", password: secret, stay: true })).status, 200); assert.equal((await owner.go("2fa")).body.on, false);
+});
+
+test("the owner resets a friend's password, and nobody else can", async () => {
+  const list = (await owner.go("people")).body, { id: hers } = list.find((p) => !p.owner), { id: his } = list.find((p) => p.owner), her = browser(), phone = browser();
+  assert.equal((await her.go("login", { name: "Morgana", password: secret })).status, 200);
+  for (const target of [hers, his]) assert.equal((await her.go("people/reset", { id: target })).status, 403);
+  assert.equal((await phone.go("people/reset", { id: hers })).status, 401); assert.equal((await owner.go("people/reset", { id: his })).status, 403);
+  const { code } = (await owner.go("people/reset", { id: hers })).body; assert.ok(!JSON.stringify((await owner.go("people")).body).includes(code)); assert.ok(!log.includes(code));
+  await stop(); await start(); // a restart in those 24 hours doesn't matter
+  assert.equal((await phone.go("forgotten", { code, password: "a new long password" })).body.person.name, "Morgana");
+  assert.equal((await her.go("cards")).status, 401); assert.equal((await owner.go("cards")).status, 200);
+  assert.equal((await phone.go("password", { id: hers, old: "a new long password", password: secret })).status, 200);
 });
 
 test("without Stay logged in, the browser forgets the login when it closes", async () => {

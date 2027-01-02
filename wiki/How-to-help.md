@@ -27,7 +27,7 @@ This is for Windows 10 and 11.
 
 **Good to know first:** the program isn't signed. Signing means paying a company every year to confirm who made a program, and we don't do that. So Windows will probably warn you, and your antivirus might too. **If you don't like that, stop here.** That's completely fine, and the web page is all you need.
 
-1. Click **Download the PC program** at the bottom of the web page, or get the file that ends with `-setup.exe` from [our download page](https://github.com/gettic/deckbeard/releases/latest).
+1. Click **Download the PC program** on the login page, or get the file that ends with `-setup.exe` from [our download page](https://github.com/gettic/deckbeard/releases/latest).
 2. Open the file. If a warning comes up, take a picture of it, and decide for yourself if you want to go on.
 3. Follow the installer until the black Deckbeard window opens.
 4. Type the address of the web page, and click **Open my cards**.

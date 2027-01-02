@@ -133,8 +133,20 @@ test("wrong passwords are slowed down, and a stranger can't keep you out", async
   const friend = await logins.addFriend({ name: "Morgan", password: PASS });
   const theirs = await logins.login({ name: "Morgan", password: PASS });
   await assert.rejects(logins.newPassword(friend, { id: person.id, password: PASS + "2" }), { status: 403 });
-  await logins.newPassword(person, { id: friend.id, password: PASS + "2" });
+  await assert.rejects(logins.newPassword(person, { id: friend.id, password: PASS + "2" }), { status: 403 }, "the owner chose a friend's password");
+  // The owner gives a friend a code. Not to an owner, and a friend can't.
+  for (const [who, id] of [[friend, friend.id], [friend, person.id], [person, person.id], [person, 999]]) await assert.rejects(logins.resetFriend(who, { id }), { status: 403 });
+  const first = (await logins.resetFriend(person, { id: friend.id })).code, second = (await logins.resetFriend(person, { id: friend.id })).code, mine = (await logins.forgot()).code;
+  assert.ok(await logins.who(theirs.token), "the friend was logged out before using the code");
+  clock += 16 * 60000; await assert.rejects(logins.useForgotten({ code: mine, password: PASS }), { status: 403 }, "a code from the console lasts 15 minutes");
+  await assert.rejects(logins.useForgotten({ code: first, password: PASS + "2" }), { status: 403 }, "a newer code replaces the older one");
+  await assert.rejects(logins.useForgotten({ code: second, password: "short" }), { status: 400 });
+  clock += 23 * 3600000; await logins.useForgotten({ code: second, password: PASS + "2" });
   assert.equal(await logins.who(theirs.token), null, "logged out after a new password");
+  await assert.rejects(logins.useForgotten({ code: second, password: PASS }), { status: 403 }, "a code worked twice");
+  const late = (await logins.resetFriend(person, { id: friend.id })).code; clock += 24 * 3600000 + 1; await assert.rejects(logins.useForgotten({ code: late, password: PASS }), { status: 403 });
+  const old = (await logins.resetFriend(person, { id: friend.id })).code; await logins.newPassword(friend, { id: friend.id, old: PASS + "2", password: PASS + "3" });
+  await assert.rejects(logins.useForgotten({ code: old, password: PASS }), { status: 403 }, "a code still worked after a new password"); clock += 61000;
 
   const { code } = await logins.forgot();
   await assert.rejects(logins.useForgotten({ code: "nope", password: PASS }), { status: 403 });

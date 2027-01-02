@@ -79,7 +79,6 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
   const halfway = new Map(); // the password was right, and now the code: { id, password, stay, until }
   const setups = new Map(); // person -> the secret that isn't in use yet: { secret, until }
   let ownerCode = null;
-  let forgotten = null; // { code, person, until }
 
   const hasOwner = async () => !!(await store.get("SELECT 1 FROM people WHERE owner = 1"));
   async function add(name, password, owner) {
@@ -100,8 +99,19 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
   }
   async function change(id, password) {
     const packed = await pack(goodPassword(password));
-    await store.run("UPDATE people SET password = ? WHERE id = ?", packed, id);
-    await store.run("DELETE FROM devices.logins WHERE person = ?", id); // everyone logged in as this person is out
+    await store.together(async (db) => {
+      await db.run("UPDATE people SET password = ? WHERE id = ?", packed, id);
+      await db.run("DELETE FROM resets WHERE person = ?", id); // a code that is still out there is no good any more
+      await db.run("DELETE FROM devices.logins WHERE person = ?", id); // everyone logged in as this person is out
+    });
+  }
+
+  const resetMark = (code) => hashOf(`reset:${plain(code)}`);
+  /** A code for a new password. A newer one replaces it, but only for the same person. */
+  async function resetCode(person, minutes) {
+    const code = makeCode();
+    await store.run("INSERT OR REPLACE INTO resets VALUES (?, ?, ?)", person.id, resetMark(code), now() + minutes * 60000);
+    return { code, name: person.name };
   }
 
   const EVERYONE = "SELECT 1 FROM about WHERE key = 'twostep'";
@@ -248,30 +258,34 @@ export function makeLogins(store, { now = Date.now, log = console.log } = {}) {
     logout: (token) => store.run("DELETE FROM devices.logins WHERE token = ?", hashOf(token ?? "")),
     people: async () => (await store.all("SELECT id, name, owner, totp IS NOT NULL twostep FROM people ORDER BY name")).map((p) => ({ ...p, owner: !!p.owner, twostep: !!p.twostep })),
     addFriend: ({ name, password }) => add(name, password, false),
+    /** For a friend who forgot theirs. The friend chooses the new password, so the owner never knows it. */
+    async resetFriend(me, { id }) {
+      const person = await byId(Number(id));
+      if (!me.owner || !person || person.owner) throw new Refused(403, "Only the owner can do that, for a friend.");
+      return resetCode(person, 24 * 60);
+    },
+    /** Your own, and nobody else's. */
     async newPassword(me, { id, password, old }) {
-      const person = await store.get("SELECT * FROM people WHERE id = ?", Number(id));
-      if (!person) throw new Refused(404, "That person isn't here.");
-      if (person.id === me.id) {
-        brake.check(`change:${me.id}`); brake.wrong(`change:${me.id}`);
-        if (!(await matches(String(old ?? "").slice(0, 200), person.password))) throw new Refused(403, "Your old password is wrong.");
-        brake.right(`change:${me.id}`);
-      } else if (!me.owner || person.owner) throw new Refused(403, "Only the owner can do that.");
+      if (Number(id) !== me.id) throw new Refused(403, "You can only change your own password.");
+      const person = await byId(me.id);
+      brake.check(`change:${me.id}`); brake.wrong(`change:${me.id}`);
+      if (!(await matches(String(old ?? "").slice(0, 200), person.password))) throw new Refused(403, "Your old password is wrong.");
+      brake.right(`change:${me.id}`);
       await change(person.id, password);
-      return person.id === me.id ? begin(person, me.stay) : null;
+      return begin(person, me.stay);
     },
     /** From the server's own console, never from the web. */
     async forgot(name) {
       const person = name ? await store.get("SELECT * FROM people WHERE name = ?", name) : await store.get("SELECT * FROM people WHERE owner = 1");
-      if (!person) return null;
-      forgotten = { code: makeCode(), person: person.id, until: now() + 15 * 60 * 1000 };
-      return { code: forgotten.code, name: person.name };
+      return person ? resetCode(person, 15) : null;
     },
     async useForgotten({ code, password, stay }) {
-      brake.check("forgot");
-      if (!forgotten || forgotten.until < now() || !same(code, forgotten.code)) { brake.wrong("forgot"); throw new Refused(403, "That code is wrong or too old. Make a new one on the server."); }
-      const { person } = forgotten;
-      goodPassword(password);
-      forgotten = null;
+      brake.check("forgot"); brake.wrong("forgot");
+      const row = await store.get("SELECT * FROM resets WHERE hash = ? AND until > ?", resetMark(code), now());
+      if (!row) throw new Refused(403, "That code is wrong or too old. Ask for a new one.");
+      brake.right("forgot"); goodPassword(password);
+      const { person } = row;
+      if (!(await store.run("DELETE FROM resets WHERE person = ? AND hash = ?", person, row.hash)).changes) throw new Refused(403, "That code is already used.");
       await change(person, password);
       return passwordWasRight(await byId(person), stay === true);
     },

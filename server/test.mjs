@@ -242,12 +242,18 @@ await look(phone, "phone-two-step-codes");
 await phone.getByRole("button", { name: "I have saved them" }).tap(); await phone.getByText(/^1 card, worth about/).waitFor();
 // She lost her phone: the owner turns it off for her, and her phone is logged out at once.
 await page.getByRole("link", { name: "Settings" }).first().click(); await group("Accounts");
-const reset = page.getByRole("button", { name: "Turn off 2FA for Morgana" }); await reset.click(); await reset.click(); await reset.waitFor({ state: "detached" });
+const reset = page.getByRole("button", { name: "Turn off 2FA for Morgana" }); await reset.click(); await page.getByRole("button", { name: "Yes, turn it off for Morgana" }).click(); await reset.waitFor({ state: "detached" });
 await phone.getByRole("link", { name: "Settings" }).last().tap(); await phone.getByRole("link", { name: /^Accounts/ }).tap(); await phone.getByRole("button", { name: "Log in" }).waitFor();
 // Off for everyone, and then for yourself. That takes the password and a code.
 await everyone.uncheck(); await page.getByRole("button", { name: "Turn it off", exact: true }).click();
 await page.getByLabel("Your password").fill(password); await page.getByLabel("Code from the app, or a backup code").fill(backups[4]); await page.keyboard.press("Enter");
 await page.getByRole("button", { name: "Turn it on" }).waitFor();
+
+// A friend forgot the password: the owner passes on a code.
+const again = page.getByRole("button", { name: "Reset password for Morgana" }); await again.click(); await page.getByRole("button", { name: "Yes, reset it for Morgana" }).click();
+const given = await page.locator(".given code").innerText(); assert.match(given, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/); await look(page, "reset-password");
+await phone.getByRole("link", { name: "I forgot my password" }).tap(); await phone.getByLabel("Code", { exact: true }).fill(given); await phone.getByLabel("New password").fill("another long password"); await phone.getByRole("button", { name: "Use this password" }).tap();
+await phone.getByText(/^1 card, worth about/).waitFor();
 
 await browser.close();
 assert.deepEqual(problems, [], "The browser complained");

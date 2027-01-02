@@ -1,6 +1,6 @@
 # Roadmap
 
-What Deckbeard should be able to do, one small version at a time. The first empty shells are out, and 0.1.0 is next. Everything can still change, also the order.
+What Deckbeard should be able to do, one small version at a time. Version 0.1.0 is out, and 0.2.0 is next. Everything can still change, also the order.
 
 **Missing something, or want one of these first?** [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
 
@@ -57,15 +57,16 @@ What Deckbeard should be able to do, one small version at a time. The first empt
 ## Version 0.1.0
 **Your first cards.** Look up a card, add it, and see it in your collection. Kept small on purpose, so it comes soon.
 
-- 📝 A simple login for each person, each with their own collection, so you can invite a few testers. The owner makes the logins
-- 📝 Works in the browser on phone and PC, and can sit on your phone's home screen like an app
-- 📝 A modern dark look in black and red. Never only a color to tell you something, so it works for colorblind people too
-- 📝 Type a name, see suggestions as you type, and tap the right version
-- 📝 Set quantity, foil, condition and language
-- 📝 See pictures, and Cardmarket prices with a link to buy the card
-- 📝 Prices in Danish kroner to start with, or pick another currency such as euros or dollars
-- 📝 The PC program asks which server to use, remembers it, and tells you if it can't reach it
-- 📝 A simple automatic backup on the server every day, and a way to put it back
+- ✅ A simple login for each person, each with their own collection, so you can invite a few testers. The owner makes the logins
+- ✅ Two-step login (2FA) with an app on your phone, if you want it. The owner can ask it of everyone
+- ✅ Works in the browser on phone and PC, and can sit on your phone's home screen like an app
+- ✅ A modern dark look in black and red. Never only a color to tell you something, so it works for colorblind people too
+- ✅ Type a name, see suggestions as you type, and tap the right version
+- ✅ Set quantity, foil, condition and language
+- ✅ See pictures, and Cardmarket prices with a link to buy the card
+- ✅ Prices in Danish kroner to start with, or pick another currency such as euros or dollars
+- ✅ The PC program asks which server to use, remembers it, and tells you if it can't reach it
+- ✅ A simple automatic backup on the server every day, and a way to put it back
 - 📝 Find Deckbeard in Unraid's Apps tab, when Unraid has approved it
 
 🧪 **You can test:** Log in on your PC and your phone, and add 20 cards. Did you get the right version of each card?
