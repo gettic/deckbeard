@@ -353,12 +353,12 @@ const wayBack = (text, go) => el("button", { class: "back", type: "button", oncl
 
 /** One card as big as the screen, to read it. Swipe or the arrows show the next one, and a tap or Back closes it. */
 function bigCard(cards, i, closed, small) {
-  const from = document.activeElement, art = el("div", { class: "art" }), says = el("p"), shut = () => { restOfClick(); history.back(); }; let moved = false, start = null;
+  const from = document.activeElement, art = el("div", { class: "art" }), says = el("p"), shut = () => { restOfClick(); history.back(); }, since = performance.now(); let moved = false, start = null;
   const box = el("dialog", { class: "bigcard", "aria-label": "The card, big" }, art, says, el("button", { type: "button", class: "x", "aria-label": "Close" }, ico("close")));
   const draw = () => { const c = cards[i]; art.replaceChildren(picture(c.printing ?? c.id, c.name, c.picture, c.name)); says.textContent = [c.name, place(c), c.variant, c.released?.slice(0, 4)].filter(Boolean).join(" · "); };
   const step = (by) => { if (!cards[i + by]) return; i += by; draw(); };
   const end = () => { box.close(); box.remove(); closed?.(i); if (from?.isConnected) from.focus({ preventScroll: true }); };
-  box.addEventListener("click", () => { if (!moved) shut(); moved = false; }); box.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); });
+  box.addEventListener("click", (e) => { if (performance.now() - since < 450 && !e.target.closest(".x")) return; if (!moved) shut(); moved = false; }); // the second click of a double click doesn't close what the first one opened box.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); });
   box.addEventListener("keydown", (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by) { e.preventDefault(); step(by); } });
   box.addEventListener("touchstart", (e) => { moved = false; start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
   box.addEventListener("touchend", (e) => { if (!start) return; const t = e.changedTouches[0], x = t.clientX - start[0], y = t.clientY - start[1]; start = null; if (Math.max(Math.abs(x), Math.abs(y)) > 20) { moved = true; setTimeout(() => { moved = false; }, 400); } if (Math.abs(x) > 50 && Math.abs(x) > 1.5 * Math.abs(y)) step(x < 0 ? 1 : -1); else if (y > 80) shut(); }, { passive: true });

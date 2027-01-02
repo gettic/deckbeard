@@ -110,6 +110,11 @@ extern "system" {
 extern "system" {
     fn SHAppBarMessage(message: u32, taskbar: *mut Taskbar) -> usize;
 }
+#[link(name = "kernel32")]
+extern "system" {
+    fn LoadLibraryExW(name: *const u16, file: Handle, flags: u32) -> Handle;
+    fn GetProcAddress(library: Handle, name: *const u8) -> Handle;
+}
 #[link(name = "comctl32")]
 extern "system" {
     fn SetWindowSubclass(window: Handle, listener: Listener, id: usize, data: usize) -> i32;
@@ -130,6 +135,7 @@ const TOP_RIGHT: usize = 14;
 const CLOSE: usize = 20;
 
 const SYSTEM_COMMAND: u32 = 0x0112;
+const POPUP_MENU: u32 = 0x0313; // what the taskbar sends for the menu of a window
 const LINE: u32 = 0x0800;
 const SERVER: usize = 0x0110; // Windows uses the last four bits, and everything from 0xF000
 const STAY: u32 = 0x0001 | 0x0002 | 0x0004 | 0x0010; // not another size, place or order, and not in front
@@ -186,6 +192,7 @@ pub fn dress(app: &AppHandle) {
     // The thin line around the window, as blue, green and red. Windows 10 doesn't know it.
     let line = 0x0020_222cu32;
     unsafe {
+        dark_menus();
         DwmSetWindowAttribute(window, 34, (&line as *const u32).cast(), 4);
         let menu = GetSystemMenu(window, 0);
         if !menu.is_null() {
@@ -226,6 +233,24 @@ pub fn dress(app: &AppHandle) {
         }
         SetWindowPos(window, null_mut(), 0, 0, 0, 0, STAY | 0x0020);
         arrange(window);
+    }
+}
+
+/// The menu of the window in dark colors too. Windows has no official way, so without it the menu stays light.
+unsafe fn dark_menus() {
+    let library = LoadLibraryExW(wide("uxtheme.dll").as_ptr(), null_mut(), 0x0800); // only Windows' own
+    if library.is_null() {
+        return;
+    }
+    let (mode, fresh) = (
+        GetProcAddress(library, 135 as *const u8),
+        GetProcAddress(library, 136 as *const u8),
+    );
+    if !mode.is_null() && !fresh.is_null() {
+        let mode: extern "system" fn(i32) -> i32 = std::mem::transmute(mode);
+        let fresh: extern "system" fn() = std::mem::transmute(fresh);
+        mode(2); // always dark
+        fresh();
     }
 }
 
@@ -410,8 +435,14 @@ unsafe extern "system" fn touched(bar: Handle, message: u32, w: usize, l: isize)
             look(window);
             return 0;
         }
-        // the other mouse button, for the menu
-        0x00A4..=0x00A6 if !button => return SendMessageW(window, message, w, l),
+        // the other mouse button: the same menu as with Alt and the space bar
+        0x00A4 | 0x00A6 => return 0,
+        0x00A5 => {
+            if !button {
+                PostMessageW(window, POPUP_MENU, 0, l);
+            }
+            return 0;
+        }
         _ => {}
     }
     DefWindowProcW(bar, message, w, l)

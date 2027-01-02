@@ -322,6 +322,15 @@ if (!everyone) {
   const downloaded = () => readdirSync(join(process.env.USERPROFILE, "Downloads")).find((f) => /^Deckbeard backup codes .*\.txt$/.test(f));
   for (let i = 0; i < 20 && !downloaded(); i++) await sleep(500);
   await shot("backup-codes"); assert.ok(downloaded(), "The backup codes weren't saved"); console.log("Backup codes can be saved as a text file");
+} else {
+  // It doesn't feel like a web page: a card can't be marked, and the menu and the keys of a browser do nothing.
+  const { marks, SIX } = await import("../../server/test/marks.mjs"); await logIn(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
+  await inside.evaluate(async (six) => { for (const printing of six) { const r = await fetch("/api/cards", { method: "POST", headers: { "Content-Type": "application/json", "X-Deckbeard": "1" }, body: JSON.stringify({ printing, finish: "nonfoil", condition: "NM", lang: "en", quantity: 1 }) }); if (!r.ok) throw new Error(await r.text()); } }, SIX);
+  const mouse = async (...all) => { let times = 0; for (const a of all) { if (a.type === "pointerMove") { times = 0; await inside.mouse.move(a.x, a.y, { steps: a.duration ? 5 : 1 }); } else if (a.type === "pointerDown") await inside.mouse.down({ clickCount: ++times }); else await inside.mouse.up({ clickCount: times }); } };
+  await marks({ name: "The PC program", mouse, height: await inside.evaluate(() => innerHeight), see: (code) => inside.evaluate(`(${code})()`), shot: async () => (await inside.screenshot()).toString("base64"), visit: async (hash) => { await inside.evaluate((h) => { location.hash = h; }, hash); await inside.reload(); } });
+  await inside.evaluate(() => { window.same = true; window.menus = []; addEventListener("contextmenu", (e) => menus.push(e.defaultPrevented)); }); await inside.locator("main .card").first().click({ button: "right" });
+  for (const key of ["F5", "Control+r", "Control+p", "Control+s", "Control+u", "Control+j", "F3"]) { await inside.keyboard.press(key); await sleep(300); }
+  assert.deepEqual(await inside.evaluate(() => [window.same, menus, document.activeElement.type]), [true, [true], "search"]); theWindow = undefined; oneWindow("after the keys of a browser"); console.log("No menu of a browser on a card, and its keys do nothing. F5 looks for your newest cards, F3 searches");
 }
 // The server stops while you're looking at your cards, and comes back.
 server.kill(); await sleep(1000); await page.evaluate(() => askServer()); await status(page, "Your server doesn't answer"); await sleep(600); await shot("server-gone");

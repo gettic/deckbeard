@@ -45,8 +45,11 @@ docker rm -f safe > /dev/null; ready 21993
 say "Its clock follows the time zone that Unraid gives it"
 docker run --rm -e TZ=Asia/Tokyo --entrypoint node "$image" --no-warnings -e 'import("/deckbeard/app/store.js").then(({ here }) => console.log(here("2027-01-01 15:30:00")))' | grep "day: '2027-01-02', time: '00:30'"
 
-say "In a real browser"
+say "In a real browser. At the same time in Firefox, with cards of its own: clicking and dragging never marks a card"
+mkdir "$work/marks"; sudo chown 99:100 "$work/marks"; docker run -d --name Marks -p 21995:21993 -v "$work/marks:/data" -e SCRYFALL=http://172.17.0.1:9100 -e SYMBOLS=http://172.17.0.1:9100/symbols -e RATES=http://172.17.0.1:9100/rates -e LEAST_CARDS=5 "$image" > /dev/null; ready 21995
+node test/marks.mjs http://127.0.0.1:21995/ > "$work/marks.txt" 2>&1 & marks=$!
 node test.mjs "$version" $installer
+wait $marks || { cat "$work/marks.txt"; exit 1; }; cat "$work/marks.txt"; docker rm -f Marks > /dev/null
 
 say "It doesn't run as root, and its files belong to Unraid's ordinary user"
 [ "$(docker exec Cards sh -c "awk '/^Uid/{print \$2,\$3}' /proc/1/status")" = "99 99" ]

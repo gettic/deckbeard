@@ -95,7 +95,7 @@ $b = Box; Drag 700 ($b.T + 2) 700 ($b.T - 48); $c = Box; Check ($c.T -eq $b.T - 
 $b = Box; Drag 700 ($b.B - 4) 700 ($b.B + 36); $c = Box; Check ($c.B -eq $b.B + 40) 'pulling the bottom edge'
 
 Normal; Go 700 700; Key 0x20 -Alt; Check ([B]::Menu()) 'Alt and the space bar open the menu'; Shot "$name-menu"; Key 0x1B; Key 0x1B
-$i = Inside; Go ($i.X + 400) ($i.Y + 18); Press 8; Press 16; Start-Sleep -Milliseconds 700; Check ([B]::Menu()) 'the right mouse button opens the menu'; Key 0x1B
+$i = Inside; Go ($i.X + 400) ($i.Y + 18); Press 8; Press 16; Start-Sleep -Milliseconds 700; Check ([B]::Menu()) 'the right mouse button opens the menu'; Shot "$name-right-click"; Key 0x1B
 $at = Button 2; Go $at.X $at.Y; Click; Start-Sleep 1; Check ([B]::IsIconic($h)) 'the minimize button'; [void][B]::ShowWindow($h, 9); Start-Sleep 1
 
 # Bigger letters in Windows: 125 and 150 %. Windows can't do that on every machine, so then it says so.
