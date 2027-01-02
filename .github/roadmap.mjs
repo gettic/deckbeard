@@ -1,36 +1,17 @@
-// Writes the wiki's page Roadmap from ROADMAP.md, so the two never disagree: node .github/roadmap.mjs <version that's out>
-import { readFileSync } from "node:fs";
-const out = process.argv[2], text = readFileSync("ROADMAP.md", "utf8").replaceAll("\r\n", "\n");
-const parts = text.split(/\n(?=## )/).slice(1).map((p) => ({ name: p.match(/^## (.*)/)[1].trim(), body: p.replace(/^## .*\n/, "").trim() }));
-const isAfter = (a, b) => { const [x, y] = [a, b].map((v) => v.split(".").map(Number)); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
-const titles = Object.fromEntries([...text.matchAll(/^\| \[([\d.]+)\]\(.*?\) \| (.*) \|$/gm)].map((m) => [m[1], m[2]]));
-const versions = parts.filter((p) => p.name.startsWith("Version ")).map((p) => ({ ...p, v: p.name.slice(8) })), rest = parts.filter((p) => !p.name.startsWith("Version "));
-const done = versions.filter((p) => !isAfter(p.v, out)), coming = versions.filter((p) => isAfter(p.v, out));
-for (const p of versions) if (!titles[p.v]) throw new Error(`Version ${p.v} isn't in the table`);
-// GitHub puts user-content- before the name of a heading, and on a wiki page a link without it goes nowhere.
-const link = (p) => `[${p.v}](#user-content-version-${p.v.replaceAll(".", "")})`, plain = (body) => body.replace(/^- (?:✅|📝|🔨) /gm, "- ");
-console.log(`# Roadmap
-
-What Deckbeard can do now, and what comes next. Plans can change, also the order, and there are no dates.
-
-- **You can use this now:** version ${out}
-- **We're finishing this:** ${link(coming[0])}, ${titles[coming[0].v]}
-- **After that:** ${link(coming[1])}, ${titles[coming[1].v]}
-
-Every version is small, so it can be tried before the next one starts. If one turns out too big, we split it. 💡 means it's only an idea so far. Are you missing something, or do you want one of these first? [Share your idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml).
-
-## All versions at a glance
-
-| Version | What you get |
-|---|---|
-${coming.map((p) => `| ${link(p)} | ${titles[p.v]} |`).join("\n")}
-${rest.map((p) => `| [${p.name}](#user-content-${p.name.toLowerCase().replaceAll(" ", "-")}) | ${p.name === "Maybe" ? "Ideas we're not sure about" : "Ideas that have to wait, and why"} |`).join("\n")}
-| [Already done](#user-content-already-done) | The versions that are out |
-
-${coming.map((p) => `## Version ${p.v}\n${plain(p.body)}`).join("\n\n")}
-
-${rest.map((p) => `## ${p.name}\n${plain(p.body)}`).join("\n\n")}
-
-## Already done
-
-${done.reverse().map((p) => `<details><summary><b>Version ${p.v}</b>: ${titles[p.v]}</summary>\n\n${plain(p.body.replace(/^- (?:📝|💡) /gm, "- **Not yet:** ").split("\n\n🧪")[0])}\n\n</details>`).join("\n")}`);
+// The roadmap is written in one place: ROADMAP.md.
+// node .github/roadmap.mjs wiki            writes the page for the wiki
+// node .github/roadmap.mjs new <commit>    puts 🆕 before what wasn't on it in that commit, and takes the old ones away
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+const clean = (t) => t.replaceAll("\r\n", "\n").replaceAll(" 🆕 ", " "), [what, before] = process.argv.slice(2), text = readFileSync("ROADMAP.md", "utf8").replaceAll("\r\n", "\n");
+// A mark before every line, and every version in the list. Otherwise the page isn't put on the wiki.
+const MARKS = "💡|📝|🔨|✅", versions = text.split(/\n(?=## Version )/).slice(1).map((p) => p.match(/^## Version (.*)/)[1]);
+for (const line of text.slice(text.indexOf("\n## Version ")).split("\n")) if (line.startsWith("- ") && !new RegExp(`^- (${MARKS}) `, "u").test(line)) throw new Error(`No mark: ${line}`);
+for (const v of versions) if (!new RegExp(`^\\| (${MARKS})( 🆕)? \\| \\[${v.replaceAll(".", "\\.")}\\]\\(#version-${v.replaceAll(".", "")}\\) \\|`, "mu").test(text)) throw new Error(`Version ${v} isn't in the list, or has no mark or a wrong link`);
+// user-content- is the name GitHub gives a heading.
+if (what === "wiki") console.log(text.replace(/^# .*\n+/, "").replaceAll("](#", "](#user-content-").trim());
+if (what === "new") {
+  const name = (l) => l.replace(new RegExp(`^(- |\\| )(${MARKS}) `, "u"), "").replace(/^\| /, ""), old = new Set(clean(execFileSync("git", ["show", `${before}:ROADMAP.md`], { encoding: "utf8" })).split("\n").map(name));
+  const from = text.indexOf("\n## "), all = clean(text.slice(from)).split("\n"); let n = 0; // what's above it explains the marks
+  writeFileSync("ROADMAP.md", text.slice(0, from) + all.map((l) => { const m = l.match(/^(- |\| )(💡|📝) /u); if (!m || old.has(name(l))) return l; n++; return `${m[0]}🆕 ${l.slice(m[0].length)}`; }).join("\n")); console.log(`${n} new`);
+}

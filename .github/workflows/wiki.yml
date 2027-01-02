@@ -16,9 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Write the roadmap page, from ROADMAP.md
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node .github/roadmap.mjs "$(gh release view --json tagName -q '.tagName[1:]')" > wiki/Roadmap.md
+        run: node .github/roadmap.mjs wiki > wiki/Roadmap.md
       - name: Check that links between pages work
         run: |
           cd wiki
