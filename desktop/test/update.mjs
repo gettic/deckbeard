@@ -202,6 +202,7 @@ let inside = await cardsPage(); await inside.getByRole("heading", { name: "Make 
 console.log("Next time it opens your cards by itself");
 const secret = "a long enough password", logIn = async () => { await inside.getByLabel("Name", { exact: true }).fill("Merlin"); await inside.getByLabel("Password").fill(secret); await inside.getByRole("button", { name: "Log in" }).click(); };
 await inside.getByLabel("Code from the log").fill(log.match(/[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}/)[0]); await inside.getByLabel("Your name").fill("Merlin"); await inside.getByLabel("Password").fill(secret);
+assert.equal(await inside.getByLabel("Stay logged in").isChecked(), everyone, "The box isn't how it was left"); await inside.getByLabel("Stay logged in").uncheck(); // the round before this one ticked it
 await inside.getByRole("button", { name: "Make my login" }).click(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor();
 await sleep(35000); await again(); // the browser inside saves what it keeps every half minute
 inside = await cardsPage(); await inside.getByRole("heading", { name: "Log in" }).waitFor();
