@@ -957,3 +957,5 @@ On the roadmap for later: a case with boxes in it, money from selling or trading
 - To talk about for test decks, not decided: the stars and results from the test games, and one button that makes it a real deck with a shopping list.
 
 **Ideas from other Magic skills (Gettic said yes, 2 January 2027).** Also on the roadmap. The deck check of 0.8.0 gets a fixed test with two commanders, backgrounds and cards with a land on the back, because those are easy to count wrong. "Improve a ready-made deck" never shows up by itself. Locked favorites count for every suggestion: cheaper swaps, what should come out, and bringing a deck down a bracket. 0.8.0, 0.13.0, 0.14.0 and 0.21.0 are big now, so each gets split in two or three when we get there.
+
+**Swapping one card (Gettic chose B, 2 January 2027, for 0.13.0).** Only the card you clicked shows a swap, never every card in the list. Under the big card stands the best cheaper card, with "More ideas" for the rest, and "Put back" after a swap. The drawings are in swaps/pictures in the shared folder: 6 and 7 (B), 11 and 12 (put back).

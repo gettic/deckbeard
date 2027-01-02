@@ -330,7 +330,7 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 - 📝 Your own tags on cards, for one deck or for all decks
 - 📝 Save a group of cards you often use together, and add them in one go
 - 📝 Keep older versions of a deck, so you can compare them or go back
-- 📝 "Make this deck cheaper": say what you want to spend, and get swaps for the expensive cards you don't have. Cards you own come first, and you say yes or no to each swap. You can also swap just one card
+- 📝 "Make this deck cheaper": say what you want to spend, and get swaps for the expensive cards you don't have. Cards you own come first, and you say yes or no to each swap. You can also swap just one: click an expensive card, and the best cheaper one is already there under the big card, with "More ideas" for others. After a swap you can put the old card back
 - 📝 Your own guide for a deck: how it wins, what the cards are for, and a line about why you swapped a card
 - 📝 Put two decks next to each other: their cards, prices and strength
 - 📝 What should come out? Add a card to a full deck, and see the weakest cards that do the same job. You choose
