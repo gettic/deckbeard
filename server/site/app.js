@@ -401,8 +401,8 @@ async function cardsPage(mine) {
     result.replaceChildren(change(one.now - one.was, one.was, true), one === m.began ? " since you added them" : "", ico("next"));
   }
   function totals() {
-    const { cards: total, worth, noprice: none } = last.all;
-    sum.replaceChildren(total || look.q ? `${many(total, "card", "cards")}${look.q ? " found" : ""}, worth about ${total(worth, true)}` : "No cards yet", " ", result); if (small.matches && !ring.isConnected) top.after(ring); result.hidden ||= !!look.q || !total; wonLine();
+    const { cards: count, worth, noprice: none } = last.all;
+    sum.replaceChildren(count || look.q ? `${many(count, "card", "cards")}${look.q ? " found" : ""}, worth about ${total(worth, true)}` : "No cards yet", " ", result); if (small.matches && !ring.isConnected) top.after(ring); result.hidden ||= !!look.q || !count; wonLine();
     sum.title = none ? `${many(none, "card has", "cards have")} no price` : "";
     for (const jump of [rail, chips]) drawJump(jump);
   }
@@ -556,7 +556,7 @@ async function cardPage(mine, id) {
     if (mine !== page) return;
     const c = got.card, mineToo = got.copies.map(names);
     document.title = `${c.name}, Deckbeard`;
-    const copies = el("section", { class: "box" }), total = el("p", { class: "hint" }), worth = () => { const all = mineToo.reduce((n, x) => n + x.quantity * (x.price ?? 0), 0); total.textContent = `Cardmarket trend, each.${all ? ` All your copies: ${price(all)}.` : ""}`; };
+    const copies = el("section", { class: "box" }), sumLine = el("p", { class: "hint" }), worth = () => { const all = mineToo.reduce((n, x) => n + x.quantity * (x.price ?? 0), 0); sumLine.textContent = `Cardmarket trend, each.${all ? ` All your copies: ${total(all)}.` : ""}`; };
     worth();
     copies.append(el("h2", {}, "Your copies"), ...(mineToo.length ? mineToo.map((x) => copyRow(x, c, worth, draw, buys)) : [el("p", { class: "hint" }, "You don't have this version.")]));
     const foil = c.eur != null && c.eur_foil != null;
@@ -565,7 +565,7 @@ async function cardPage(mine, id) {
       el("p", { class: "ty" }, [c.type?.replaceAll(" — ", ", "), c.stats].filter(Boolean).join(" · ")), line(c),
       c.variant && el("p", { class: "ty" }, c.variant),
       c.rules && el("div", { class: "ru" }, c.rules.split("\n").filter(Boolean).map((t) => el("p", {}, withSymbols(t)))), c.flavor && el("p", { class: "fl" }, c.flavor.replaceAll("*", "")),
-      el("div", { class: "boxes" }, copies, el("section", { class: "box" }, el("h2", {}, "Price"), bigPrice(c.eur ?? c.eur_foil), foil && el("p", { class: "ty" }, `Foil ${price(c.eur_foil)}`), total, shop(c.market, c.name, "See it on Cardmarket"))))));
+      el("div", { class: "boxes" }, copies, el("section", { class: "box" }, el("h2", {}, "Price"), bigPrice(c.eur ?? c.eur_foil), foil && el("p", { class: "ty" }, `Foil ${price(c.eur_foil)}`), sumLine, shop(c.market, c.name, "See it on Cardmarket"))))));
   };
   await draw();
 }
@@ -587,7 +587,7 @@ function copyRow(x, card, worth, again, buys) {
 }
 
 // Add cards. What you choose stays chosen, because people add many cards of the same kind in a row.
-const usual = { condition: "NM", lang: "en", from: "" };
+const usual = { condition: "NM", lang: "en", from: "", paid: "" };
 const added = [];
 const START = "Type the name of a card. Then pick the version you have.";
 async function addPage(mine) {
@@ -664,21 +664,17 @@ async function addPage(mine) {
     const cost = el("span"), priced = () => { const eur = finish.value === "nonfoil" ? v.eur : finish.value === "foil" ? v.eur_foil : null; cost.textContent = eur == null ? " · No price" : ` · ${price(eur)}\u00a0each`; };
     const finish = choose(Object.fromEntries(Object.entries(FOIL).filter(([f]) => v.finishes.includes(f))), "nonfoil", priced), condition = choose(CONDITION, usual.condition), lang = choose(LANG, usual.lang);
     priced();
-    const paid = moneyBox("", small.matches ? `You paid, each (${myMoney()})` : undefined), from = fromBox(buys, usual.from, async () => {
-      if (from.value === "new") { const made = await purchaseBox(); await readAgain(); usual.from = made ? `p${made}` : usual.from; from.fill(buys, usual.from); from.focus(); }
-      usual.from = from.value; fits2();
-    });
-    const readAgain = async () => { try { buys = (await ask("purchases")).filter((u) => !u.done); } catch {} };
     const row = (label, input, more, kind = "") => { input.id = `f${++ids}`; return el("div", { class: `row ${kind}` }, el("label", { htmlFor: input.id }, label), more ?? input); };
     const about = line(v); about.append(cost);
     const link = shop(v.market, v.name, "See it on Cardmarket"); if (link) link.classList.replace("btn", "link");
-    const paidRow = row(`You paid, each (${myMoney()})`, paid, guessable(paid)), fits2 = () => { paidRow.hidden = !hasOwnPrice(from.value); if (paidRow.hidden) paid.value = ""; };
-    fits2();
+    const words = el("b"), from = el("button", { class: "from", type: "button", "aria-haspopup": "dialog", async onclick() { const now = await fromWindow(buys, usual); buys = now.buys; fromNow(); } }, el("span", {}, "From"), words, ico("next"));
+    const fromNow = () => { const u = buys.find((b) => `p${b.id}` === usual.from); words.textContent = [u ? u.name : FROM[usual.from], u?.paid != null ? typedMoney(u) : usual.paid && `${usual.paid} ${myMoney()} each`].filter(Boolean).join(" · ") || "Not set"; words.className = words.textContent === "Not set" ? "no" : ""; from.hidden = kept("from", "yes") !== "yes"; };
+    fromNow(); readBuys.then(fromNow);
     fill(picture(v.id, v.name, v.picture), el("h2", {}, el("span", {}, v.name), costOf(v.cost)), about,
-      form("Add to my cards", [el("div", { class: "rows" }, row("Foil", finish), row("Condition", condition), row("Language", lang), row("How many", count, el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, ico("minus")), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, ico("plus"))), "many"), row("Where is it from?", from), paidRow)], async () => {
+      form("Add to my cards", [el("div", { class: "rows" }, row("Foil", finish), row("Condition", condition), row("Language", lang), row("How many", count, el("div", { class: "step" }, el("button", { type: "button", "aria-label": "One less", onclick: bump(-1) }, ico("minus")), count, el("button", { type: "button", "aria-label": "One more", onclick: bump(1) }, ico("plus"))), "many")), from], async () => {
         usual.condition = condition.value; usual.lang = lang.value;
-        const got = await ask("cards", { printing: v.id, finish: finish.value, condition: condition.value, lang: lang.value, quantity: Number(count.value), paid: paid.value, currency: myMoney(), ...fromBody(from.value) });
-        added.unshift({ ...v, ...got, printing: v.id }); added.length = Math.min(added.length, 10); count.value = 1; paid.value = "";
+        const got = await ask("cards", { printing: v.id, finish: finish.value, condition: condition.value, lang: lang.value, quantity: Number(count.value), paid: usual.paid, currency: myMoney(), ...fromBody(usual.from) });
+        added.unshift({ ...v, ...got, printing: v.id }); added.length = Math.min(added.length, 10); count.value = 1; usual.paid = ""; fromNow(); // the price was for that card, the rest stays
         tell(`Added ${got.added} ${got.name}`); justAdded(); name.focus();
       }, "plus"), link);
   }
@@ -696,7 +692,7 @@ const PACKS = { booster: "Booster", box: "Box of boosters", case: "Case", deck: 
 const FROM = { booster: "Booster", box: "Box of boosters", case: "Case", deck: "Ready-made deck", single: "Bought as a single", trade: "Trade", gift: "Gift", other: "Something else" };
 const myMoney = () => state.rate?.[state.person.currency] ? state.person.currency : state.person.currency === "DKK" ? "DKK" : "EUR";
 /** An amount the way it was typed, in the money it was paid in. A guess has a ~ in front. */
-const typedMoney = ({ paid, currency, guess }) => (guess ? "~" : "") + new Intl.NumberFormat(currency === "DKK" ? "da-DK" : undefined, { style: "currency", currency }).format(paid / 100).replace("kr.", "kr");
+const typedMoney = ({ paid, currency, guess }) => (guess ? "~" : "") + new Intl.NumberFormat(currency === "DKK" ? "da-DK" : undefined, { style: "currency", currency, ...(paid % 100 === 0 && { maximumFractionDigits: 0 }) }).format(paid / 100).replace("kr.", "kr");
 const inEuros = (paid, currency) => currency === "EUR" ? paid / 100 : state.rate?.[currency] ? paid / 100 / state.rate[currency] : null;
 const dayOf = (text) => new Date(text.length > 10 ? `${text.replace(" ", "T")}Z` : `${text}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 /** The amounts that say how much you have can be hidden, for when you show your phone to someone. The price of one card stays. */
@@ -744,6 +740,21 @@ function ontop(title, make) {
     box.append(el("div", { class: "hd" }, el("h2", {}, title), el("button", { class: "pal", type: "button", "aria-label": "Close", onclick: () => box.close() }, ico("close"))), make((r) => { result = r; box.close(); }));
     document.body.append(box); box.showModal();
   });
+}
+/** Where the next cards are from, in a window of its own, so adding cards stays quick. Gives back the purchases you have now. */
+async function fromWindow(buys, now) {
+  let list = buys;
+  await ontop("Where are these cards from?", (done) => {
+    const body = el("div", {}), paid = moneyBox(now.paid), price = priceField(`What you paid for each card (${myMoney()})`, paid), name = `f${++ids}`; let from = now.from;
+    price.append(el("p", { class: "hint" }, "Only for the next card you add. Leave it empty, and the card counts from today's price."));
+    const pick = (value, ...inside) => el("label", {}, el("input", { type: "radio", name, value, checked: value === from, onchange() { from = value; price.hidden = !hasOwnPrice(from); } }), el("span", {}, ...inside));
+    const draw = () => { price.hidden = !hasOwnPrice(from); body.replaceChildren(
+      el("fieldset", { class: "picks mine" }, el("legend", {}, "My purchases"), ...list.map((u) => pick(`p${u.id}`, el("b", {}, u.name), el("small", {}, [u.paid != null && typedMoney(u), many(u.cards, "card", "cards")].filter(Boolean).join(" · ")))),
+        el("button", { class: "btn", type: "button", async onclick() { const made = await purchaseBox(); if (!made) return; try { list = (await ask("purchases")).filter((u) => !u.done); } catch {} from = `p${made}`; draw(); body.querySelector(":checked")?.focus(); } }, ico("plus"), "New purchase")),
+      el("fieldset", { class: "picks" }, el("legend", {}, "Or only say where they're from"), pick("", "Don't know"), ...Object.entries(FROM).map(([v, text]) => pick(v, text))), price); };
+    draw(); return form("Done", [body], async () => { now.from = from; now.paid = price.hidden ? "" : paid.value.trim(); done(true); });
+  });
+  return { buys: list };
 }
 /** Makes a purchase, or changes one. Gives back its number. */
 const purchaseBox = (u) => ontop(u ? "Change this purchase" : "New purchase", (done) => {
