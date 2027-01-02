@@ -7,7 +7,8 @@ const titles = Object.fromEntries([...text.matchAll(/^\| \[([\d.]+)\]\(.*?\) \| 
 const versions = parts.filter((p) => p.name.startsWith("Version ")).map((p) => ({ ...p, v: p.name.slice(8) })), rest = parts.filter((p) => !p.name.startsWith("Version "));
 const done = versions.filter((p) => !isAfter(p.v, out)), coming = versions.filter((p) => isAfter(p.v, out));
 for (const p of versions) if (!titles[p.v]) throw new Error(`Version ${p.v} isn't in the table`);
-const link = (p) => `[${p.v}](#version-${p.v.replaceAll(".", "")})`, plain = (body) => body.replace(/^- (?:✅|📝|🔨) /gm, "- ");
+// GitHub puts user-content- before the name of a heading, and on a wiki page a link without it goes nowhere.
+const link = (p) => `[${p.v}](#user-content-version-${p.v.replaceAll(".", "")})`, plain = (body) => body.replace(/^- (?:✅|📝|🔨) /gm, "- ");
 console.log(`# Roadmap
 
 What Deckbeard can do now, and what comes next. Plans can change, also the order, and there are no dates.
@@ -23,7 +24,8 @@ Every version is small, so it can be tried before the next one starts. If one tu
 | Version | What you get |
 |---|---|
 ${coming.map((p) => `| ${link(p)} | ${titles[p.v]} |`).join("\n")}
-${rest.map((p) => `| [${p.name}](#${p.name.toLowerCase().replaceAll(" ", "-")}) | ${p.name === "Maybe" ? "Ideas we're not sure about" : "Ideas that have to wait, and why"} |`).join("\n")}
+${rest.map((p) => `| [${p.name}](#user-content-${p.name.toLowerCase().replaceAll(" ", "-")}) | ${p.name === "Maybe" ? "Ideas we're not sure about" : "Ideas that have to wait, and why"} |`).join("\n")}
+| [Already done](#user-content-already-done) | The versions that are out |
 
 ${coming.map((p) => `## Version ${p.v}\n${plain(p.body)}`).join("\n\n")}
 
