@@ -20,11 +20,23 @@ An all-in-one app for your Magic: The Gathering cards, running on your own serve
 
 **The first version for your cards is out.** You can look up a card, add it, and see it in your collection, with a login for everyone. Decks, boxes and scanning come later.
 
+## What's coming
+
+- **0.1.4, nearly done:** the PC program looks and feels finished, with help in plain words
+- **0.1.5:** your cards open right away, also when the big disk of your server is asleep
+- **0.1.6:** the official text and the rulings of a card, right next to it
+- **0.1.7:** a start page, with a deck of the day and how many of its cards you own
+
+After that: scanning with your webcam, an Android app, your boxes and binders, and building and testing decks.
+
+### 🗺️ [See the whole roadmap](https://github.com/gettic/deckbeard/wiki/Roadmap)
+
+## Get started
+
 - **[The guide](https://github.com/gettic/deckbeard/wiki)**: how to install and use it, in plain words
 - **[Put it on your Unraid server](https://github.com/gettic/deckbeard/wiki/Install-on-Unraid)**
 - **[Get the program for your Windows PC](https://github.com/gettic/deckbeard/releases/latest)**
 - **[See what's new](https://github.com/gettic/deckbeard/wiki/Whats-new)**: what changed in each version
-- **[See the roadmap](ROADMAP.md)**: everything we want it to do
 - **[Help us test it](https://github.com/gettic/deckbeard/wiki/How-to-help)**: about 10 minutes, and you don't have to be good with computers
 - **[Share an idea](https://github.com/gettic/deckbeard/issues/new?template=3-idea.yml)**: tell us what you would want (needs a free GitHub account)
 - [The full plan](PLAN.md): our working notes, with sources

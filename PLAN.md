@@ -933,7 +933,7 @@ How windows on top of the page work: each one is a `layer()` in app.js, and ever
 **Every version has its notes** in `server/app/news.json`, in plain words, before it's built. The window after an update, the guide and the release on GitHub all come from there. Without them, the build stops.
 
 **How a version comes out, from 0.1.4:**
-1. The number and the notes are ready, and everything is green on the working branch.
+1. The number and the notes are ready, "What's coming" in the README names the next versions (the roadmap page on the wiki is made from ROADMAP.md by itself), and everything is green on the working branch.
 2. That commit goes to the branch `final`. It's built from nothing, goes through every test, and the files are kept.
 3. Gettic says yes. The same commit gets its tag, and exactly those tested files are published. Nothing is built again.
 4. The commit goes to `main`, which also updates the guide.
