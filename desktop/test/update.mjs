@@ -257,7 +257,9 @@ console.log("With it you stay logged in, and your name is remembered");
 if (!everyone) {
   await logIn(); await inside.getByRole("heading", { name: "Your box is empty" }).waitFor(); await inside.goto(new URL("#me/accounts", inside.url()).href); await inside.getByRole("button", { name: "Turn it on" }).click();
   await inside.getByLabel("Your password").fill(secret); await inside.keyboard.press("Enter"); const key = (await inside.locator(".key code").innerText()).replaceAll(" ", ""), { digits } = await import("../../server/test/digits.mjs");
-  await inside.getByLabel("Code from the app").fill(digits(key, Date.now())); await inside.keyboard.press("Enter"); await inside.getByRole("button", { name: "Save as text file" }).click();
+  await inside.getByLabel("Code from the app").fill(digits(key, Date.now())); await inside.keyboard.press("Enter"); await inside.getByRole("button", { name: "Save as text file" }).waitFor();
+  const wire = await inside.context().browser().newBrowserCDPSession(); await wire.send("Browser.setDownloadBehavior", { behavior: "default" }); // or the test itself catches the file, and Windows never gets it
+  await inside.getByRole("button", { name: "Save as text file" }).click();
   const downloaded = () => readdirSync(join(process.env.USERPROFILE, "Downloads")).find((f) => /^Deckbeard backup codes .*\.txt$/.test(f));
   for (let i = 0; i < 20 && !downloaded(); i++) await sleep(500);
   await shot("backup-codes"); assert.ok(downloaded(), "The backup codes weren't saved"); console.log("Backup codes can be saved as a text file");

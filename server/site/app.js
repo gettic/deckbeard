@@ -182,15 +182,16 @@ function backupCodes(box, codes, done) {
   const ok = el("button", { class: "btn p", type: "button", onclick: done }, "I have saved them");
   box.parentElement.querySelector(".cancel")?.remove(); // or the codes are gone before you saved them
   box.replaceChildren(el("h3", { tabIndex: -1 }, "Save your backup codes"), el("p", { class: "hint" }, "Lost your phone? Then one of these gets you in. Each one works once. You only see them now, so keep them somewhere other than on your phone."),
-    el("ul", { class: "backups" }, codes.map((c) => el("li", {}, c))), el("div", { class: "acts" }, ok, el("button", { class: "btn", type: "button", onclick: () => saveCodes(codes) }, ico("download"), "Save as text file"), copyButton(codes.join("\n"))));
+    el("ul", { class: "backups" }, codes.map((c) => el("li", {}, c))), el("div", { class: "acts" }, ok, el("button", { class: "btn", type: "button", onclick: (e) => saveCodes(codes, e.currentTarget) }, ico("download"), el("span", {}, "Save as text file")), copyButton(codes.join("\n"))));
   box.firstChild.focus();
 }
 /** The codes as a small text file, that still says what it is when you find it in five years. */
-function saveCodes(codes) {
+function saveCodes(codes, button) {
   const day = new Date(), two = (n) => String(n).padStart(2, "0"), date = `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
   const text = ["Backup codes for Deckbeard", "", `Address:  ${location.origin}`, `Username: ${state.person.name}`, `Made on:  ${date}`, "", "Each code works once. Use one when you don't have your phone:", "log in, press \"I don't have my phone\", and type a code.", "New codes make these stop working. Keep this file somewhere safe.", "", ...codes, ""].join("\r\n");
   const link = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" })), download: `Deckbeard backup codes ${date}.txt` });
   document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 60000); tell("Saved as a text file");
+  button.lastChild.textContent = "Saved"; setTimeout(() => { button.lastChild.textContent = "Save as text file"; }, 2500);
 }
 /** Turning it on: your password, the picture to scan, a first code, and then the backup codes. */
 async function setUp(box, done, pass) {
@@ -1250,7 +1251,7 @@ function show() {
   const mine = ++page, [where, id] = location.hash.slice(1).split("/"), inside = !!state.person && !state.trouble;
   outside = back = null; document.querySelector(".foot").inert = false; document.querySelector(".rail [data-jump]").replaceChildren();
   for (const e of document.querySelectorAll("[data-in]")) e.hidden = !inside;
-  if (inside) document.querySelector("[data-name]").replaceChildren(ico("person"), el("span", {}, state.person.name));
+  if (inside) { const own = document.querySelector("[data-name]"); own.title = `Your account, ${state.person.name}`; own.replaceChildren(el("span", {}, state.person.name)); }
   const now = ["add", "me", "card", "money"].includes(where) && (where !== "card" || id) ? where : "cards";
   for (const a of document.querySelectorAll(".rail a:not(.logo), .foot a")) a.hash === `#${now === "card" || now === "money" && a.closest(".foot") ? "cards" : now}` ? a.setAttribute("aria-current", now === "me" ? "true" : "page") : a.removeAttribute("aria-current");
   document.title = `${{ cards: "My cards", card: "One card", add: "Add cards", me: "Settings", money: "Won or lost" }[inside ? now : ""] ?? "Log in"}, Deckbeard`;

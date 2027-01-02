@@ -5,7 +5,7 @@ set -eo pipefail
 image=$1; version=$2; installer=${3:+$(realpath "$3")}
 cd "$(dirname "$0")/.."; work=$(mktemp -d)
 say() { echo; echo "== $*"; }
-trap 'code=$?; [ $code = 0 ] || docker logs Cards 2>&1 | tail -40; kill $fake 2>/dev/null || true; exit $code' EXIT
+trap 'code=$?; [ $code = 0 ] || for c in Cards Old; do docker logs $c 2>&1 | tail -40 || true; done; kill $fake 2>/dev/null || true; exit $code' EXIT
 node test/fake.mjs 9100 http://172.17.0.1:9100 & fake=$!
 
 # Unraid's shared folders are a virtual drive (FUSE), so the collection is on one here too.
@@ -53,9 +53,9 @@ curl -fsS http://127.0.0.1:21993/api/state | grep '"first":false'
 docker rm -f Cards > /dev/null
 
 say "Updating the real 0.1.0 with cards in it: every card is still there, and it made a copy first"
-mkdir "$work/share/old" "$work/old"; sudo chown 99:100 "$work/old"; new=$image; share=$work/share; image=ghcr.io/gettic/deckbeard:0.1.0; work=$work/old; mkdir "$work/disk"; rm -rf "$work/share"; ln -s "$share/old" "$work/share"
+sudo umount "$work/share"; new=$image; image=ghcr.io/gettic/deckbeard:0.1.0; work=$(mktemp -d); mkdir "$work/share" "$work/config"; sudo chown 99:100 "$work/share" "$work/config"
 go() { curl -fsS -b "$work/jar" -c "$work/jar" -H 'X-Deckbeard: 1' -H 'Content-Type: application/json' "http://127.0.0.1:21995/api/$1" ${2:+-d "$2"}; }
-mkdir "$work/config"; sudo chown 99:100 "$work/config"; run Old 21995; ready 21995
+run Old 21995; ready 21995
 for _ in $(seq 60); do go state | grep '"state":"ready"' > /dev/null && break; sleep 1; done
 code=$(docker logs Old 2>&1 | grep -oE '\b[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}\b' | tail -1)
 go first "{\"code\":\"$code\",\"name\":\"Merlin\",\"password\":\"a long enough password\"}" > /dev/null
@@ -64,4 +64,4 @@ before=$(go cards | jq -S '[.rows[]|[.name,.finish,.condition,.quantity,.price]]
 image=$new; run Old 21995; ready 21995
 for _ in $(seq 60); do go state | grep '"state":"ready"' > /dev/null && break; sleep 1; done
 [ "$(go cards | jq -S '[.rows[]|[.name,.finish,.condition,.quantity,.price]]')" = "$before" ]; [ "$(go money | jq -c '[.cards,.rest]')" = "[7,7]" ]; docker exec Old test -s /data/before-update-2.db
-docker rm -f Old > /dev/null; sudo umount "$share"
+docker rm -f Old > /dev/null

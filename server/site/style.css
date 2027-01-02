@@ -291,10 +291,10 @@ html{touch-action:manipulation}.press{cursor:zoom-in}
 .ring-home{padding:8px 14px}.ring-home .overview{gap:14px;height:auto}.ring-home .ring{width:96px}.ring-home .ring b{font-size:15px}.ring-home .ring span{display:none}.ring-home .stats dt{font-size:13.5px}}
 @media(max-width:1100px){.left.adds>.view:has(.cd.tile){width:calc(100% + 20px);max-width:none;margin:0 -10px}.adds>.view>.scrolls:has(.cd.tile){width:100%;min-width:0;margin:0}}
 .whose{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:.01;pointer-events:none}
-.mine{display:flex;align-items:center;gap:6px;flex:none;margin:0 -16px;padding:8px 12px;border-top:1px solid var(--line)}.mine>*{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 10px;border-radius:4px;color:var(--dim);font-size:15px;white-space:nowrap}.mine>:hover{background:var(--raised);color:var(--text)}.mine a{flex:1;min-width:0}.mine a span{overflow:hidden;text-overflow:ellipsis}.mine .ic{flex:none;font-size:18px}@media(max-height:940px){.mine{margin-top:auto}.rail{padding-bottom:0}}.rail .jump{flex:0 1 auto}
+.account{display:flex;align-items:center;gap:6px;flex:none;margin:0 -16px;padding:8px 12px;border-top:1px solid var(--line)}.account>*{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 10px;border-radius:4px;color:var(--dim);font-size:15px;white-space:nowrap}.account>:hover{background:var(--raised);color:var(--text)}.account a{flex:1;min-width:0}.account a span{overflow:hidden;text-overflow:ellipsis}.account .ic{flex:none;font-size:18px}@media(max-height:940px){.account{margin-top:auto}.rail{padding-bottom:0}}.rail .jump{flex:0 1 auto}
 .list+.leave{display:flex;width:100%;min-height:52px;margin-top:16px;justify-content:center}
 .away{display:none!important}
-@media(min-width:1101px) and (max-width:1400px){.mine{padding-inline:8px}.mine>*{padding:0 7px;gap:7px;font-size:14.5px}.mine a .ic{display:none}}
+@media(min-width:1101px) and (max-width:1400px){.account{padding-inline:8px}.account>*{padding:0 7px;gap:7px;font-size:14.5px}.account a .ic{display:none}}
 @media(max-width:560px){.ontop .pair.buy>:nth-child(-n+4){grid-column:1/-1}}
 @media(max-width:1100px){.scrolls.money{padding-right:0}}
 .unsure main>*,.unsure .pan{visibility:hidden}
