@@ -28,7 +28,7 @@ Click **Open card** for everything about that card. There you can also click **C
 
 Click **Settings**. It opens with the choices most people need, and the other groups are right under it in the menu. On a phone you first see a list of the groups. Everyone has their own choices:
 
-- **Color behind the big card** (under **Theme**)**:** six colors, or **Card color**, which glows in the color of the card you pick. You can also change it with the small palette in the corner of the big card.
+- **Color behind the big card** (under **Theme**)**:** **Card color** glows in the color of the card you pick. That's how it starts. There are six other colors too. You can also change it with the small palette in the corner of the big card.
 - **Show the picked card** (under **Theme**, on a PC)**:** on the right, or in a wide strip under its row. Click the card again to close the strip.
 - **Show sets as:** the short code, such as M19, or the full name, such as Core Set 2019. With the short code, hold your mouse over it to see the full name.
 

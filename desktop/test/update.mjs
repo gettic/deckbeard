@@ -245,7 +245,10 @@ await page.click("#beta"); await sleep(1000); assert.equal(await beta(), true); 
 await sleep(3000); await cards.evaluate(() => location.assign("/program/beta")); await status(page, "You don't get new betas any more"); assert.equal(await beta(), false); await page.click("#later"); await sleep(1000);
 await cards.evaluate(() => location.assign("/program/server")); await page.waitForFunction(() => document.getElementById("server").checkVisibility() && !document.getElementById("back").hidden, null, { timeout: 10000 }); await page.click("#back"); await sleep(1000); assert.equal(shown(), before, "Your cards didn't come back");
 console.log("Betas and Change server work from the settings");
-if (!everyone) { execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "clean.ps1"]); bar("bar"); assert.deepEqual(await covered(), await whole(), "Your cards don't fill the window after all that"); oneWindow("after using the top bar"); }
+if (!everyone) { execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "clean.ps1"]); bar("bar"); assert.deepEqual(await covered(), await whole(), "Your cards don't fill the window after all that"); oneWindow("after using the top bar");
+  // Ctrl with + and - makes everything bigger and smaller, and 0 puts it back. 187, 189 and 48 are those keys.
+  const zoom = () => cards.evaluate(() => devicePixelRatio), normal = await zoom(); bar("zoom", "-Ctrl", "187"); const bigger = await zoom(); bar("zoom", "-Ctrl", "48"); const back = await zoom(); bar("zoom", "-Ctrl", "189"); const smaller = await zoom(); bar("zoom", "-Ctrl", "48");
+  assert.ok(bigger > normal && smaller < normal && back === normal && (await zoom()) === normal, `Ctrl with + and -: ${[normal, bigger, back, smaller]}`); console.log("Ctrl with +, - and 0 works"); }
 console.log("It stays one window, also with another size, the address and a new version");
 for (const command of ["install_update", "check_for_update", "saved_server", "open_server", "tell_us"]) {
   const got = await cards.evaluate((c) => window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke(c, { url: "http://x", id: "" }).then(() => "allowed", (e) => `refused: ${e}`) : "refused", command);

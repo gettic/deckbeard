@@ -62,9 +62,11 @@ Everyone who knows the address can see the login page. Make the [first login](Lo
 
 **The proxy runs on a server somewhere else.** Then there is also a way from that server to your home. Two ways to do that:
 
-1. **With an open port:** in your router, send port `21993` to your Unraid server, and **only let the address of that other server in**. Many routers call this the source address. In the proxy, use your home's address on the internet, port `21993` and **http**, and switch on a certificate for the visitors.
+1. **With an open port:** in your router, send port `21993` to your Unraid server, and **only let the address of that other server in**. Many routers call this the source address. In the proxy, use your home's address on the internet, port `21993` and **https**, and switch on a certificate for the visitors.
 
-   Visitors then use https up to the proxy. The last stretch, from the proxy to your home, is plain http: whoever runs the network in between could read along there, also passwords. That's rare, but good to know before you choose this. In version 0.1.3, Deckbeard can encrypt this stretch too.
+   With https there, the last stretch from the proxy to your home is encrypted too. You need Deckbeard 0.1.4 or newer for that. With http, whoever runs the network in between could read along, also passwords.
+
+   **Does the proxy complain about the certificate?** Deckbeard makes its own, and a proxy doesn't know that one. Nginx Proxy Manager takes it without a question. Others have a setting for it, such as **insecureSkipVerify** in Traefik. It means the stretch is encrypted, but the proxy doesn't check that it's really your server at the other end. That's why only the address of your other server may come in, in your router.
 2. **With Tailscale in between:** switch on Tailscale for Deckbeard like above, and install [Tailscale](https://tailscale.com/download) on the other server too. In the proxy, use Deckbeard's number that starts with 100, and port `21993`. Then the last stretch is encrypted as well, and you don't open anything in your router.
 
 ## Cloudflare Tunnel

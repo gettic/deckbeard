@@ -5,6 +5,7 @@
 - [Open it from outside](Open-it-from-outside)
 - [The PC program](The-PC-program)
 - [Updating](Updating)
+- [Beta versions](Beta-versions)
 
 **Use it**
 - [Only use the website](Only-use-the-website)

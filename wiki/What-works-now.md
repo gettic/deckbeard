@@ -1,3 +1,13 @@
+## Version 0.1.4
+
+- Deckbeard shows you how things work, with **Help** in plain words under **Settings**.
+- After an update, you see what's new.
+- The big card glows in its own color.
+- The PC program has its own top bar, and its updates and server are under **Settings**.
+- The owner chooses for each person who must use [two-step login](Log-in#two-step-login-2fa), and gets a message to send to a new friend.
+- You can [try new versions early](Beta-versions).
+- It's encrypted all the way, also [from your proxy to your home](Open-it-from-outside#a-normal-web-address).
+
 ## Version 0.1.3
 
 - Links to **Cardmarket** open the card, and no longer end at "Sorry, you have been blocked".
@@ -41,7 +51,9 @@ It can't do decks, boxes or scanning yet.
 
 ## What comes next
 
-- **0.1.4:** encrypted all the way, also from your proxy to your home
+- **0.1.5:** your cards on the fast drive of your server, so they open right away
+- **0.1.6:** read the official text and rulings of a card
+- **0.1.7:** a start page
 - **0.2.0:** add cards by showing them to your webcam
 - **0.2.1:** an app for your Android phone
 - **0.3.0:** a copy of your collection on Google Drive or MEGA

@@ -1,6 +1,6 @@
 # Uses our own top bar like a person, with the real mouse and keyboard, while the program is open.
 # Only for GitHub's throwaway machine. Run from the folder desktop/test. -Close also closes the program with its button.
-param([string]$name = 'bar', [switch]$Close, [switch]$Quick, [switch]$Look)
+param([string]$name = 'bar', [switch]$Close, [switch]$Quick, [switch]$Look, [int]$Ctrl)
 $ErrorActionPreference = 'Stop'
 if (-not $env:GITHUB_ACTIONS) { throw 'Only run this on GitHub' }
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
@@ -40,7 +40,7 @@ public static class B {
 # GitHub's screen is only 1024 wide, and then the buttons are outside it
 if ([Windows.Forms.Screen]::PrimaryScreen.Bounds.Width -lt 1600 -and -not $env:BIGGER) {
   Set-DisplayResolution -Width 1920 -Height 1080 -Force | Out-Null; Start-Sleep 3
-  $env:BIGGER = 1; $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, $name); if ($Close) { $again += '-Close' }; if ($Quick) { $again += '-Quick' }; if ($Look) { $again += '-Look' }
+  $env:BIGGER = 1; $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, $name); if ($Close) { $again += '-Close' }; if ($Quick) { $again += '-Quick' }; if ($Look) { $again += '-Look' }; if ($Ctrl) { $again += @('-Ctrl', $Ctrl) }
   powershell @again; exit $LASTEXITCODE
 }
 $screen = New-Object B+R; [void][B]::GetWindowRect([B]::GetDesktopWindow(), [ref]$screen); "  the screen is $($screen.X) x $($screen.B)"; if ($screen.X -lt 1400) { throw 'The screen stays too small to test the bar' }
@@ -67,6 +67,9 @@ function Parts {
   foreach ($e in @((($b.L + 3), (($b.T + $b.B) / 2), 10, 'left'), (($b.X - 4), (($b.T + $b.B) / 2), 11, 'right'), ((($b.L + $b.X) / 2), ($b.B - 4), 15, 'bottom'))) { Check ((Part $e[0] $e[1]) -eq $e[2]) "the $($e[3]) edge" }
 }
 
+if ($Ctrl) { # a real press of Ctrl with a key, in the window
+  Normal; $i = Inside; Go ($i.X + 30) ($i.Y + 300); Click; [B]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero); Key $Ctrl; [B]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero); Start-Sleep 1; return
+}
 if ($Look) { # only pictures: as it opens, with the mouse on the close button, and maximized
   function Open { [void][B]::ShowWindow($h, 9); [void][B]::SetWindowPos($h, [IntPtr]-1, 320, 110, 1280, 820, 0); [void][B]::SetForegroundWindow($h); Go 310 60; Start-Sleep -Milliseconds 1500 }
   Open; Shot "$name"; $at = Button 0; Go $at.X $at.Y; Start-Sleep -Milliseconds 500; Shot "$name-close"

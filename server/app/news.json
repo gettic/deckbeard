@@ -23,7 +23,9 @@
       "The big card glows in its own color now. Do you like dark grey better? Pick it again with the small palette in the corner of the big card.",
       "The button on Add cards says **Add to collection**, and Cardmarket is a real button there too.",
       "You see it when something is saved.",
-      { "owner": "Choose for each person who must use two-step login. If everyone had to before, that stays." },
+      {
+        "owner": "Choose for each person who must use two-step login. If everyone had to before, that stays."
+      },
       "A disk that has to wake up no longer stops Deckbeard for everyone, and you see what it's waiting for.",
       "The way back is a real button, and stays in view when you scroll.",
       "What opens with a double click closes with one too.",
@@ -34,7 +36,10 @@
       "Words that were hard to understand are now plain.",
       "You can still mark and copy text, now in our own color. Cards, buttons and menus can't be marked any more.",
       "The PC program feels like a program: no browser menu, **Ctrl** and **F** goes to the search box, and **Ctrl** with **+** and **-** makes everything bigger or smaller.",
-      "Before you go to Cardmarket the first time, you hear that it may ask you to log in there."
+      "Before you go to Cardmarket the first time, you hear that it may ask you to log in there.",
+      "Everything fits in a smaller window too. The wizard only gets the room that's left.",
+      "Wrong version?, Undo and the like are real buttons now.",
+      "Forgot to fill something in? Deckbeard says so under the field."
     ],
     "fixed": [
       "A double click beside a card turned the whole card blue.",
@@ -43,7 +48,12 @@
       "Big empty areas in Settings on a wide screen.",
       "On your phone, a button covered the prices in the list, and long names were cut off.",
       "On your phone, the price covered the word Foil, and the round button covered the last card.",
-      "The day you added a card could be wrong just after midnight."
+      "The day you added a card could be wrong just after midnight.",
+      "A double click on the big card closed it right away.",
+      "Under Settings, the texts were squeezed on a full HD screen.",
+      {
+        "owner": "When your collection is damaged, you always get the page that helps, and Deckbeard keeps running."
+      }
     ],
     "tech": [
       "Port 21993 answers both http and https. The certificate is made by the server itself, in `/config/https.pem`, and renewed before it ends. Your proxy has to accept a certificate it doesn't know.",

@@ -1,6 +1,6 @@
 ## The PC program
 
-The program looks for a new version when you open it, every hour while it's open, and when you come back to it after a while. If there is one, you see it at the bottom of the window. You can also click **Check for updates** there.
+The program looks for a new version when you open it, every hour while it's open, and when you come back to it after a while. If there is one, you see it at the bottom of the window. You can also look yourself: go to **Settings**, **General**, and click **Check for updates**.
 
 Do you still have version 0.0.3 or older? Then close the program and open it again, because it only looks when it opens.
 
@@ -11,6 +11,10 @@ Do you still have version 0.0.3 or older? Then close the program and open it aga
 2. Wait a moment. The program closes, and opens again in the new version.
 
 Nothing is downloaded before you click. The program only accepts updates that really come from us.
+
+After an update, Deckbeard tells you once what's new. You can read it again under **Settings**, **What's new**.
+
+Want new versions early, to help test them? See [Beta versions](Beta-versions).
 
 ## Unraid
 

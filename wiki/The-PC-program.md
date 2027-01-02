@@ -65,11 +65,17 @@ The first time, the program asks for the address of your Deckbeard server. It's 
 
 <img src="https://raw.githubusercontent.com/gettic/deckbeard/main/wiki/pictures/program.jpg" width="560" alt="The first page of the program, which asks for the address of your server">
 
-Click **Server and updates** at the top to see that page again, and **Back to my cards** to go back. There you can:
+It remembers how big the window was, and where it stood.
 
-- use another server
-- see your version, and if there is a newer one
-- click **Tell us if something is wrong**, which opens a short form in your browser
+Everything about the program itself is in **Settings**, under **General**:
+
+- which version you have, and **Check for updates**
+- **Change server**, to open another Deckbeard
+- **Get beta versions**, to [try new versions early](Beta-versions)
+
+Something wrong? Go to **Settings**, **Help**. At the bottom is a button that opens a short form in your browser.
+
+**Everything too small or too big?** Hold **Ctrl** and press **+** or **-**. **Ctrl** and **0** makes it normal again. **Ctrl** and **F** goes to the search box.
 
 **It says nothing answers?** Check that your server is on, and that the address also works in your browser.
 

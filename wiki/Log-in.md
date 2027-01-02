@@ -34,7 +34,7 @@ With two-step login, you also type 6 digits from an app on your phone after your
 
 Your other devices have to log in again after this, and they tell you why. With **Stay logged in**, you aren't asked for the digits again on that device.
 
-**Everyone must use it.** Are you the owner? Turn it on for yourself first. Then you can switch on **Everyone must use two-step login**, on the same page. Who doesn't have it yet has to set it up before they can see or do anything else. While that switch is on, nobody can turn off their own.
+**Who must use it?** Are you the owner? Then you choose that for each person. On the same page, under **People**, tick the box under someone's name. If they don't have it yet, they set it up at their next visit, before they can see or do anything else. They can't turn it off themselves. So you can ask it of one friend, and leave it out for another who finds it hard. To tick the box for yourself, turn on your own first.
 
 ## I lost my phone
 
@@ -42,7 +42,7 @@ Your other devices have to log in again after this, and they tell you why. With 
 - **Your friend has no backup codes:** the owner clicks **Turn off 2FA** next to your friend's name, in **Settings** under **Accounts**. Then your friend logs in with only the password, and can turn it on again.
 - **You're the owner, and have no backup codes:** on Unraid, go to the **Docker** page, click Deckbeard's icon, and choose **Console**. Type `deckbeard 2fa-off` and press Enter. For someone else, put their name behind it: `deckbeard 2fa-off Morgana`. This also logs out every device, so nobody can use the lost phone to get in.
 
-Must everyone use it? Then you can't turn it off yourself, so the owner does that for you, or the console does.
+Do you have to use it? Then you can't turn it off yourself, so the owner does that for you, or the console does.
 
 **The digits are always wrong?** Then the clock of your phone or of your server isn't right. Set both to get the time by themselves. On Unraid, that's in **Settings**, under **Date and Time**.
 
@@ -52,7 +52,7 @@ Only the owner can do this.
 
 1. Click **Settings**, and then **Accounts** under it.
 2. Under **People**, type your friend's name and a first password, and click **Add a friend**.
-3. Give them the address, the name and the password. They can change the password after they log in. Send them [this page](Only-use-the-website) too. It shows them how everything works.
+3. You get a message that's ready to send, with the address, the name and the password. Copy it, and send it to your friend. They can change the password after they log in. Send them [this page](Only-use-the-website) too. It shows them how everything works.
 
 Nobody can see or change your cards, and you can't see or change theirs.
 

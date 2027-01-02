@@ -5,7 +5,7 @@ Thank you for helping! You don't have to know anything about computers. It's mos
 
 **What is Deckbeard?** A free app for Magic: The Gathering cards. You can look up your cards, add them, and see your collection. Later it will help you build and test decks, and tell you which card goes in which box.
 
-**What to test now: version 0.1.3.** It can tell you what you've won or lost on your cards. Get about 20 cards from your own collection, and add them.
+**What to test now: version 0.1.4.** It should feel finished now: easy to use, and nothing that looks strange. Get about 20 cards from your own collection, and add them.
 
 It takes about 15 minutes. Stop whenever you like. Half a test helps too.
 
@@ -21,6 +21,8 @@ Click **Add cards**, and add your 20 cards. Old cards, foils and cards from stra
 - Log in on your phone too. Is anything cut off, too small, or hard to read?
 
 Would you like to go a bit further? Turn on **Two-step login** in **Settings**, under **Accounts**, with an app on your phone that makes 6 digits. Keep the backup codes it gives you. Then log out and in again. Was every step clear?
+
+Is there anything you couldn't find, or a word you didn't understand? Look in **Settings**, under **Help**. Was the answer there?
 
 Please don't share that address with others. It's someone's own server. And it's still early, so don't throw away any other list of your cards yet.
 

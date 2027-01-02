@@ -922,6 +922,21 @@ How windows on top of the page work: each one is a `layer()` in app.js, and ever
 
 **The wizard only gets the room that's left (Gettic, 2 January 2027).** On every page: first he gets smaller, then he goes away, before anything you use is cut off or gets a scroll bar.
 
+**The program never opens another window (Gettic, 2 January 2027).** One window, and everything about it is under Settings. No bar or menu of Windows, no box of a browser.
+
+**It has to feel finished.** What does something is a button, and what takes you somewhere is a link. What's wrong is told under the field, in our own words, and never in a box of the browser. Times look like on the person's own PC.
+
+**Betas.** A beta has to pass every test, and makes a copy of the collection before it changes anything. On Unraid it's a second Deckbeard with the tag `beta`, its own port and its own folders. The PC program only gets them when someone says yes. `latest` is never a beta. A normal version always needs Gettic's own yes.
+
+**Every version has its notes** in `server/app/news.json`, in plain words, before it's built. The window after an update, the guide and the release on GitHub all come from there. Without them, the build stops.
+
+**How a version comes out, from 0.1.4:**
+1. The number and the notes are ready, and everything is green on the working branch.
+2. That commit goes to the branch `final`. It's built from nothing, goes through every test, and the files are kept.
+3. Gettic says yes. The same commit gets its tag, and exactly those tested files are published. Nothing is built again.
+4. The commit goes to `main`, which also updates the guide.
+5. The branch `check-published` downloads what people really get, and tests that too.
+
 **Links to Cardmarket (0.1.3).** Only `idProduct`, or `searchString` for a card without a number. Gettic was blocked with Scryfall's `referrer` and `utm` parts behind it, and not without them. **Still to look up:** if Scryfall's rules say anything about changing these links. Their site refused automatic reading on 2 January. Deckbeard keeps naming Scryfall as the source.
 
 On the roadmap for later: a case with boxes in it, money from selling or trading a card, the best cards pulled, an overview of what pays off best, and the same numbers on each box and binder in 0.5.0.

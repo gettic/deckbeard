@@ -114,6 +114,12 @@ What Deckbeard should be able to do, one small version at a time. Version 0.1.3 
 ## Version 0.1.4
 **Finished and safe.** Everything that didn't feel finished yet, and encrypted all the way for people who open Deckbeard through a proxy on another server.
 
+- 📝 The PC program has its own top bar, in the look of Deckbeard, and everything about it is under Settings
+- 📝 Help in plain words, and after an update you see what's new
+- 📝 The big card glows in its own color, and the cards glide to their place
+- 📝 Everything fits in smaller windows too, and the wizard only gets the room that's left
+- 📝 You choose for each person who must use two-step login, and get a message to send to a new friend
+- 📝 Betas, for who wants to help test. On Unraid that's a second Deckbeard with its own cards
 - 📝 Deckbeard also answers https, on the same port, with a certificate it makes itself. In your proxy you only change http to https, and the last stretch to your home is encrypted too
 - 📝 At home nothing changes. WebUI keeps using http, because a browser warns about a certificate that someone made themselves
 
